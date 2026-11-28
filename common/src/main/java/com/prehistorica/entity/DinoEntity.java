@@ -183,12 +183,15 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.targetSelector.addGoal(1, hurtGoal);
 
             if (species.diet().eatsMeat()) {
-                this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
+                this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                        (target, level) -> target instanceof Player p
+                                && !p.isCreative()
+                                && !p.isSpectator()
+                                && !isImprinted()
+                                && getGrowthStage() != GrowthStage.HATCHLING
+                                && !isOwnedBy(p)));
+                this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
                         (target, level) -> shouldHuntPrey(target)));
-                if (species.temperament() == Temperament.AGGRESSIVE || species.temperament() == Temperament.TERRITORIAL) {
-                    this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 25, true, false,
-                            (target, level) -> target instanceof Player p && !isImprinted() && getGrowthStage() != GrowthStage.HATCHLING && getHunger() < 70 && !isOwnedBy(p)));
-                }
             }
         }
     }
