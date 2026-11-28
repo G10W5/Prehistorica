@@ -8,6 +8,7 @@ import com.prehistorica.species.SpeciesRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -24,6 +25,11 @@ public final class PrehistoricaFabric implements ModInitializer {
                 FabricDefaultAttributeRegistry.register(entitySupplier.get(), DinoEntity.createAttributes(species));
             }
         }
+
+        // First-join Field Journal delivery
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                Prehistorica.onPlayerJoin(handler.getPlayer())
+        );
 
         // Register natural fossil & amber worldgen into Overworld biomes
         addOverworldOre("fossil_dirt_placed");

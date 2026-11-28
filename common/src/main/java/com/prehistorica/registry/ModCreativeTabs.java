@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                         Component.translatable("itemGroup.prehistorica"),
                         () -> new ItemStack(ModItems.AMBER_CHUNK.get()),
                         add -> {
+                            add.accept(new ItemStack(ModItems.FIELD_JOURNAL.get()));
                             add.accept(new ItemStack(ModItems.FOSSILIFEROUS_DIRT.get()));
                             add.accept(new ItemStack(ModItems.FOSSILIFEROUS_SAND.get()));
                             add.accept(new ItemStack(ModItems.FOSSILIFEROUS_GRAVEL.get()));

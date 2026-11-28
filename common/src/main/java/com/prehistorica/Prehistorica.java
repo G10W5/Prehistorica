@@ -8,15 +8,22 @@ import com.prehistorica.registry.ModDataComponents;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModItems;
 import com.prehistorica.registry.ModMenus;
+import com.prehistorica.registry.ModSounds;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 public final class Prehistorica {
     public static final String MOD_ID = "prehistorica";
     public static final String MOD_NAME = "Prehistorica";
+    private static final String JOURNAL_GIVEN_TAG = "prehistorica_received_journal";
 
     private static Platform platform;
+    private static Runnable fieldJournalOpener = () -> {};
 
     private Prehistorica() {
     }
@@ -29,6 +36,28 @@ public final class Prehistorica {
         return platform;
     }
 
+    public static void setFieldJournalOpener(Runnable opener) {
+        fieldJournalOpener = opener != null ? opener : () -> {};
+    }
+
+    public static void openFieldJournalClient() {
+        fieldJournalOpener.run();
+    }
+
+    public static void onPlayerJoin(ServerPlayer player) {
+        if (!player.entityTags().contains(JOURNAL_GIVEN_TAG)) {
+            player.addTag(JOURNAL_GIVEN_TAG);
+            ItemStack journal = new ItemStack(ModItems.FIELD_JOURNAL.get());
+            if (!player.getInventory().add(journal)) {
+                player.drop(journal, false);
+            }
+            player.sendSystemMessage(Component.literal("[Prehistorica] ")
+                    .withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal("Welcome, Paleontologist! Check your inventory for the Field Journal.")
+                            .withStyle(ChatFormatting.YELLOW)));
+        }
+    }
+
     public static void init(Platform loaderPlatform) {
         platform = loaderPlatform;
         SpeciesRegistry.load();
@@ -37,6 +66,7 @@ public final class Prehistorica {
             platform.log("  species: " + species.id() + " (" + species.displayName() + ", " + species.diet() + ", " + species.temperament() + ")");
         }
 
+        ModSounds.register(platform);
         ModDataComponents.register(platform);
         ModBlocks.register(platform);
         ModEntities.register(platform);

@@ -1,6 +1,8 @@
 package com.prehistorica.fabric;
 
+import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.client.DinoGeoRenderer;
+import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
 import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
@@ -9,12 +11,15 @@ import com.prehistorica.machine.client.PrehistoricaMachineScreen;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public final class PrehistoricaFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        Prehistorica.setFieldJournalOpener(() -> Minecraft.getInstance().setScreen(new FieldJournalScreen()));
+
         ModEntities.allSpecies().forEach((speciesId, entityType) ->
                 EntityRenderers.register(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
         );

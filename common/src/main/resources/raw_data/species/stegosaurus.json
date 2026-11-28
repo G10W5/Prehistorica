@@ -1,0 +1,16 @@
+{
+  "id": "stegosaurus",
+  "name": "Stegosaurus",
+  "diet": "PLANTS",
+  "temperament": "NEUTRAL",
+  "maxHealth": 55.0,
+  "damage": 9.0,
+  "speed": 0.23,
+  "scale": 1.85,
+  "hitbox": [2.0, 1.8],
+  "growth": {
+    "hatchling_ticks": 16000,
+    "juvenile_ticks": 32000,
+    "gestation_ticks": 4400
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "prehistorica:fossil_bones"
+  ],
+  "result": {
+    "id": "prehistorica:field_journal",
+    "count": 1
+  }
+}

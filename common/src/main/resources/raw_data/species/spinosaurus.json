@@ -1,0 +1,16 @@
+{
+  "id": "spinosaurus",
+  "name": "Spinosaurus",
+  "diet": "FISH",
+  "temperament": "TERRITORIAL",
+  "maxHealth": 115.0,
+  "damage": 15.0,
+  "speed": 0.30,
+  "scale": 3.1,
+  "hitbox": [3.4, 3.0],
+  "growth": {
+    "hatchling_ticks": 24000,
+    "juvenile_ticks": 46000,
+    "gestation_ticks": 7000
+  }
+}

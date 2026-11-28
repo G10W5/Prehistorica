@@ -2,6 +2,7 @@ package com.prehistorica.neoforge;
 
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.client.DinoGeoRenderer;
+import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
 import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
@@ -9,15 +10,22 @@ import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = Prehistorica.MOD_ID, value = Dist.CLIENT)
 public final class PrehistoricaNeoForgeClient {
     private PrehistoricaNeoForgeClient() {
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        Prehistorica.setFieldJournalOpener(() -> Minecraft.getInstance().setScreen(new FieldJournalScreen()));
     }
 
     @SubscribeEvent

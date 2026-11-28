@@ -5,15 +5,19 @@ import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 @Mod(Prehistorica.MOD_ID)
 public final class PrehistoricaNeoForge {
     public PrehistoricaNeoForge(IEventBus modBus) {
         Prehistorica.init(new NeoForgePlatform(modBus));
         modBus.addListener(this::onRegisterAttributes);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
     }
 
     private void onRegisterAttributes(EntityAttributeCreationEvent event) {
@@ -22,6 +26,12 @@ public final class PrehistoricaNeoForge {
             if (entitySupplier != null) {
                 event.put(entitySupplier.get(), DinoEntity.createAttributes(species).build());
             }
+        }
+    }
+
+    private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            Prehistorica.onPlayerJoin(serverPlayer);
         }
     }
 }

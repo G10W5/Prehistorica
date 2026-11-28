@@ -84,7 +84,7 @@ public class IncubatorBlockEntity extends AbstractPrehistoricaMachineBlockEntity
             hatchling.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5);
             hatchling.initializeSpawnedDino(GrowthStage.HATCHLING, dna.quality());
             serverLevel.addFreshEntity(hatchling);
-            serverLevel.playSound(null, worldPosition, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0f, 1.0f);
+            serverLevel.playSound(null, worldPosition, com.prehistorica.registry.ModSounds.INCUBATOR_HATCH.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
                     14, 0.4, 0.4, 0.4, 0.05);

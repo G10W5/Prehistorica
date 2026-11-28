@@ -87,7 +87,8 @@ public class DinoEntity extends Animal implements GeoEntity {
     private static final Set<Item> MEAT_FOODS = Set.of(
             Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
             Items.MUTTON, Items.COOKED_MUTTON, Items.CHICKEN, Items.COOKED_CHICKEN,
-            Items.RABBIT, Items.COOKED_RABBIT, Items.COD, Items.SALMON, Items.ROTTEN_FLESH
+            Items.RABBIT, Items.COOKED_RABBIT, Items.COD, Items.COOKED_COD,
+            Items.SALMON, Items.COOKED_SALMON, Items.TROPICAL_FISH, Items.ROTTEN_FLESH
     );
 
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
@@ -260,11 +261,33 @@ public class DinoEntity extends Animal implements GeoEntity {
     @Override
     public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
         this.entityData.set(DATA_ATTACK_TICKS, 12);
+        var attackSound = com.prehistorica.registry.ModSounds.attack(this.speciesId);
+        if (attackSound != null) {
+            this.playSound(attackSound, 1.0f, this.isBaby() ? 1.45f : 1.0f);
+        }
         boolean hit = super.doHurtTarget(level, target);
         if (hit && species.diet().eatsMeat()) {
             restoreHunger(12);
         }
         return hit;
+    }
+
+    @Nullable
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return com.prehistorica.registry.ModSounds.ambient(this.speciesId);
+    }
+
+    @Nullable
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+        return com.prehistorica.registry.ModSounds.hurt(this.speciesId);
+    }
+
+    @Nullable
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return com.prehistorica.registry.ModSounds.death(this.speciesId);
     }
 
     @Override

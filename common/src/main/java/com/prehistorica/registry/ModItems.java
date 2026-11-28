@@ -4,6 +4,7 @@ import com.prehistorica.Prehistorica;
 import com.prehistorica.item.DinoSpawnEggItem;
 import com.prehistorica.item.DnaVialItem;
 import com.prehistorica.item.FertilizedEggItem;
+import com.prehistorica.item.FieldJournalItem;
 import com.prehistorica.item.VetKitItem;
 import com.prehistorica.platform.Platform;
 import com.prehistorica.species.SpeciesDefinition;
@@ -33,6 +34,7 @@ public final class ModItems {
     public static Supplier<Item> BIO_SPLICER;
     public static Supplier<Item> INCUBATOR;
 
+    public static Supplier<Item> FIELD_JOURNAL;
     public static Supplier<Item> FOSSIL_BONES;
     public static Supplier<Item> SEDIMENT_SAMPLE;
     public static Supplier<Item> AMBER_CHUNK;
@@ -63,6 +65,7 @@ public final class ModItems {
         BIO_SPLICER = registerBlockItem(platform, "bio_splicer", ModBlocks.BIO_SPLICER);
         INCUBATOR = registerBlockItem(platform, "incubator", ModBlocks.INCUBATOR);
 
+        FIELD_JOURNAL = registerItem(platform, "field_journal", FieldJournalItem::new, new Item.Properties().stacksTo(1));
         FOSSIL_BONES = registerItem(platform, "fossil_bones", Item::new, new Item.Properties());
         SEDIMENT_SAMPLE = registerItem(platform, "sediment_sample", Item::new, new Item.Properties());
         AMBER_CHUNK = registerItem(platform, "amber_chunk", Item::new, new Item.Properties());

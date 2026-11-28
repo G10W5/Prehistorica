@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "prehistorica:dig_site",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 48291736,
+    "spacing": 28,
+    "separation": 12
+  }
+}
