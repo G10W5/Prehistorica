@@ -235,6 +235,9 @@ public class DinoEntity extends Animal implements GeoEntity {
                     }
                 } else {
                     setGrowthTicks(ticks);
+                    if (ticks % 100 == 0) {
+                        refreshDimensions();
+                    }
                 }
             }
 
@@ -409,25 +412,34 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_GROWTH_STAGE.equals(key) || DATA_GROWTH_TICKS.equals(key)) {
+            this.refreshDimensions();
+        }
+    }
+
+    public float getGrowthScaleFraction() {
         GrowthStage stage = getGrowthStage();
-        float mult = stage.scaleMultiplier();
+        if (stage == GrowthStage.ADULT) {
+            return 1.0f;
+        }
+        if (stage == GrowthStage.HATCHLING) {
+            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
+            return Mth.lerp(t, GrowthStage.HATCHLING.scaleMultiplier(), GrowthStage.JUVENILE.scaleMultiplier());
+        }
+        float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
+        return Mth.lerp(t, GrowthStage.JUVENILE.scaleMultiplier(), GrowthStage.ADULT.scaleMultiplier());
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        float mult = getGrowthScaleFraction();
         return EntityDimensions.scalable(species.hitboxWidth() * mult, species.hitboxHeight() * mult);
     }
 
     public float getVisualScale() {
-        GrowthStage stage = getGrowthStage();
-        float stageScale;
-        if (stage == GrowthStage.ADULT) {
-            stageScale = 1.0f;
-        } else if (stage == GrowthStage.HATCHLING) {
-            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
-            stageScale = Mth.lerp(t, GrowthStage.HATCHLING.scaleMultiplier(), GrowthStage.JUVENILE.scaleMultiplier());
-        } else {
-            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
-            stageScale = Mth.lerp(t, GrowthStage.JUVENILE.scaleMultiplier(), GrowthStage.ADULT.scaleMultiplier());
-        }
-        return species.scale() * stageScale;
+        return species.scale() * getGrowthScaleFraction();
     }
 
     // --- Accessors ---

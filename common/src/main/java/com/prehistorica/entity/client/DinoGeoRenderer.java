@@ -18,8 +18,10 @@ public class DinoGeoRenderer<R extends LivingEntityRenderState & GeoRenderState>
 
     @Override
     public void extractRenderState(DinoEntity entity, R renderState, float partialTick) {
+        float scale = entity.getVisualScale();
+        this.shadowRadius = Math.max(0.3f, 0.45f * scale);
         super.extractRenderState(entity, renderState, partialTick);
-        renderState.addGeckolibData(VISUAL_SCALE, entity.getVisualScale());
+        renderState.addGeckolibData(VISUAL_SCALE, scale);
     }
 
     @Override

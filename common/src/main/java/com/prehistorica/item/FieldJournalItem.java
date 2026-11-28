@@ -1,9 +1,9 @@
 package com.prehistorica.item;
 
 import com.prehistorica.Prehistorica;
-import com.prehistorica.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +23,7 @@ public class FieldJournalItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
-            player.playSound(ModSounds.JOURNAL_OPEN.get(), 0.8f, 1.0f);
+            player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
             Prehistorica.openFieldJournalClient();
         }
         return InteractionResult.SUCCESS;

@@ -5,9 +5,12 @@
   "temperament": "TERRITORIAL",
   "maxHealth": 120.0,
   "damage": 16.0,
-  "speed": 0.30,
-  "scale": 3.2,
-  "hitbox": [3.5, 3.0],
+  "speed": 0.3,
+  "scale": 2.5,
+  "hitbox": [
+    3.0,
+    3.8
+  ],
   "growth": {
     "hatchling_ticks": 24000,
     "juvenile_ticks": 48000,
