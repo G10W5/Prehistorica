@@ -1,3 +1,13 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+def pinFor(String key) {
+    return project.property("pin.${project.mc_version}.${key}")
+}
+
 dependencies {
+    minecraft "com.mojang:minecraft:${mc_version}"
+    compileOnly "com.geckolib:geckolib-common-${mc_version}:${pinFor('geckolib')}"
     api 'com.google.code.gson:gson:2.10.1'
 }

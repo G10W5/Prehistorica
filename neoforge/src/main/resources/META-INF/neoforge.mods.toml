@@ -23,3 +23,10 @@ type="required"
 versionRange="[0,)"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.prehistorica]]
+modId="geckolib"
+type="required"
+versionRange="[5.5.0,)"
+ordering="NONE"
+side="BOTH"

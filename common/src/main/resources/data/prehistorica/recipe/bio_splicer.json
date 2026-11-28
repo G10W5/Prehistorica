@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "DAD",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "D": "minecraft:diamond",
+    "A": "prehistorica:amber_chunk"
+  },
+  "result": {
+    "id": "prehistorica:bio_splicer",
+    "count": 1
+  }
+}

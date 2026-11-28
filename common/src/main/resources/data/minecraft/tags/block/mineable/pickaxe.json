@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "prehistorica:deepslate_fossil_deposit",
+    "prehistorica:amber_ore",
+    "prehistorica:amber_block",
+    "prehistorica:genetic_lab",
+    "prehistorica:bio_splicer",
+    "prehistorica:incubator"
+  ]
+}

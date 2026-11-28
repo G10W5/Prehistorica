@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "PCP",
+    "P P"
+  ],
+  "key": {
+    "B": "minecraft:bone_meal",
+    "P": "#minecraft:planks",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "prehistorica:fossil_bench",
+    "count": 1
+  }
+}

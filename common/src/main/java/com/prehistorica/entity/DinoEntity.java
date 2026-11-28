@@ -1,0 +1,608 @@
+package com.prehistorica.entity;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
+import com.prehistorica.genetic.DnaData;
+import com.prehistorica.item.FertilizedEggItem;
+import com.prehistorica.species.Diet;
+import com.prehistorica.species.GrowthStage;
+import com.prehistorica.species.SpeciesDefinition;
+import com.prehistorica.species.SpeciesRegistry;
+import com.prehistorica.species.Temperament;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.UUID;
+
+public class DinoEntity extends Animal implements GeoEntity {
+    private static final EntityDataAccessor<Integer> DATA_GROWTH_STAGE =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_GROWTH_TICKS =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_FEMALE =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_HUNGER =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_DNA_QUALITY =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_IMPRINT_COUNT =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> DATA_OWNER_UUID =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> DATA_SITTING =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_ATTACK_TICKS =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+
+    private static final Set<Item> PLANT_FOODS = Set.of(
+            Items.WHEAT, Items.CARROT, Items.APPLE, Items.SWEET_BERRIES,
+            Items.MELON_SLICE, Items.HAY_BLOCK, Items.SHORT_GRASS, Items.FERN,
+            Items.OAK_LEAVES, Items.JUNGLE_LEAVES, Items.KELP, Items.BEETROOT
+    );
+
+    private static final Set<Item> MEAT_FOODS = Set.of(
+            Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
+            Items.MUTTON, Items.COOKED_MUTTON, Items.CHICKEN, Items.COOKED_CHICKEN,
+            Items.RABBIT, Items.COOKED_RABBIT, Items.COD, Items.SALMON, Items.ROTTEN_FLESH
+    );
+
+    private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
+    private final String speciesId;
+    private final SpeciesDefinition species;
+    private final RawAnimation idleAnim;
+    private final RawAnimation walkAnim;
+    private final RawAnimation attackAnim;
+    private int hungerTickCounter = 0;
+
+    public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
+        super(type, level);
+        this.speciesId = speciesId;
+        SpeciesDefinition found = SpeciesRegistry.byId(speciesId);
+        if (found == null) {
+            throw new IllegalStateException("Unknown dinosaur species: " + speciesId);
+        }
+        this.species = found;
+        this.idleAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".idle");
+        this.walkAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".walk");
+        this.attackAnim = RawAnimation.begin().thenPlay("animation." + speciesId + ".attack");
+        this.setPersistenceRequired();
+        this.registerSpeciesGoals();
+    }
+
+    public static AttributeSupplier.Builder createAttributes(SpeciesDefinition def) {
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, def.maxHealth())
+                .add(Attributes.MOVEMENT_SPEED, def.speed())
+                .add(Attributes.ATTACK_DAMAGE, def.damage())
+                .add(Attributes.FOLLOW_RANGE, 24.0);
+    }
+
+    public String speciesId() {
+        return speciesId;
+    }
+
+    public SpeciesDefinition species() {
+        return species;
+    }
+
+    public void initializeSpawnedDino(GrowthStage stage, int dnaQuality) {
+        setGrowthStage(stage);
+        setGrowthTicks(0);
+        setFemale(this.random.nextBoolean());
+        setHunger(100);
+        setDnaQuality(Mth.clamp(dnaQuality, 1, 100));
+        setHealth(getMaxHealth());
+        refreshDimensions();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_GROWTH_STAGE, GrowthStage.HATCHLING.ordinal());
+        builder.define(DATA_GROWTH_TICKS, 0);
+        builder.define(DATA_FEMALE, false);
+        builder.define(DATA_HUNGER, 100);
+        builder.define(DATA_DNA_QUALITY, 75);
+        builder.define(DATA_IMPRINT_COUNT, 0);
+        builder.define(DATA_OWNER_UUID, "");
+        builder.define(DATA_SITTING, false);
+        builder.define(DATA_ATTACK_TICKS, 0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        // Basic goals registered before species field is set; species-specific goals added in registerSpeciesGoals()
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
+        this.goalSelector.addGoal(4, new FollowOwnerDinoGoal(this, 1.15, 10.0f, 3.0f));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.85));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    private void registerSpeciesGoals() {
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
+
+        if (species.temperament() == Temperament.SKITTISH) {
+            this.goalSelector.addGoal(1, new PanicGoal(this, 1.45));
+            this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, DinoEntity.class, 12.0f, 1.2, 1.45,
+                    other -> other instanceof DinoEntity d && d.species().diet().eatsMeat()));
+            this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 8.0f, 1.15, 1.4,
+                    e -> e instanceof Player p && p.isSprinting() && !isOwnedBy(p)));
+        } else {
+            this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25, true));
+            HurtByTargetGoal hurtGoal = new HurtByTargetGoal(this);
+            if (species.temperament() == Temperament.AGGRESSIVE) {
+                hurtGoal.setAlertOthers(DinoEntity.class);
+            }
+            this.targetSelector.addGoal(1, hurtGoal);
+
+            if (species.diet().eatsMeat()) {
+                this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
+                        (target, level) -> shouldHuntPrey(target)));
+                if (species.temperament() == Temperament.AGGRESSIVE || species.temperament() == Temperament.TERRITORIAL) {
+                    this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 25, true, false,
+                            (target, level) -> target instanceof Player p && !isImprinted() && getGrowthStage() != GrowthStage.HATCHLING && getHunger() < 70 && !isOwnedBy(p)));
+                }
+            }
+        }
+    }
+
+    private boolean shouldHuntPrey(LivingEntity target) {
+        if (target == this || getGrowthStage() == GrowthStage.HATCHLING || getHunger() > 75) {
+            return false;
+        }
+        if (target instanceof DinoEntity other) {
+            if (other.speciesId().equals(this.speciesId)) {
+                return false;
+            }
+            if (this.isImprinted() && other.isImprinted() && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
+                return false;
+            }
+            return other.species().scale() <= this.species().scale();
+        }
+        return true;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+
+        if (!this.level().isClientSide()) {
+            // Attack animation countdown
+            int attackTicks = this.entityData.get(DATA_ATTACK_TICKS);
+            if (attackTicks > 0) {
+                this.entityData.set(DATA_ATTACK_TICKS, attackTicks - 1);
+            }
+
+            // Growth progression: HATCHLING -> JUVENILE -> ADULT
+            GrowthStage stage = getGrowthStage();
+            if (stage != GrowthStage.ADULT) {
+                int ticks = getGrowthTicks() + 1;
+                int threshold = stage == GrowthStage.HATCHLING ? species.hatchlingTicks() : species.juvenileTicks();
+                if (ticks >= threshold) {
+                    GrowthStage next = stage.next();
+                    setGrowthStage(next);
+                    setGrowthTicks(0);
+                    refreshDimensions();
+                    if (this.level() instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.6, getZ(), 10, 0.5, 0.4, 0.5, 0.05);
+                    }
+                } else {
+                    setGrowthTicks(ticks);
+                }
+            }
+
+            // Gradual hunger depletion (every 200 ticks = 10s)
+            hungerTickCounter++;
+            if (hungerTickCounter >= 200) {
+                hungerTickCounter = 0;
+                int h = getHunger();
+                if (h > 0) {
+                    setHunger(h - 1);
+                }
+            }
+
+            // Imprinted dinos defend their owner if owner is hurt
+            if (isImprinted() && species.temperament() != Temperament.SKITTISH && getTarget() == null) {
+                Player owner = getOwnerPlayer();
+                if (owner != null && owner.getLastHurtByMob() != null && owner.getLastHurtByMob() != this && owner.distanceTo(this) < 20.0f) {
+                    setTarget(owner.getLastHurtByMob());
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
+        this.entityData.set(DATA_ATTACK_TICKS, 12);
+        boolean hit = super.doHurtTarget(level, target);
+        if (hit && species.diet().eatsMeat()) {
+            restoreHunger(12);
+        }
+        return hit;
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        if (species == null) {
+            return false;
+        }
+        Diet diet = species.diet();
+        if (diet.eatsPlants() && PLANT_FOODS.contains(stack.getItem())) {
+            return true;
+        }
+        return diet.eatsMeat() && MEAT_FOODS.contains(stack.getItem());
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        if (isFood(stack)) {
+            if (!this.level().isClientSide()) {
+                restoreHunger(25);
+                heal(4.0f);
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                playSound(SoundEvents.GENERIC_EAT.value(), 1.0f, 1.0f);
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.7, getZ(), 5, 0.3, 0.3, 0.3, 0.02);
+                }
+
+                GrowthStage stage = getGrowthStage();
+                if (stage != GrowthStage.ADULT) {
+                    // Feeding speeds up growth
+                    setGrowthTicks(getGrowthTicks() + 1500);
+                    // Imprinting for hatchlings (3 feeds -> imprinted!)
+                    if (stage == GrowthStage.HATCHLING && !isImprinted()) {
+                        int count = this.entityData.get(DATA_IMPRINT_COUNT) + 1;
+                        this.entityData.set(DATA_IMPRINT_COUNT, count);
+                        if (count >= 3) {
+                            this.entityData.set(DATA_OWNER_UUID, player.getUUID().toString());
+                            if (this.level() instanceof ServerLevel serverLevel) {
+                                serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 10, 0.4, 0.4, 0.4, 0.05);
+                            }
+                            player.sendOverlayMessage(Component.literal(species.displayName() + " imprinted on you!").withStyle(ChatFormatting.GREEN));
+                        } else {
+                            player.sendOverlayMessage(Component.literal("Imprinting progress: " + count + "/3").withStyle(ChatFormatting.AQUA));
+                        }
+                    }
+                } else if (getHunger() >= 60 && canFallInLove()) {
+                    setInLove(player);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+            if (!this.level().isClientSide()) {
+                if (player.isShiftKeyDown() && isOwnedBy(player)) {
+                    boolean nextSit = !isDinoSitting();
+                    setDinoSitting(nextSit);
+                    player.sendOverlayMessage(Component.literal(species.displayName() + (nextSit ? " is now staying." : " is now following you.")).withStyle(ChatFormatting.YELLOW));
+                } else {
+                    String gender = isFemale() ? "Female" : "Male";
+                    String stageLabel = getGrowthStage().name();
+                    String imprint = isImprinted() ? (isOwnedBy(player) ? "Imprinted (You)" : "Imprinted") : "Wild";
+                    player.sendOverlayMessage(Component.literal(
+                            species.displayName() + " [" + stageLabel + " | " + gender + " | Hunger: " + getHunger() + "% | DNA: " + getDnaQuality() + "% | " + imprint + "]"
+                    ).withStyle(ChatFormatting.GOLD));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean canMate(Animal other) {
+        if (other == this || !(other instanceof DinoEntity partner)) {
+            return false;
+        }
+        if (!partner.speciesId().equals(this.speciesId)) {
+            return false;
+        }
+        if (this.getGrowthStage() != GrowthStage.ADULT || partner.getGrowthStage() != GrowthStage.ADULT) {
+            return false;
+        }
+        if (this.isFemale() == partner.isFemale()) {
+            return false;
+        }
+        return this.isInLove() && partner.isInLove();
+    }
+
+    @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        int inheritedQuality = partner instanceof DinoEntity other
+                ? DnaData.inheritQuality(this.getDnaQuality(), other.getDnaQuality(), this.random)
+                : this.getDnaQuality();
+        ItemStack egg = FertilizedEggItem.createStack(this.speciesId, inheritedQuality);
+        this.spawnAtLocation(level, egg);
+
+        this.setAge(6000);
+        partner.setAge(6000);
+        this.resetLove();
+        partner.resetLove();
+        level.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 8, 0.5, 0.5, 0.5, 0.05);
+    }
+
+    @Nullable
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        // Breeding produces a FertilizedEggItem in spawnChildFromBreeding()
+        return null;
+    }
+
+    @Override
+    public boolean isBaby() {
+        return getGrowthStage() == GrowthStage.HATCHLING;
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        GrowthStage stage = getGrowthStage();
+        float mult = stage.scaleMultiplier();
+        return EntityDimensions.scalable(species.hitboxWidth() * mult, species.hitboxHeight() * mult);
+    }
+
+    public float getVisualScale() {
+        GrowthStage stage = getGrowthStage();
+        float stageScale;
+        if (stage == GrowthStage.ADULT) {
+            stageScale = 1.0f;
+        } else if (stage == GrowthStage.HATCHLING) {
+            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
+            stageScale = Mth.lerp(t, GrowthStage.HATCHLING.scaleMultiplier(), GrowthStage.JUVENILE.scaleMultiplier());
+        } else {
+            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
+            stageScale = Mth.lerp(t, GrowthStage.JUVENILE.scaleMultiplier(), GrowthStage.ADULT.scaleMultiplier());
+        }
+        return species.scale() * stageScale;
+    }
+
+    // --- Accessors ---
+
+    public GrowthStage getGrowthStage() {
+        int ord = this.entityData.get(DATA_GROWTH_STAGE);
+        GrowthStage[] values = GrowthStage.values();
+        return (ord >= 0 && ord < values.length) ? values[ord] : GrowthStage.HATCHLING;
+    }
+
+    public void setGrowthStage(GrowthStage stage) {
+        this.entityData.set(DATA_GROWTH_STAGE, stage.ordinal());
+    }
+
+    public int getGrowthTicks() {
+        return this.entityData.get(DATA_GROWTH_TICKS);
+    }
+
+    public void setGrowthTicks(int ticks) {
+        this.entityData.set(DATA_GROWTH_TICKS, Math.max(0, ticks));
+    }
+
+    public boolean isFemale() {
+        return this.entityData.get(DATA_FEMALE);
+    }
+
+    public void setFemale(boolean female) {
+        this.entityData.set(DATA_FEMALE, female);
+    }
+
+    public int getHunger() {
+        return this.entityData.get(DATA_HUNGER);
+    }
+
+    public void setHunger(int hunger) {
+        this.entityData.set(DATA_HUNGER, Mth.clamp(hunger, 0, 100));
+    }
+
+    public void restoreHunger(int amount) {
+        setHunger(getHunger() + amount);
+    }
+
+    public int getDnaQuality() {
+        return this.entityData.get(DATA_DNA_QUALITY);
+    }
+
+    public void setDnaQuality(int quality) {
+        this.entityData.set(DATA_DNA_QUALITY, Mth.clamp(quality, 1, 100));
+    }
+
+    public String getOwnerUuidString() {
+        return this.entityData.get(DATA_OWNER_UUID);
+    }
+
+    public boolean isImprinted() {
+        return !getOwnerUuidString().isEmpty();
+    }
+
+    public boolean isOwnedBy(Player player) {
+        return player != null && isImprinted() && getOwnerUuidString().equals(player.getUUID().toString());
+    }
+
+    @Nullable
+    public Player getOwnerPlayer() {
+        String raw = getOwnerUuidString();
+        if (raw.isEmpty()) {
+            return null;
+        }
+        try {
+            return this.level().getPlayerByUUID(UUID.fromString(raw));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public boolean isDinoSitting() {
+        return this.entityData.get(DATA_SITTING);
+    }
+
+    public void setDinoSitting(boolean sitting) {
+        this.entityData.set(DATA_SITTING, sitting);
+    }
+
+    // --- Persistence (MC 26.1.2 ValueInput / ValueOutput) ---
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("GrowthStage", getGrowthStage().ordinal());
+        output.putInt("GrowthTicks", getGrowthTicks());
+        output.putBoolean("Female", isFemale());
+        output.putInt("Hunger", getHunger());
+        output.putInt("DnaQuality", getDnaQuality());
+        output.putInt("ImprintCount", this.entityData.get(DATA_IMPRINT_COUNT));
+        output.putString("OwnerUuid", getOwnerUuidString());
+        output.putBoolean("DinoSitting", isDinoSitting());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        int stageOrd = input.getIntOr("GrowthStage", 0);
+        GrowthStage[] stages = GrowthStage.values();
+        setGrowthStage((stageOrd >= 0 && stageOrd < stages.length) ? stages[stageOrd] : GrowthStage.HATCHLING);
+        setGrowthTicks(input.getIntOr("GrowthTicks", 0));
+        setFemale(input.getBooleanOr("Female", false));
+        setHunger(input.getIntOr("Hunger", 100));
+        setDnaQuality(input.getIntOr("DnaQuality", 75));
+        this.entityData.set(DATA_IMPRINT_COUNT, input.getIntOr("ImprintCount", 0));
+        this.entityData.set(DATA_OWNER_UUID, input.getString("OwnerUuid").orElse(""));
+        setDinoSitting(input.getBooleanOr("DinoSitting", false));
+        refreshDimensions();
+    }
+
+    // --- GeckoLib 5.5.3 Animation ---
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("main", 4, state -> {
+            if (this.entityData.get(DATA_ATTACK_TICKS) > 0) {
+                return state.setAndContinue(this.attackAnim);
+            }
+            if (state.isMoving()) {
+                return state.setAndContinue(this.walkAnim);
+            }
+            return state.setAndContinue(this.idleAnim);
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animCache;
+    }
+
+    // --- Imprinted Follow Goal ---
+
+    private static final class FollowOwnerDinoGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        private final float startDistance;
+        private final float stopDistance;
+        @Nullable
+        private Player owner;
+        private int recalcTicks;
+
+        FollowOwnerDinoGoal(DinoEntity dino, double speedModifier, float startDistance, float stopDistance) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.startDistance = startDistance;
+            this.stopDistance = stopDistance;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!dino.isImprinted() || dino.isDinoSitting()) {
+                return false;
+            }
+            Player player = dino.getOwnerPlayer();
+            if (player == null || player.isSpectator()) {
+                return false;
+            }
+            if (dino.distanceToSqr(player) < (double) (startDistance * startDistance)) {
+                return false;
+            }
+            this.owner = player;
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (owner == null || dino.isDinoSitting() || dino.getNavigation().isDone()) {
+                return false;
+            }
+            return dino.distanceToSqr(owner) > (double) (stopDistance * stopDistance);
+        }
+
+        @Override
+        public void start() {
+            recalcTicks = 0;
+        }
+
+        @Override
+        public void stop() {
+            owner = null;
+            dino.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (owner == null) {
+                return;
+            }
+            dino.getLookControl().setLookAt(owner, 10.0f, dino.getMaxHeadXRot());
+            if (--recalcTicks <= 0) {
+                recalcTicks = 10;
+                dino.getNavigation().moveTo(owner, speedModifier);
+            }
+        }
+    }
+}

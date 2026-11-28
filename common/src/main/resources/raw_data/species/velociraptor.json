@@ -1,0 +1,16 @@
+{
+  "id": "velociraptor",
+  "name": "Velociraptor",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "maxHealth": 24.0,
+  "damage": 6.0,
+  "speed": 0.34,
+  "scale": 1.0,
+  "hitbox": [0.9, 1.2],
+  "growth": {
+    "hatchling_ticks": 12000,
+    "juvenile_ticks": 24000,
+    "gestation_ticks": 3600
+  }
+}

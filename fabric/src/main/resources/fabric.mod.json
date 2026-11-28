@@ -8,12 +8,14 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.prehistorica.fabric.PrehistoricaFabric"]
+    "main": ["com.prehistorica.fabric.PrehistoricaFabric"],
+    "client": ["com.prehistorica.fabric.PrehistoricaFabricClient"]
   },
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "${mcRange}",
     "fabric-api": "*",
+    "geckolib": ">=5.5.0",
     "java": ">=25"
   }
 }

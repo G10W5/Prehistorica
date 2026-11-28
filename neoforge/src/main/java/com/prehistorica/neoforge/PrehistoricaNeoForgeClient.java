@@ -1,0 +1,41 @@
+package com.prehistorica.neoforge;
+
+import com.prehistorica.Prehistorica;
+import com.prehistorica.entity.client.DinoGeoRenderer;
+import com.prehistorica.machine.BioSplicerMenu;
+import com.prehistorica.machine.FossilBenchMenu;
+import com.prehistorica.machine.GeneticLabMenu;
+import com.prehistorica.machine.IncubatorMenu;
+import com.prehistorica.machine.client.PrehistoricaMachineScreen;
+import com.prehistorica.registry.ModEntities;
+import com.prehistorica.registry.ModMenus;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+@EventBusSubscriber(modid = Prehistorica.MOD_ID, value = Dist.CLIENT)
+public final class PrehistoricaNeoForgeClient {
+    private PrehistoricaNeoForgeClient() {
+    }
+
+    @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        ModEntities.allSpecies().forEach((speciesId, entityType) ->
+                event.registerEntityRenderer(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
+        );
+    }
+
+    @SubscribeEvent
+    public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.<FossilBenchMenu, PrehistoricaMachineScreen<FossilBenchMenu>>register(
+                ModMenus.FOSSIL_BENCH.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+        event.<GeneticLabMenu, PrehistoricaMachineScreen<GeneticLabMenu>>register(
+                ModMenus.GENETIC_LAB.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+        event.<BioSplicerMenu, PrehistoricaMachineScreen<BioSplicerMenu>>register(
+                ModMenus.BIO_SPLICER.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+        event.<IncubatorMenu, PrehistoricaMachineScreen<IncubatorMenu>>register(
+                ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, true));
+    }
+}

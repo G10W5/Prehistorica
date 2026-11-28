@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:egg",
+    "prehistorica:nutrient_paste",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "prehistorica:host_egg",
+    "count": 1
+  }
+}

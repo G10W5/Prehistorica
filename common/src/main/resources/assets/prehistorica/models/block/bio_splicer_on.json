@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "prehistorica:block/bio_splicer_top",
+    "front": "prehistorica:block/bio_splicer_front_on",
+    "side": "prehistorica:block/bio_splicer_side"
+  }
+}

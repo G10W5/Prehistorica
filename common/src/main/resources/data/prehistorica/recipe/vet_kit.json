@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PAP",
+    " P "
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "A": "minecraft:golden_apple"
+  },
+  "result": {
+    "id": "prehistorica:vet_kit",
+    "count": 2
+  }
+}

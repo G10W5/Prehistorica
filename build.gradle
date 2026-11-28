@@ -12,6 +12,13 @@ configure(subprojects) {
 
     repositories {
         mavenCentral()
+        maven {
+            name = 'GeckoLib'
+            url = uri('https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/')
+            content {
+                includeGroup('com.geckolib')
+            }
+        }
     }
 
     java {

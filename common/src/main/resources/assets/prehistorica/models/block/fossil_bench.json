@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "prehistorica:block/fossil_bench_top",
+    "front": "prehistorica:block/fossil_bench_front",
+    "side": "prehistorica:block/fossil_bench_side"
+  }
+}

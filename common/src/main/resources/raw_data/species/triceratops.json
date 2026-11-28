@@ -1,0 +1,16 @@
+{
+  "id": "triceratops",
+  "name": "Triceratops",
+  "diet": "PLANTS",
+  "temperament": "TERRITORIAL",
+  "maxHealth": 70.0,
+  "damage": 10.0,
+  "speed": 0.24,
+  "scale": 2.0,
+  "hitbox": [2.2, 1.9],
+  "growth": {
+    "hatchling_ticks": 18000,
+    "juvenile_ticks": 36000,
+    "gestation_ticks": 4800
+  }
+}

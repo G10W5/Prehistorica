@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "prehistorica:block/incubator_top",
+    "front": "prehistorica:block/incubator_front_on",
+    "side": "prehistorica:block/incubator_side"
+  }
+}

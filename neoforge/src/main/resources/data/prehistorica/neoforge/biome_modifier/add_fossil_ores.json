@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "prehistorica:fossil_dirt_placed",
+    "prehistorica:fossil_sand_placed",
+    "prehistorica:fossil_gravel_placed",
+    "prehistorica:deepslate_fossil_placed",
+    "prehistorica:amber_ore_placed"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "IHI",
+    "IRI"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hay_block",
+    "R": "minecraft:redstone_torch"
+  },
+  "result": {
+    "id": "prehistorica:incubator",
+    "count": 1
+  }
+}

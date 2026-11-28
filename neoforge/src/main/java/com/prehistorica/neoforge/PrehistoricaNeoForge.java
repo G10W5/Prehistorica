@@ -1,12 +1,27 @@
 package com.prehistorica.neoforge;
 
 import com.prehistorica.Prehistorica;
-import com.prehistorica.platform.Platform;
+import com.prehistorica.entity.DinoEntity;
+import com.prehistorica.registry.ModEntities;
+import com.prehistorica.species.SpeciesDefinition;
+import com.prehistorica.species.SpeciesRegistry;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 @Mod(Prehistorica.MOD_ID)
 public final class PrehistoricaNeoForge {
-    public PrehistoricaNeoForge() {
-        Prehistorica.init(new NeoForgePlatform());
+    public PrehistoricaNeoForge(IEventBus modBus) {
+        Prehistorica.init(new NeoForgePlatform(modBus));
+        modBus.addListener(this::onRegisterAttributes);
+    }
+
+    private void onRegisterAttributes(EntityAttributeCreationEvent event) {
+        for (SpeciesDefinition species : SpeciesRegistry.all()) {
+            var entitySupplier = ModEntities.bySpecies(species.id());
+            if (entitySupplier != null) {
+                event.put(entitySupplier.get(), DinoEntity.createAttributes(species).build());
+            }
+        }
     }
 }

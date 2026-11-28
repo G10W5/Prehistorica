@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bone_meal",
+    "minecraft:wheat_seeds",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "prehistorica:nutrient_paste",
+    "count": 2
+  }
+}
