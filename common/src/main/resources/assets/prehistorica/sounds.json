@@ -208,5 +208,101 @@
     "sounds": [
       "prehistorica:item/journal_open"
     ]
+  },
+  "entity.parasaurolophus.ambient": {
+    "subtitle": "subtitles.prehistorica.parasaurolophus.ambient",
+    "sounds": [
+      "prehistorica:entity/parasaurolophus/ambient"
+    ]
+  },
+  "entity.parasaurolophus.hurt": {
+    "subtitle": "subtitles.prehistorica.parasaurolophus.hurt",
+    "sounds": [
+      "prehistorica:entity/parasaurolophus/hurt"
+    ]
+  },
+  "entity.parasaurolophus.death": {
+    "subtitle": "subtitles.prehistorica.parasaurolophus.death",
+    "sounds": [
+      "prehistorica:entity/parasaurolophus/death"
+    ]
+  },
+  "entity.parasaurolophus.attack": {
+    "subtitle": "subtitles.prehistorica.parasaurolophus.attack",
+    "sounds": [
+      "prehistorica:entity/parasaurolophus/attack"
+    ]
+  },
+  "entity.dilophosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.dilophosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/dilophosaurus/ambient"
+    ]
+  },
+  "entity.dilophosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.dilophosaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/dilophosaurus/hurt"
+    ]
+  },
+  "entity.dilophosaurus.death": {
+    "subtitle": "subtitles.prehistorica.dilophosaurus.death",
+    "sounds": [
+      "prehistorica:entity/dilophosaurus/death"
+    ]
+  },
+  "entity.dilophosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.dilophosaurus.attack",
+    "sounds": [
+      "prehistorica:entity/dilophosaurus/attack"
+    ]
+  },
+  "entity.carnotaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.carnotaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/carnotaurus/ambient"
+    ]
+  },
+  "entity.carnotaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.carnotaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/carnotaurus/hurt"
+    ]
+  },
+  "entity.carnotaurus.death": {
+    "subtitle": "subtitles.prehistorica.carnotaurus.death",
+    "sounds": [
+      "prehistorica:entity/carnotaurus/death"
+    ]
+  },
+  "entity.carnotaurus.attack": {
+    "subtitle": "subtitles.prehistorica.carnotaurus.attack",
+    "sounds": [
+      "prehistorica:entity/carnotaurus/attack"
+    ]
+  },
+  "entity.dryosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.dryosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/dryosaurus/ambient"
+    ]
+  },
+  "entity.dryosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.dryosaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/dryosaurus/hurt"
+    ]
+  },
+  "entity.dryosaurus.death": {
+    "subtitle": "subtitles.prehistorica.dryosaurus.death",
+    "sounds": [
+      "prehistorica:entity/dryosaurus/death"
+    ]
+  },
+  "entity.dryosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.dryosaurus.attack",
+    "sounds": [
+      "prehistorica:entity/dryosaurus/attack"
+    ]
   }
 }

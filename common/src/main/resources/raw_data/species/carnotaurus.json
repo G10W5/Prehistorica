@@ -1,0 +1,16 @@
+{
+  "id": "carnotaurus",
+  "name": "Carnotaurus",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "maxHealth": 72.0,
+  "damage": 13.0,
+  "speed": 0.36,
+  "scale": 2.0,
+  "hitbox": [2.2, 3.0],
+  "growth": {
+    "hatchling_ticks": 20000,
+    "juvenile_ticks": 38000,
+    "gestation_ticks": 5400
+  }
+}

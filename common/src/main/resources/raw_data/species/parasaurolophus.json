@@ -1,0 +1,16 @@
+{
+  "id": "parasaurolophus",
+  "name": "Parasaurolophus",
+  "diet": "PLANTS",
+  "temperament": "SKITTISH",
+  "maxHealth": 46.0,
+  "damage": 5.0,
+  "speed": 0.27,
+  "scale": 1.65,
+  "hitbox": [1.8, 2.5],
+  "growth": {
+    "hatchling_ticks": 15000,
+    "juvenile_ticks": 30000,
+    "gestation_ticks": 4200
+  }
+}

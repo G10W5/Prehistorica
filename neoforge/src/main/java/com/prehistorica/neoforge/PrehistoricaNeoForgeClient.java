@@ -25,7 +25,7 @@ public final class PrehistoricaNeoForgeClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        Prehistorica.setFieldJournalOpener(() -> Minecraft.getInstance().setScreen(new FieldJournalScreen()));
+        Prehistorica.setFieldJournalOpener(hand -> Minecraft.getInstance().setScreen(new FieldJournalScreen(hand)));
     }
 
     @SubscribeEvent

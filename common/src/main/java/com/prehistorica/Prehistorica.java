@@ -23,7 +23,7 @@ public final class Prehistorica {
     private static final String JOURNAL_GIVEN_TAG = "prehistorica_received_journal";
 
     private static Platform platform;
-    private static Runnable fieldJournalOpener = () -> {};
+    private static java.util.function.Consumer<net.minecraft.world.InteractionHand> fieldJournalOpener = hand -> {};
 
     private Prehistorica() {
     }
@@ -36,12 +36,12 @@ public final class Prehistorica {
         return platform;
     }
 
-    public static void setFieldJournalOpener(Runnable opener) {
-        fieldJournalOpener = opener != null ? opener : () -> {};
+    public static void setFieldJournalOpener(java.util.function.Consumer<net.minecraft.world.InteractionHand> opener) {
+        fieldJournalOpener = opener != null ? opener : hand -> {};
     }
 
-    public static void openFieldJournalClient() {
-        fieldJournalOpener.run();
+    public static void openFieldJournalClient(net.minecraft.world.InteractionHand hand) {
+        fieldJournalOpener.accept(hand);
     }
 
     public static void onPlayerJoin(ServerPlayer player) {

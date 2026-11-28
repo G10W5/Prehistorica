@@ -1,6 +1,33 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "prehistorica:item/field_journal"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "prehistorica:item/field_journal"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "prehistorica:item/field_journal_closed_3d"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "prehistorica:item/field_journal_open_3d"
+      }
+    }
   }
 }

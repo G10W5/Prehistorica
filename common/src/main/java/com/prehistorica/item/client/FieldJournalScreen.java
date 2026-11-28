@@ -3,6 +3,7 @@ package com.prehistorica.item.client;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.DnaVialItem;
 import com.prehistorica.item.FertilizedEggItem;
+import com.prehistorica.item.FieldJournalItem;
 import com.prehistorica.registry.ModItems;
 import com.prehistorica.species.Diet;
 import com.prehistorica.species.SpeciesDefinition;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,26 +35,65 @@ public class FieldJournalScreen extends Screen {
     private static final int BOOK_H = 204;
     private static final int LEFT_X = 16;
     private static final int RIGHT_X = 168;
-    private static final int PAGE_W = 128;
+    private static final int PAGE_W = 124;
     private static final int ENTRIES_PER_PAGE = 7;
 
+    // Warm Paleontology Leather & Amber Palette
+    private static final int COL_INK = 0xFF3A2414;
+    private static final int COL_INK_MUTED = 0xFF6B5036;
+    private static final int COL_ACCENT = 0xFF7A3E14;
+    private static final int COL_HOVER_TEXT = 0xFF5A2A0A;
+    private static final int COL_HOVER_BG = 0x3A8C5428;
+    private static final int COL_HOVER_BAR = 0xFF7A441C;
+    private static final int COL_RIBBON_TITLE = 0xFFFFE074;
+    private static final int COL_RIBBON_SUB = 0xFFEED8AE;
+    private static final int COL_SLOT_BORDER = 0xFF967C58;
+    private static final int COL_SLOT_BG = 0xFFECDFC0;
+
+    private final InteractionHand hand;
     private final List<Category> categories = new ArrayList<>();
     private final Map<Item, EntryRef> itemToEntry = new LinkedHashMap<>();
     private final List<ClickZone> clickZones = new ArrayList<>();
     private final List<HoverStack> hoverStacks = new ArrayList<>();
 
-    private int activeCategory = -1; // -1 = Home spread
+    private int activeCategory = -1;
     private int categoryPage = 0;
-    private int activeEntry = -1;    // -1 = Category list spread
+    private int activeEntry = -1;
     private int entryPage = 0;
 
-    public FieldJournalScreen() {
+    // Independent mouse-wheel scroll state for left & right pages
+    private int leftScroll = 0;
+    private int leftMaxScroll = 0;
+    private int rightScroll = 0;
+    private int rightMaxScroll = 0;
+
+    public FieldJournalScreen(InteractionHand hand) {
         super(Component.translatable("item.prehistorica.field_journal"));
+        this.hand = hand;
         buildEncyclopedia();
+    }
+
+    private void resetScroll() {
+        leftScroll = 0;
+        leftMaxScroll = 0;
+        rightScroll = 0;
+        rightMaxScroll = 0;
     }
 
     private void playPageSound() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
+    }
+
+    @Override
+    public void removed() {
+        // Snap the 3D held Field Journal book back to CLOSED when closing the screen!
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            FieldJournalItem.setOpenVisual(player.getItemInHand(this.hand), false);
+            FieldJournalItem.setOpenVisual(player.getMainHandItem(), false);
+            FieldJournalItem.setOpenVisual(player.getOffhandItem(), false);
+        }
+        super.removed();
     }
 
     // =========================================================================
@@ -62,7 +103,7 @@ public class FieldJournalScreen extends Screen {
         categories.clear();
         itemToEntry.clear();
 
-        // --- Category 1: Fossils & Worldgen ---
+        // --- Category 1: Fossils & World ---
         List<Entry> worldEntries = new ArrayList<>();
         worldEntries.add(Entry.worldgen(
                 "Fossiliferous Deposits",
@@ -104,8 +145,8 @@ public class FieldJournalScreen extends Screen {
         worldEntries.add(Entry.worldgen(
                 "Surface Dig Sites",
                 new ItemStack(Items.BRUSH),
-                "Abandoned paleontologist camps generate on the surface in Plains, Savanna, Desert, Badlands, and Meadow biomes. Each camp has an excavated fossil pit, a Fossil Bench, and a Supply Chest.",
-                "Plains, Savanna, Desert, Badlands",
+                "Abandoned paleontologist camps generate on the surface in Plains, Savanna, Desert, Badlands, and Meadow biomes. Each camp contains an excavated fossil pit, a Fossil Bench, and a Supply Chest.",
+                "Plains, Savanna, Desert, Badlands, Meadow",
                 List.of(new ItemStack(ModItems.FOSSIL_BENCH.get()), new ItemStack(Items.CHEST)),
                 List.of(
                         new ItemStack(ModItems.FOSSIL_BONES.get(), 4),
@@ -249,7 +290,7 @@ public class FieldJournalScreen extends Screen {
                         Items.BOOK, ModItems.FOSSIL_BONES.get())
         ));
 
-        // --- Category 4: Dinosaurs (all 8 species dynamically) ---
+        // --- Category 4: Dinosaurs (all 12 species dynamically) ---
         List<Entry> dinoEntries = new ArrayList<>();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             Item spawnEgg = ModItems.allSpawnEggs().get(species.id()).get();
@@ -293,17 +334,18 @@ public class FieldJournalScreen extends Screen {
     }
 
     // =========================================================================
-    // RENDERING (Double-Page Lexica Botania Layout)
+    // RENDERING (Warm Saddle-Leather Double-Page Layout + Scrollable Text!)
     // =========================================================================
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         clickZones.clear();
         hoverStacks.clear();
+        leftMaxScroll = 0;
+        rightMaxScroll = 0;
 
         int bx = (this.width - BOOK_W) / 2;
         int by = (this.height - BOOK_H) / 2;
 
-        // Render open double-page hardcover book texture
         graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, bx, by, 0.0f, 0.0f, BOOK_W, BOOK_H, 512, 256);
 
         if (activeCategory < 0) {
@@ -314,7 +356,6 @@ public class FieldJournalScreen extends Screen {
             renderEntrySpread(graphics, bx, by, mouseX, mouseY);
         }
 
-        // Hover tooltip for any rendered item icon
         for (HoverStack hs : hoverStacks) {
             if (mouseX >= hs.x && mouseX < hs.x + 16 && mouseY >= hs.y && mouseY < hs.y + 16 && !hs.stack.isEmpty()) {
                 graphics.setTooltipForNextFrame(this.font, hs.stack, mouseX, mouseY);
@@ -326,54 +367,57 @@ public class FieldJournalScreen extends Screen {
     }
 
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
-        // Left page ribbon banner
-        g.text(this.font, "Field Journal", bx + 14, by + 20, 0xFFF4DC68, true);
-        g.text(this.font, "Prehistorica v0.2.1", bx + 14, by + 30, 0xFFAED8B4, false);
+        // Left page leather ribbon banner
+        g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
+        g.text(this.font, "Prehistorica v0.3.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
-        int y = by + 50;
-        y = drawWrapped(g, "Your guide to excavating fossils, extracting DNA, incubating eggs, and raising prehistoric dinosaurs.", bx + LEFT_X, y, PAGE_W, 0xFF3A2A1A);
-        y += 6;
-        g.text(this.font, "Quick Progression:", bx + LEFT_X, y, 0xFF1F542C, false);
-        y += 11;
-        y = drawWrapped(g, "1. Mine Fossils/Amber or loot Surface Dig Sites.", bx + LEFT_X, y, PAGE_W, 0xFF423222);
-        y = drawWrapped(g, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer -> Incubator.", bx + LEFT_X, y + 2, PAGE_W, 0xFF423222);
-        y = drawWrapped(g, "3. Hand-feed Hatchlings 3x to imprint them!", bx + LEFT_X, y + 2, PAGE_W, 0xFF423222);
+        // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
+        List<StyledLine> introLines = new ArrayList<>();
+        appendWrapped(introLines, "Your guide to excavating fossils, extracting DNA, incubating eggs, and raising prehistoric dinosaurs.", PAGE_W - 6, COL_INK);
+        introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
+        appendWrapped(introLines, "Quick Progression:", PAGE_W - 6, COL_ACCENT);
+        appendWrapped(introLines, "1. Mine Fossils & Amber or loot Surface Dig Sites.", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer -> Incubator.", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "3. Hand-feed Hatchlings 3x to imprint them!", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "4. Feed Male + Female Adults to breed eggs.", PAGE_W - 6, COL_INK);
 
-        // Discovery roster bar at bottom left
+        leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 46, leftScroll);
+
+        // Roster progress bar at bottom left (NEVER overlapped!)
         int barX = bx + LEFT_X;
-        int barY = by + BOOK_H - 30;
-        g.text(this.font, "Roster: " + SpeciesRegistry.count() + " Dinosaurs", barX, barY - 10, 0xFF4A3620, false);
-        g.fill(barX, barY, barX + PAGE_W, barY + 9, 0xFF564836);
-        g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 8, 0xFFE6C83A);
+        int barY = by + BOOK_H - 27;
+        g.text(this.font, "Roster: " + SpeciesRegistry.count() + " Dinosaurs", barX, barY - 10, COL_ACCENT, false);
+        g.fill(barX, barY, barX + PAGE_W, barY + 9, 0xFF583820);
+        g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 8, 0xFFE8B23A);
 
-        // Right page: "Categories" interactive icon tiles (like Lexica Botania!)
+        // Right page: Categories list
         String header = "Categories";
-        int hw = this.font.width(header);
-        g.text(this.font, header, bx + RIGHT_X + (PAGE_W - hw) / 2, by + 20, 0xFF3A2A1A, false);
+        g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
-        int startY = by + 46;
+        int startY = by + 43;
         for (int i = 0; i < categories.size(); i++) {
             Category cat = categories.get(i);
-            int rowY = startY + i * 30;
+            int rowY = startY + i * 31;
             int rx = bx + RIGHT_X - 2;
             int rw = PAGE_W + 4;
-            int rh = 26;
+            int rh = 27;
             boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= rowY && mouseY < rowY + rh;
             if (hovered) {
-                g.fill(rx, rowY, rx + rw, rowY + rh, 0x44367844);
-                g.fill(rx, rowY, rx + 2, rowY + rh, 0xFF286636);
+                g.fill(rx, rowY, rx + rw, rowY + rh, COL_HOVER_BG);
+                g.fill(rx, rowY, rx + 2, rowY + rh, COL_HOVER_BAR);
             } else {
-                g.fill(rx, rowY + rh - 1, rx + rw, rowY + rh, 0x33A89674);
+                g.fill(rx, rowY + rh - 1, rx + rw, rowY + rh, 0x33A88B62);
             }
             drawInteractiveItem(g, cat.icon, rx + 5, rowY + 5, false);
-            g.text(this.font, cat.name, rx + 26, rowY + 4, hovered ? 0xFF184A24 : 0xFF2E2216, false);
-            g.text(this.font, trimToWidth(cat.subtitle, PAGE_W - 26), rx + 26, rowY + 14, 0xFF6B5842, false);
+            g.text(this.font, cat.name, rx + 26, rowY + 4, hovered ? COL_HOVER_TEXT : COL_INK, false);
+            g.text(this.font, trimToWidth(cat.subtitle, PAGE_W - 26), rx + 26, rowY + 14, COL_INK_MUTED, false);
 
             int idx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
                 activeCategory = idx;
                 categoryPage = 0;
                 activeEntry = -1;
+                resetScroll();
                 playPageSound();
             }));
         }
@@ -382,37 +426,36 @@ public class FieldJournalScreen extends Screen {
     private void renderCategorySpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         Category cat = categories.get(activeCategory);
 
-        // Left page ribbon & summary
-        g.text(this.font, trimToWidth(cat.name, 124), bx + 14, by + 23, 0xFFF4DC68, true);
+        g.text(this.font, trimToWidth(cat.name, 122), bx + 14, by + 23, COL_RIBBON_TITLE, true);
 
         int iconX = bx + LEFT_X + (PAGE_W - 24) / 2;
-        int iconY = by + 50;
-        g.fill(iconX - 2, iconY - 2, iconX + 22, iconY + 22, 0xFF8C7A5B);
-        g.fill(iconX - 1, iconY - 1, iconX + 21, iconY + 21, 0xFFE5D7B2);
+        int iconY = by + 48;
+        g.fill(iconX - 2, iconY - 2, iconX + 22, iconY + 22, COL_SLOT_BORDER);
+        g.fill(iconX - 1, iconY - 1, iconX + 21, iconY + 21, COL_SLOT_BG);
         drawInteractiveItem(g, cat.icon, iconX + 2, iconY + 2, false);
 
-        int y = by + 80;
-        y = drawWrapped(g, cat.subtitle + ".", bx + LEFT_X, y, PAGE_W, 0xFF3A2A1A);
-        y += 8;
-        drawWrapped(g, "Click any entry on the right page to view its description, crafting recipe, or revival details.", bx + LEFT_X, y, PAGE_W, 0xFF5A4834);
+        List<StyledLine> catLines = new ArrayList<>();
+        appendWrapped(catLines, cat.subtitle + ".", PAGE_W - 6, COL_INK);
+        catLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 6));
+        appendWrapped(catLines, "Click any entry on the right page to view its description, crafting recipe, or revival details.", PAGE_W - 6, COL_INK_MUTED);
+        leftMaxScroll = drawScrollableLines(g, catLines, bx + LEFT_X, by + 78, PAGE_W, by + BOOK_H - 32, leftScroll);
 
-        drawNavLink(g, bx + LEFT_X, by + BOOK_H - 25, "< Categories", mouseX, mouseY, () -> {
+        drawNavLink(g, bx + LEFT_X, by + BOOK_H - 24, "< Categories", mouseX, mouseY, () -> {
             activeCategory = -1;
             activeEntry = -1;
+            resetScroll();
             playPageSound();
         });
 
-        // Right page: clickable entry index
         String header = "Entries (" + cat.entries.size() + ")";
-        int hw = this.font.width(header);
-        g.text(this.font, header, bx + RIGHT_X + (PAGE_W - hw) / 2, by + 20, 0xFF3A2A1A, false);
+        g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
         int totalPages = Math.max(1, (cat.entries.size() + ENTRIES_PER_PAGE - 1) / ENTRIES_PER_PAGE);
         categoryPage = Math.max(0, Math.min(categoryPage, totalPages - 1));
         int start = categoryPage * ENTRIES_PER_PAGE;
         int end = Math.min(cat.entries.size(), start + ENTRIES_PER_PAGE);
 
-        int listY = by + 42;
+        int listY = by + 41;
         for (int i = start; i < end; i++) {
             Entry e = cat.entries.get(i);
             int rowY = listY + (i - start) * 18;
@@ -421,30 +464,31 @@ public class FieldJournalScreen extends Screen {
             int rh = 17;
             boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= rowY && mouseY < rowY + rh;
             if (hovered) {
-                g.fill(rx, rowY, rx + rw, rowY + rh, 0x44367844);
+                g.fill(rx, rowY, rx + rw, rowY + rh, COL_HOVER_BG);
             }
             drawInteractiveItem(g, e.icon, rx + 2, rowY, false);
-            g.text(this.font, trimToWidth(e.title, PAGE_W - 22), rx + 21, rowY + 4, hovered ? 0xFF184A24 : 0xFF2E2216, false);
+            g.text(this.font, trimToWidth(e.title, PAGE_W - 22), rx + 21, rowY + 4, hovered ? COL_HOVER_TEXT : COL_INK, false);
 
             int eIdx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
                 activeEntry = eIdx;
                 entryPage = 0;
+                resetScroll();
                 playPageSound();
             }));
         }
 
         if (totalPages > 1) {
             String pg = (categoryPage + 1) + "/" + totalPages;
-            g.text(this.font, pg, bx + RIGHT_X + (PAGE_W - this.font.width(pg)) / 2, by + BOOK_H - 24, 0xFF5A4834, false);
+            g.text(this.font, pg, bx + RIGHT_X + (PAGE_W - this.font.width(pg)) / 2, by + BOOK_H - 23, COL_INK_MUTED, false);
             if (categoryPage > 0) {
-                drawNavLink(g, bx + RIGHT_X, by + BOOK_H - 25, "< Prev", mouseX, mouseY, () -> {
+                drawNavLink(g, bx + RIGHT_X, by + BOOK_H - 24, "< Prev", mouseX, mouseY, () -> {
                     categoryPage--;
                     playPageSound();
                 });
             }
             if (categoryPage < totalPages - 1) {
-                drawNavLink(g, bx + RIGHT_X + PAGE_W - 34, by + BOOK_H - 25, "Next >", mouseX, mouseY, () -> {
+                drawNavLink(g, bx + RIGHT_X + PAGE_W - 34, by + BOOK_H - 24, "Next >", mouseX, mouseY, () -> {
                     categoryPage++;
                     playPageSound();
                 });
@@ -456,38 +500,36 @@ public class FieldJournalScreen extends Screen {
         Category cat = categories.get(activeCategory);
         Entry entry = cat.entries.get(activeEntry);
 
-        // Left page: Ribbon title + icon + full description
-        g.text(this.font, trimToWidth(entry.title, 126), bx + 14, by + 23, 0xFFF4DC68, true);
+        // Left page ribbon + icon + scrollable description cleanly bounded above "< Back"
+        g.text(this.font, trimToWidth(entry.title, 122), bx + 14, by + 23, COL_RIBBON_TITLE, true);
 
         int iconX = bx + LEFT_X;
-        int iconY = by + 48;
-        g.fill(iconX - 2, iconY - 2, iconX + 18, iconY + 18, 0xFF8C7A5B);
-        g.fill(iconX - 1, iconY - 1, iconX + 17, iconY + 17, 0xFFE5D7B2);
+        int iconY = by + 46;
+        g.fill(iconX - 2, iconY - 2, iconX + 18, iconY + 18, COL_SLOT_BORDER);
+        g.fill(iconX - 1, iconY - 1, iconX + 17, iconY + 17, COL_SLOT_BG);
         drawInteractiveItem(g, entry.icon, iconX, iconY, false);
-        g.text(this.font, trimToWidth(cat.name, PAGE_W - 24), iconX + 22, iconY + 4, 0xFF5E4A32, false);
+        g.text(this.font, trimToWidth(cat.name, PAGE_W - 24), iconX + 22, iconY + 4, COL_INK_MUTED, false);
 
-        int y = by + 72;
+        List<StyledLine> descLines = new ArrayList<>();
         if (entry.species != null) {
             SpeciesDefinition sp = entry.species;
-            g.text(this.font, "Diet: " + sp.diet().name(), bx + LEFT_X, y, 0xFF1F542C, false);
-            y += 10;
-            g.text(this.font, "Nature: " + sp.temperament().name(), bx + LEFT_X, y, 0xFF6B3A1E, false);
-            y += 10;
-            g.text(this.font, "HP: " + (int) sp.maxHealth() + "  ATK: " + (int) sp.damage(), bx + LEFT_X, y, 0xFF2E2216, false);
-            y += 10;
-            g.text(this.font, "Adult Scale: " + sp.scale() + "x", bx + LEFT_X, y, 0xFF2E2216, false);
-            y += 12;
-            drawWrapped(g, entry.description, bx + LEFT_X, y, PAGE_W, 0xFF3A2A1A);
+            appendWrapped(descLines, "Diet: " + sp.diet().name(), PAGE_W - 6, COL_ACCENT);
+            appendWrapped(descLines, "Nature: " + sp.temperament().name(), PAGE_W - 6, COL_INK);
+            appendWrapped(descLines, "HP: " + (int) sp.maxHealth() + "  ATK: " + (int) sp.damage(), PAGE_W - 6, COL_INK);
+            appendWrapped(descLines, "Adult Scale: " + sp.scale() + "x", PAGE_W - 6, COL_INK);
+            descLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 4));
+            appendWrapped(descLines, entry.description, PAGE_W - 6, COL_INK);
         } else {
-            drawWrapped(g, entry.description, bx + LEFT_X, y, PAGE_W, 0xFF3A2A1A);
+            appendWrapped(descLines, entry.description, PAGE_W - 6, COL_INK);
         }
+        leftMaxScroll = drawScrollableLines(g, descLines, bx + LEFT_X, by + 70, PAGE_W, by + BOOK_H - 31, leftScroll);
 
-        drawNavLink(g, bx + LEFT_X, by + BOOK_H - 25, "< Back", mouseX, mouseY, () -> {
+        drawNavLink(g, bx + LEFT_X, by + BOOK_H - 24, "< Back", mouseX, mouseY, () -> {
             activeEntry = -1;
+            resetScroll();
             playPageSound();
         });
 
-        // Right page: Recipe grid / Process diagram / Worldgen drops / Species revival flow
         int totalRightPages = entry.rightPageCount();
         entryPage = Math.max(0, Math.min(entryPage, totalRightPages - 1));
 
@@ -503,16 +545,18 @@ public class FieldJournalScreen extends Screen {
 
         if (totalRightPages > 1) {
             String pg = (entryPage + 1) + "/" + totalRightPages;
-            g.text(this.font, pg, bx + RIGHT_X + (PAGE_W - this.font.width(pg)) / 2, by + BOOK_H - 24, 0xFF5A4834, false);
+            g.text(this.font, pg, bx + RIGHT_X + (PAGE_W - this.font.width(pg)) / 2, by + BOOK_H - 23, COL_INK_MUTED, false);
             if (entryPage > 0) {
-                drawNavLink(g, bx + RIGHT_X, by + BOOK_H - 25, "< Recipe", mouseX, mouseY, () -> {
+                drawNavLink(g, bx + RIGHT_X, by + BOOK_H - 24, "< Recipe", mouseX, mouseY, () -> {
                     entryPage--;
+                    rightScroll = 0;
                     playPageSound();
                 });
             }
             if (entryPage < totalRightPages - 1) {
-                drawNavLink(g, bx + RIGHT_X + PAGE_W - 42, by + BOOK_H - 25, "Usage >", mouseX, mouseY, () -> {
+                drawNavLink(g, bx + RIGHT_X + PAGE_W - 42, by + BOOK_H - 24, "Usage >", mouseX, mouseY, () -> {
                     entryPage++;
+                    rightScroll = 0;
                     playPageSound();
                 });
             }
@@ -521,83 +565,80 @@ public class FieldJournalScreen extends Screen {
 
     private void renderCraftingRightPage(GuiGraphicsExtractor g, int bx, int by, CraftingDiagram recipe) {
         String hdr = recipe.header;
-        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 20, 0xFF3A2A1A, false);
+        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 19, COL_INK, false);
 
-        // Connected output slot at top (Lexica Botania style!)
         int outX = bx + RIGHT_X + (PAGE_W - 22) / 2;
-        int outY = by + 44;
+        int outY = by + 42;
         int gridX = bx + RIGHT_X + (PAGE_W - 66) / 2;
-        int gridY = by + 76;
+        int gridY = by + 74;
 
-        // Decorative connecting pipes from 3x3 grid up into output box
-        g.fill(outX - 10, outY + 10, outX, outY + 12, 0xFF9C8D70);
-        g.fill(outX + 22, outY + 10, outX + 32, outY + 12, 0xFF9C8D70);
-        g.fill(outX - 10, outY + 10, outX - 8, gridY + 2, 0xFF9C8D70);
-        g.fill(outX + 30, outY + 10, outX + 32, gridY + 2, 0xFF9C8D70);
+        // Warm bronze connecting pipes into output box
+        g.fill(outX - 10, outY + 10, outX, outY + 12, COL_SLOT_BORDER);
+        g.fill(outX + 22, outY + 10, outX + 32, outY + 12, COL_SLOT_BORDER);
+        g.fill(outX - 10, outY + 10, outX - 8, gridY + 2, COL_SLOT_BORDER);
+        g.fill(outX + 30, outY + 10, outX + 32, gridY + 2, COL_SLOT_BORDER);
 
         drawRecipeSlot(g, outX, outY, recipe.output, false);
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                int sx = gridX + col * 22;
-                int sy = gridY + row * 22;
-                drawRecipeSlot(g, sx, sy, recipe.slots[row * 3 + col], true);
+                drawRecipeSlot(g, gridX + col * 22, gridY + row * 22, recipe.slots[row * 3 + col], true);
             }
         }
 
-        String tip = "Hover items to inspect";
-        g.text(this.font, tip, bx + RIGHT_X + (PAGE_W - this.font.width(tip)) / 2, by + 150, 0xFF6B5842, false);
+        List<StyledLine> tip = new ArrayList<>();
+        appendWrapped(tip, "Hover items for tooltips. Click Prehistorica items to jump.", PAGE_W - 4, COL_INK_MUTED);
+        rightMaxScroll = drawScrollableLines(g, tip, bx + RIGHT_X, by + 146, PAGE_W, by + BOOK_H - 31, rightScroll);
     }
 
     private void renderProcessRightPage(GuiGraphicsExtractor g, int bx, int by, ProcessDiagram proc) {
         String hdr = proc.header;
-        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 20, 0xFF3A2A1A, false);
+        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 19, COL_INK, false);
 
-        int baseX = bx + RIGHT_X + 8;
-        int topY = by + 56;
-        g.text(this.font, "Input:", baseX, topY - 11, 0xFF5A4834, false);
+        int baseX = bx + RIGHT_X + 4;
+        int topY = by + 54;
+        g.text(this.font, "Input:", baseX, topY - 11, COL_INK_MUTED, false);
         for (int i = 0; i < proc.inputs.size(); i++) {
             drawRecipeSlot(g, baseX + i * 24, topY, proc.inputs.get(i), true);
         }
 
-        // Fuel slot below input
-        int fuelY = topY + 40;
-        g.text(this.font, "Fuel:", baseX, fuelY - 10, 0xFF1F542C, false);
+        int fuelY = topY + 38;
+        g.text(this.font, "Fuel:", baseX, fuelY - 10, COL_ACCENT, false);
         drawRecipeSlot(g, baseX, fuelY, proc.fuel, true);
 
-        // Arrow in middle
-        int arrX = bx + RIGHT_X + 60;
+        int arrX = bx + RIGHT_X + 58;
         int arrY = topY + 8;
-        g.fill(arrX, arrY + 2, arrX + 16, arrY + 6, 0xFF2E6B3E);
-        g.fill(arrX + 12, arrY, arrX + 14, arrY + 8, 0xFF2E6B3E);
-        g.fill(arrX + 14, arrY + 1, arrX + 16, arrY + 7, 0xFF2E6B3E);
-        g.fill(arrX + 16, arrY + 3, arrX + 18, arrY + 5, 0xFF2E6B3E);
+        g.fill(arrX, arrY + 2, arrX + 16, arrY + 6, COL_ACCENT);
+        g.fill(arrX + 12, arrY, arrX + 14, arrY + 8, COL_ACCENT);
+        g.fill(arrX + 14, arrY + 1, arrX + 16, arrY + 7, COL_ACCENT);
+        g.fill(arrX + 16, arrY + 3, arrX + 18, arrY + 5, COL_ACCENT);
 
-        // Output slots on right
-        int outX = bx + RIGHT_X + 86;
-        g.text(this.font, "Output:", outX - 2, topY - 11, 0xFF5A4834, false);
+        int outX = bx + RIGHT_X + 84;
+        g.text(this.font, "Output:", outX - 2, topY - 11, COL_INK_MUTED, false);
         for (int i = 0; i < proc.outputs.size(); i++) {
-            drawRecipeSlot(g, outX, topY + i * 26, proc.outputs.get(i), true);
+            drawRecipeSlot(g, outX, topY + i * 25, proc.outputs.get(i), true);
         }
 
-        drawWrapped(g, "Tip: Click any Prehistorica item icon to jump straight to its recipe!", bx + RIGHT_X, by + 132, PAGE_W, 0xFF6B5842);
+        List<StyledLine> tip = new ArrayList<>();
+        appendWrapped(tip, "Tip: Click any Prehistorica item icon to jump straight to its recipe!", PAGE_W - 6, COL_INK_MUTED);
+        rightMaxScroll = drawScrollableLines(g, tip, bx + RIGHT_X, by + 126, PAGE_W, by + BOOK_H - 31, rightScroll);
     }
 
     private void renderWorldgenRightPage(GuiGraphicsExtractor g, int bx, int by, WorldgenDiagram wg) {
         String hdr = "Where to Find";
-        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 20, 0xFF3A2A1A, false);
+        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 19, COL_INK, false);
 
-        int y = by + 46;
-        g.text(this.font, wg.location, bx + RIGHT_X, y, 0xFF1F542C, false);
-        y += 16;
-        g.text(this.font, "Blocks / Source:", bx + RIGHT_X, y, 0xFF5A4834, false);
-        y += 12;
+        // Strictly wrapped location text — NEVER overflows the right margin!
+        int y = drawWrappedDirect(g, wg.location, bx + RIGHT_X, by + 42, PAGE_W, COL_ACCENT);
+        y += 6;
+        g.text(this.font, "Blocks / Source:", bx + RIGHT_X, y, COL_INK_MUTED, false);
+        y += 11;
         for (int i = 0; i < wg.sources.size(); i++) {
             drawRecipeSlot(g, bx + RIGHT_X + i * 24, y, wg.sources.get(i), true);
         }
-        y += 32;
-        g.text(this.font, "Drops / Loot:", bx + RIGHT_X, y, 0xFF5A4834, false);
-        y += 12;
+        y += 28;
+        g.text(this.font, "Drops / Loot:", bx + RIGHT_X, y, COL_INK_MUTED, false);
+        y += 11;
         for (int i = 0; i < wg.drops.size(); i++) {
             drawRecipeSlot(g, bx + RIGHT_X + i * 24, y, wg.drops.get(i), true);
         }
@@ -606,11 +647,11 @@ public class FieldJournalScreen extends Screen {
     private void renderSpeciesRightPage(GuiGraphicsExtractor g, int bx, int by, Entry entry) {
         SpeciesDefinition sp = entry.species;
         String hdr = "Revival & Care";
-        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 20, 0xFF3A2A1A, false);
+        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 19, COL_INK, false);
 
-        int y = by + 46;
-        g.text(this.font, "Revival Path:", bx + RIGHT_X, y, 0xFF1F542C, false);
-        y += 13;
+        int y = by + 42;
+        g.text(this.font, "Revival Path:", bx + RIGHT_X, y, COL_ACCENT, false);
+        y += 12;
         ItemStack[] steps = new ItemStack[] {
                 entry.speciesChip,
                 DnaVialItem.createStack(sp.id(), 100),
@@ -621,13 +662,13 @@ public class FieldJournalScreen extends Screen {
             int sx = bx + RIGHT_X + i * 31;
             drawRecipeSlot(g, sx, y, steps[i], true);
             if (i < steps.length - 1) {
-                g.text(this.font, ">", sx + 23, y + 6, 0xFF5E4A32, false);
+                g.text(this.font, ">", sx + 23, y + 6, COL_INK_MUTED, false);
             }
         }
 
-        y += 34;
-        g.text(this.font, "Favorite Foods:", bx + RIGHT_X, y, 0xFF1F542C, false);
-        y += 13;
+        y += 30;
+        g.text(this.font, "Favorite Foods:", bx + RIGHT_X, y, COL_ACCENT, false);
+        y += 12;
         List<ItemStack> foods = sp.diet() == Diet.PLANTS
                 ? List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.APPLE), new ItemStack(Items.SWEET_BERRIES), new ItemStack(Items.CARROT), new ItemStack(Items.HAY_BLOCK))
                 : sp.diet() == Diet.FISH
@@ -637,16 +678,64 @@ public class FieldJournalScreen extends Screen {
             drawRecipeSlot(g, bx + RIGHT_X + i * 24, y, foods.get(i), false);
         }
 
-        y += 30;
-        drawWrapped(g, "Feed Hatchlings 3x to imprint. Shift+RClick to Stay/Follow. Feed Male + Female Adults to lay an egg!", bx + RIGHT_X, y, PAGE_W, 0xFF423222);
+        // Scrollable care notes bounded strictly above bottom divider line!
+        List<StyledLine> careLines = new ArrayList<>();
+        appendWrapped(careLines, "Feed Hatchlings 3x to imprint. Shift+Right-Click to Stay/Follow.", PAGE_W - 6, COL_INK);
+        careLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 3));
+        appendWrapped(careLines, "Feed well-fed Male + Female Adults to lay a Fertilized Egg!", PAGE_W - 6, COL_INK);
+        rightMaxScroll = drawScrollableLines(g, careLines, bx + RIGHT_X, y + 27, PAGE_W, by + BOOK_H - 31, rightScroll);
     }
 
     // =========================================================================
-    // WIDGET & DRAWING HELPERS
+    // SCROLLABLE SCISSORED TEXT & WIDGET HELPERS
     // =========================================================================
+    private void appendWrapped(List<StyledLine> out, String text, int maxWidth, int color) {
+        for (FormattedCharSequence line : this.font.split(Component.literal(text), maxWidth)) {
+            out.add(new StyledLine(line, color, 9));
+        }
+    }
+
+    private int drawWrappedDirect(GuiGraphicsExtractor g, String text, int x, int y, int maxWidth, int color) {
+        for (FormattedCharSequence line : this.font.split(Component.literal(text), maxWidth)) {
+            g.text(this.font, line, x, y, color, false);
+            y += 9;
+        }
+        return y;
+    }
+
+    private int drawScrollableLines(GuiGraphicsExtractor g, List<StyledLine> lines, int x, int topY, int width, int bottomY, int scrollOffset) {
+        int viewH = Math.max(10, bottomY - topY);
+        int totalH = 0;
+        for (StyledLine l : lines) {
+            totalH += l.height;
+        }
+        int maxScroll = Math.max(0, totalH - viewH);
+        int clamped = Math.max(0, Math.min(scrollOffset, maxScroll));
+
+        g.enableScissor(x, topY, x + width, bottomY);
+        int curY = topY - clamped;
+        for (StyledLine l : lines) {
+            if (curY + l.height >= topY && curY <= bottomY) {
+                g.text(this.font, l.text, x, curY, l.color, false);
+            }
+            curY += l.height;
+        }
+        g.disableScissor();
+
+        // Subtle warm parchment scrollbar track & thumb when content overflows!
+        if (maxScroll > 0) {
+            int trackX = x + width - 3;
+            g.fill(trackX, topY, trackX + 2, bottomY, 0x448C704C);
+            int thumbH = Math.max(12, Math.round((float) viewH * viewH / totalH));
+            int thumbY = topY + Math.round((float) clamped / maxScroll * (viewH - thumbH));
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, 0xCC7A441C);
+        }
+        return maxScroll;
+    }
+
     private void drawRecipeSlot(GuiGraphicsExtractor g, int x, int y, ItemStack stack, boolean allowJump) {
-        g.fill(x, y, x + 22, y + 22, 0xFF9A8B6E);
-        g.fill(x + 1, y + 1, x + 21, y + 21, 0xFFE9DEC0);
+        g.fill(x, y, x + 22, y + 22, COL_SLOT_BORDER);
+        g.fill(x + 1, y + 1, x + 21, y + 21, COL_SLOT_BG);
         if (!stack.isEmpty()) {
             drawInteractiveItem(g, stack, x + 3, y + 3, allowJump);
         }
@@ -665,6 +754,7 @@ public class FieldJournalScreen extends Screen {
                     activeCategory = ref.catIdx;
                     activeEntry = ref.entryIdx;
                     entryPage = 0;
+                    resetScroll();
                     playPageSound();
                 }));
             }
@@ -676,19 +766,10 @@ public class FieldJournalScreen extends Screen {
         int h = 13;
         boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
         if (hovered) {
-            g.fill(x, y, x + w, y + h, 0x33286636);
+            g.fill(x, y, x + w, y + h, COL_HOVER_BG);
         }
-        g.text(this.font, label, x + 3, y + 2, hovered ? 0xFF144B20 : 0xFF5A4226, false);
+        g.text(this.font, label, x + 3, y + 2, hovered ? COL_HOVER_TEXT : COL_INK_MUTED, false);
         clickZones.add(new ClickZone(x, y, w, h, onClick));
-    }
-
-    private int drawWrapped(GuiGraphicsExtractor g, String text, int x, int y, int maxWidth, int color) {
-        List<FormattedCharSequence> lines = this.font.split(Component.literal(text), maxWidth);
-        for (FormattedCharSequence line : lines) {
-            g.text(this.font, line, x, y, color, false);
-            y += 9;
-        }
-        return y;
     }
 
     private String trimToWidth(String text, int maxWidth) {
@@ -700,6 +781,25 @@ public class FieldJournalScreen extends Screen {
             trimmed = trimmed.substring(0, trimmed.length() - 1);
         }
         return trimmed + "...";
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int bx = (this.width - BOOK_W) / 2;
+        int midX = bx + BOOK_W / 2;
+        int delta = (int) Math.round(-scrollY * 12.0);
+        if (mouseX < midX) {
+            if (leftMaxScroll > 0) {
+                leftScroll = Math.max(0, Math.min(leftMaxScroll, leftScroll + delta));
+                return true;
+            }
+        } else {
+            if (rightMaxScroll > 0) {
+                rightScroll = Math.max(0, Math.min(rightMaxScroll, rightScroll + delta));
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -725,6 +825,8 @@ public class FieldJournalScreen extends Screen {
     // =========================================================================
     // INTERNAL DATA RECORDS
     // =========================================================================
+    private record StyledLine(FormattedCharSequence text, int color, int height) {}
+
     private record Category(String name, String subtitle, ItemStack icon, List<Entry> entries) {}
 
     private record EntryRef(int catIdx, int entryIdx) {}
@@ -777,13 +879,17 @@ public class FieldJournalScreen extends Screen {
         static Entry species(SpeciesDefinition sp, ItemStack spawnEgg, ItemStack boneChip) {
             String note = switch (sp.id()) {
                 case "gallimimus" -> "Fast skittish runner that flees from predators and sprinting players.";
-                case "triceratops" -> "Armored horned herbivore. Territorial when provoked.";
+                case "triceratops" -> "Armored horned herbivore. Territorial and strong when provoked.";
                 case "velociraptor" -> "Agile pack predator that alerts nearby raptors when attacked.";
                 case "tyrannosaurus" -> "Massive apex predator. Imprint as a hatchling to earn its loyalty!";
-                case "stegosaurus" -> "Plated herbivore with a spiked thagomizer tail for self-defense.";
+                case "stegosaurus" -> "Plated herbivore with a 4-spike thagomizer tail for defense.";
                 case "brachiosaurus" -> "Gentle towering giant with huge health and peaceful temperament.";
                 case "spinosaurus" -> "Semi-aquatic sail-backed apex hunter that loves fish and meat.";
-                case "ankylosaurus" -> "Heavy armored tank that retaliates hard when threatened.";
+                case "ankylosaurus" -> "Heavy armored living tank that retaliates hard when threatened.";
+                case "parasaurolophus" -> "Graceful crested hadrosaur with resonant calls and swift flight.";
+                case "dilophosaurus" -> "Double-crested, frilled hunter with fierce speed and aggression.";
+                case "carnotaurus" -> "Blazing-fast horned apex runner with a blunt skull and tiny arms.";
+                case "dryosaurus" -> "Friendly, nimble woodland herbivore — great starter dinosaur!";
                 default -> "Prehistoric dinosaur revived from ancient fossil DNA.";
             };
             return new Entry(sp.displayName(), spawnEgg, note, null, null, null, sp, boneChip);

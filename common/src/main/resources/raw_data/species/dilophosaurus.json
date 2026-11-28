@@ -1,0 +1,16 @@
+{
+  "id": "dilophosaurus",
+  "name": "Dilophosaurus",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "maxHealth": 34.0,
+  "damage": 8.0,
+  "speed": 0.32,
+  "scale": 1.25,
+  "hitbox": [1.2, 1.8],
+  "growth": {
+    "hatchling_ticks": 13000,
+    "juvenile_ticks": 26000,
+    "gestation_ticks": 3800
+  }
+}

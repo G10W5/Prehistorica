@@ -1,0 +1,208 @@
+{
+  "textures": {
+    "cover": "prehistorica:item/field_journal_3d_cover",
+    "spine": "prehistorica:item/field_journal_3d_spine",
+    "edges": "prehistorica:item/field_journal_3d_edges",
+    "particle": "prehistorica:item/field_journal_3d_cover"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        2,
+        6.2
+      ],
+      "to": [
+        5.0,
+        14,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#spine"
+        },
+        "south": {
+          "texture": "#spine"
+        },
+        "west": {
+          "texture": "#spine"
+        },
+        "east": {
+          "texture": "#spine"
+        },
+        "up": {
+          "texture": "#spine"
+        },
+        "down": {
+          "texture": "#spine"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        2,
+        6.2
+      ],
+      "to": [
+        12.5,
+        14,
+        7.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cover"
+        },
+        "south": {
+          "texture": "#cover"
+        },
+        "west": {
+          "texture": "#spine"
+        },
+        "east": {
+          "texture": "#cover"
+        },
+        "up": {
+          "texture": "#cover"
+        },
+        "down": {
+          "texture": "#cover"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        2,
+        9.0
+      ],
+      "to": [
+        12.5,
+        14,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cover"
+        },
+        "south": {
+          "texture": "#cover"
+        },
+        "west": {
+          "texture": "#spine"
+        },
+        "east": {
+          "texture": "#cover"
+        },
+        "up": {
+          "texture": "#cover"
+        },
+        "down": {
+          "texture": "#cover"
+        }
+      }
+    },
+    {
+      "from": [
+        5.0,
+        2.6,
+        7.0
+      ],
+      "to": [
+        12.0,
+        13.4,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edges"
+        },
+        "south": {
+          "texture": "#edges"
+        },
+        "west": {
+          "texture": "#edges"
+        },
+        "east": {
+          "texture": "#edges"
+        },
+        "up": {
+          "texture": "#edges"
+        },
+        "down": {
+          "texture": "#edges"
+        }
+      }
+    }
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        12,
+        128,
+        -14
+      ],
+      "translation": [
+        1.5,
+        2.5,
+        1.0
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        12,
+        -52,
+        14
+      ],
+      "translation": [
+        1.5,
+        2.5,
+        1.0
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        18,
+        90,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.0,
+        1.0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        18,
+        -90,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.0,
+        1.0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  }
+}
