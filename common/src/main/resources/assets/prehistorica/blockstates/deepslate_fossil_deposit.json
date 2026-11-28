@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "prehistorica:block/deepslate_fossil_deposit"
-    }
+    "": [
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit"
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_1"
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_1",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_1",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_1",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_2"
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_2",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_2",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_2",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_3"
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_3",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_3",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/deepslate_fossil_deposit_3",
+        "y": 270
+      }
+    ]
   }
 }

@@ -5,6 +5,7 @@ public final class SpeciesDefinition {
     private final String displayName;
     private final Diet diet;
     private final Temperament temperament;
+    private final Locomotion locomotion;
     private final float maxHealth;
     private final float damage;
     private final float speed;
@@ -20,6 +21,7 @@ public final class SpeciesDefinition {
             String displayName,
             Diet diet,
             Temperament temperament,
+            Locomotion locomotion,
             float maxHealth,
             float damage,
             float speed,
@@ -34,6 +36,7 @@ public final class SpeciesDefinition {
         this.displayName = displayName;
         this.diet = diet;
         this.temperament = temperament;
+        this.locomotion = locomotion != null ? locomotion : Locomotion.LAND;
         this.maxHealth = maxHealth;
         this.damage = damage;
         this.speed = speed;
@@ -59,6 +62,10 @@ public final class SpeciesDefinition {
 
     public Temperament temperament() {
         return temperament;
+    }
+
+    public Locomotion locomotion() {
+        return locomotion;
     }
 
     public float maxHealth() {

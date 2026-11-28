@@ -1,308 +1,452 @@
 {
-  "entity.tyrannosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.tyrannosaurus.ambient",
+  "block.incubator.hatch": {
+    "subtitle": "subtitles.prehistorica.block.incubator.hatch",
     "sounds": [
-      "prehistorica:entity/tyrannosaurus/ambient"
+      "prehistorica:block/incubator/hatch"
     ]
   },
-  "entity.tyrannosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.tyrannosaurus.hurt",
+  "block.machine.work": {
+    "subtitle": "subtitles.prehistorica.block.machine.work",
     "sounds": [
-      "prehistorica:entity/tyrannosaurus/hurt"
+      "prehistorica:block/machine/work"
     ]
   },
-  "entity.tyrannosaurus.death": {
-    "subtitle": "subtitles.prehistorica.tyrannosaurus.death",
+  "item.journal.open": {
+    "subtitle": "subtitles.prehistorica.item.journal.open",
     "sounds": [
-      "prehistorica:entity/tyrannosaurus/death"
-    ]
-  },
-  "entity.tyrannosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.tyrannosaurus.attack",
-    "sounds": [
-      "prehistorica:entity/tyrannosaurus/attack"
-    ]
-  },
-  "entity.spinosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.spinosaurus.ambient",
-    "sounds": [
-      "prehistorica:entity/spinosaurus/ambient"
-    ]
-  },
-  "entity.spinosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.spinosaurus.hurt",
-    "sounds": [
-      "prehistorica:entity/spinosaurus/hurt"
-    ]
-  },
-  "entity.spinosaurus.death": {
-    "subtitle": "subtitles.prehistorica.spinosaurus.death",
-    "sounds": [
-      "prehistorica:entity/spinosaurus/death"
-    ]
-  },
-  "entity.spinosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.spinosaurus.attack",
-    "sounds": [
-      "prehistorica:entity/spinosaurus/attack"
-    ]
-  },
-  "entity.velociraptor.ambient": {
-    "subtitle": "subtitles.prehistorica.velociraptor.ambient",
-    "sounds": [
-      "prehistorica:entity/velociraptor/ambient"
-    ]
-  },
-  "entity.velociraptor.hurt": {
-    "subtitle": "subtitles.prehistorica.velociraptor.hurt",
-    "sounds": [
-      "prehistorica:entity/velociraptor/hurt"
-    ]
-  },
-  "entity.velociraptor.death": {
-    "subtitle": "subtitles.prehistorica.velociraptor.death",
-    "sounds": [
-      "prehistorica:entity/velociraptor/death"
-    ]
-  },
-  "entity.velociraptor.attack": {
-    "subtitle": "subtitles.prehistorica.velociraptor.attack",
-    "sounds": [
-      "prehistorica:entity/velociraptor/attack"
+      "prehistorica:item/journal/open"
     ]
   },
   "entity.gallimimus.ambient": {
-    "subtitle": "subtitles.prehistorica.gallimimus.ambient",
+    "subtitle": "subtitles.prehistorica.entity.gallimimus.ambient",
     "sounds": [
-      "prehistorica:entity/gallimimus/ambient"
+      "prehistorica:entity/gallimimus/ambient1",
+      "prehistorica:entity/gallimimus/ambient2",
+      "prehistorica:entity/gallimimus/ambient3"
     ]
   },
   "entity.gallimimus.hurt": {
-    "subtitle": "subtitles.prehistorica.gallimimus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.gallimimus.hurt",
     "sounds": [
-      "prehistorica:entity/gallimimus/hurt"
-    ]
-  },
-  "entity.gallimimus.death": {
-    "subtitle": "subtitles.prehistorica.gallimimus.death",
-    "sounds": [
-      "prehistorica:entity/gallimimus/death"
+      "prehistorica:entity/gallimimus/hurt1",
+      "prehistorica:entity/gallimimus/hurt2"
     ]
   },
   "entity.gallimimus.attack": {
-    "subtitle": "subtitles.prehistorica.gallimimus.attack",
+    "subtitle": "subtitles.prehistorica.entity.gallimimus.attack",
     "sounds": [
       "prehistorica:entity/gallimimus/attack"
     ]
   },
-  "entity.triceratops.ambient": {
-    "subtitle": "subtitles.prehistorica.triceratops.ambient",
+  "entity.gallimimus.death": {
+    "subtitle": "subtitles.prehistorica.entity.gallimimus.death",
     "sounds": [
-      "prehistorica:entity/triceratops/ambient"
+      "prehistorica:entity/gallimimus/death"
+    ]
+  },
+  "entity.triceratops.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.triceratops.ambient",
+    "sounds": [
+      "prehistorica:entity/triceratops/ambient1",
+      "prehistorica:entity/triceratops/ambient2",
+      "prehistorica:entity/triceratops/ambient3"
     ]
   },
   "entity.triceratops.hurt": {
-    "subtitle": "subtitles.prehistorica.triceratops.hurt",
+    "subtitle": "subtitles.prehistorica.entity.triceratops.hurt",
     "sounds": [
-      "prehistorica:entity/triceratops/hurt"
-    ]
-  },
-  "entity.triceratops.death": {
-    "subtitle": "subtitles.prehistorica.triceratops.death",
-    "sounds": [
-      "prehistorica:entity/triceratops/death"
+      "prehistorica:entity/triceratops/hurt1",
+      "prehistorica:entity/triceratops/hurt2"
     ]
   },
   "entity.triceratops.attack": {
-    "subtitle": "subtitles.prehistorica.triceratops.attack",
+    "subtitle": "subtitles.prehistorica.entity.triceratops.attack",
     "sounds": [
       "prehistorica:entity/triceratops/attack"
     ]
   },
-  "entity.stegosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.stegosaurus.ambient",
+  "entity.triceratops.death": {
+    "subtitle": "subtitles.prehistorica.entity.triceratops.death",
     "sounds": [
-      "prehistorica:entity/stegosaurus/ambient"
+      "prehistorica:entity/triceratops/death"
+    ]
+  },
+  "entity.velociraptor.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.velociraptor.ambient",
+    "sounds": [
+      "prehistorica:entity/velociraptor/ambient1",
+      "prehistorica:entity/velociraptor/ambient2",
+      "prehistorica:entity/velociraptor/ambient3"
+    ]
+  },
+  "entity.velociraptor.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.velociraptor.hurt",
+    "sounds": [
+      "prehistorica:entity/velociraptor/hurt1",
+      "prehistorica:entity/velociraptor/hurt2"
+    ]
+  },
+  "entity.velociraptor.attack": {
+    "subtitle": "subtitles.prehistorica.entity.velociraptor.attack",
+    "sounds": [
+      "prehistorica:entity/velociraptor/attack"
+    ]
+  },
+  "entity.velociraptor.death": {
+    "subtitle": "subtitles.prehistorica.entity.velociraptor.death",
+    "sounds": [
+      "prehistorica:entity/velociraptor/death"
+    ]
+  },
+  "entity.tyrannosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.tyrannosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/tyrannosaurus/ambient1",
+      "prehistorica:entity/tyrannosaurus/ambient2",
+      "prehistorica:entity/tyrannosaurus/ambient3"
+    ]
+  },
+  "entity.tyrannosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.tyrannosaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/tyrannosaurus/hurt1",
+      "prehistorica:entity/tyrannosaurus/hurt2"
+    ]
+  },
+  "entity.tyrannosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.tyrannosaurus.attack",
+    "sounds": [
+      "prehistorica:entity/tyrannosaurus/attack"
+    ]
+  },
+  "entity.tyrannosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.tyrannosaurus.death",
+    "sounds": [
+      "prehistorica:entity/tyrannosaurus/death"
+    ]
+  },
+  "entity.stegosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.stegosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/stegosaurus/ambient1",
+      "prehistorica:entity/stegosaurus/ambient2",
+      "prehistorica:entity/stegosaurus/ambient3"
     ]
   },
   "entity.stegosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.stegosaurus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.stegosaurus.hurt",
     "sounds": [
-      "prehistorica:entity/stegosaurus/hurt"
-    ]
-  },
-  "entity.stegosaurus.death": {
-    "subtitle": "subtitles.prehistorica.stegosaurus.death",
-    "sounds": [
-      "prehistorica:entity/stegosaurus/death"
+      "prehistorica:entity/stegosaurus/hurt1",
+      "prehistorica:entity/stegosaurus/hurt2"
     ]
   },
   "entity.stegosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.stegosaurus.attack",
+    "subtitle": "subtitles.prehistorica.entity.stegosaurus.attack",
     "sounds": [
       "prehistorica:entity/stegosaurus/attack"
     ]
   },
-  "entity.brachiosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.brachiosaurus.ambient",
+  "entity.stegosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.stegosaurus.death",
     "sounds": [
-      "prehistorica:entity/brachiosaurus/ambient"
+      "prehistorica:entity/stegosaurus/death"
+    ]
+  },
+  "entity.brachiosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.brachiosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/brachiosaurus/ambient1",
+      "prehistorica:entity/brachiosaurus/ambient2",
+      "prehistorica:entity/brachiosaurus/ambient3"
     ]
   },
   "entity.brachiosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.brachiosaurus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.brachiosaurus.hurt",
     "sounds": [
-      "prehistorica:entity/brachiosaurus/hurt"
-    ]
-  },
-  "entity.brachiosaurus.death": {
-    "subtitle": "subtitles.prehistorica.brachiosaurus.death",
-    "sounds": [
-      "prehistorica:entity/brachiosaurus/death"
+      "prehistorica:entity/brachiosaurus/hurt1",
+      "prehistorica:entity/brachiosaurus/hurt2"
     ]
   },
   "entity.brachiosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.brachiosaurus.attack",
+    "subtitle": "subtitles.prehistorica.entity.brachiosaurus.attack",
     "sounds": [
       "prehistorica:entity/brachiosaurus/attack"
     ]
   },
-  "entity.ankylosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.ankylosaurus.ambient",
+  "entity.brachiosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.brachiosaurus.death",
     "sounds": [
-      "prehistorica:entity/ankylosaurus/ambient"
+      "prehistorica:entity/brachiosaurus/death"
+    ]
+  },
+  "entity.spinosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.spinosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/spinosaurus/ambient1",
+      "prehistorica:entity/spinosaurus/ambient2",
+      "prehistorica:entity/spinosaurus/ambient3"
+    ]
+  },
+  "entity.spinosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.spinosaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/spinosaurus/hurt1",
+      "prehistorica:entity/spinosaurus/hurt2"
+    ]
+  },
+  "entity.spinosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.spinosaurus.attack",
+    "sounds": [
+      "prehistorica:entity/spinosaurus/attack"
+    ]
+  },
+  "entity.spinosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.spinosaurus.death",
+    "sounds": [
+      "prehistorica:entity/spinosaurus/death"
+    ]
+  },
+  "entity.ankylosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.ankylosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/ankylosaurus/ambient1",
+      "prehistorica:entity/ankylosaurus/ambient2",
+      "prehistorica:entity/ankylosaurus/ambient3"
     ]
   },
   "entity.ankylosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.ankylosaurus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.ankylosaurus.hurt",
     "sounds": [
-      "prehistorica:entity/ankylosaurus/hurt"
-    ]
-  },
-  "entity.ankylosaurus.death": {
-    "subtitle": "subtitles.prehistorica.ankylosaurus.death",
-    "sounds": [
-      "prehistorica:entity/ankylosaurus/death"
+      "prehistorica:entity/ankylosaurus/hurt1",
+      "prehistorica:entity/ankylosaurus/hurt2"
     ]
   },
   "entity.ankylosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.ankylosaurus.attack",
+    "subtitle": "subtitles.prehistorica.entity.ankylosaurus.attack",
     "sounds": [
       "prehistorica:entity/ankylosaurus/attack"
     ]
   },
-  "block.incubator.hatch": {
-    "subtitle": "subtitles.prehistorica.incubator_hatch",
+  "entity.ankylosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.ankylosaurus.death",
     "sounds": [
-      "prehistorica:block/incubator_hatch"
-    ]
-  },
-  "block.machine.work": {
-    "subtitle": "subtitles.prehistorica.machine_work",
-    "sounds": [
-      "prehistorica:block/machine_work"
-    ]
-  },
-  "item.journal.open": {
-    "subtitle": "subtitles.prehistorica.journal_open",
-    "sounds": [
-      "prehistorica:item/journal_open"
+      "prehistorica:entity/ankylosaurus/death"
     ]
   },
   "entity.parasaurolophus.ambient": {
-    "subtitle": "subtitles.prehistorica.parasaurolophus.ambient",
+    "subtitle": "subtitles.prehistorica.entity.parasaurolophus.ambient",
     "sounds": [
-      "prehistorica:entity/parasaurolophus/ambient"
+      "prehistorica:entity/parasaurolophus/ambient1",
+      "prehistorica:entity/parasaurolophus/ambient2",
+      "prehistorica:entity/parasaurolophus/ambient3"
     ]
   },
   "entity.parasaurolophus.hurt": {
-    "subtitle": "subtitles.prehistorica.parasaurolophus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.parasaurolophus.hurt",
     "sounds": [
-      "prehistorica:entity/parasaurolophus/hurt"
-    ]
-  },
-  "entity.parasaurolophus.death": {
-    "subtitle": "subtitles.prehistorica.parasaurolophus.death",
-    "sounds": [
-      "prehistorica:entity/parasaurolophus/death"
+      "prehistorica:entity/parasaurolophus/hurt1",
+      "prehistorica:entity/parasaurolophus/hurt2"
     ]
   },
   "entity.parasaurolophus.attack": {
-    "subtitle": "subtitles.prehistorica.parasaurolophus.attack",
+    "subtitle": "subtitles.prehistorica.entity.parasaurolophus.attack",
     "sounds": [
       "prehistorica:entity/parasaurolophus/attack"
     ]
   },
-  "entity.dilophosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.dilophosaurus.ambient",
+  "entity.parasaurolophus.death": {
+    "subtitle": "subtitles.prehistorica.entity.parasaurolophus.death",
     "sounds": [
-      "prehistorica:entity/dilophosaurus/ambient"
+      "prehistorica:entity/parasaurolophus/death"
+    ]
+  },
+  "entity.dilophosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.dilophosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/dilophosaurus/ambient1",
+      "prehistorica:entity/dilophosaurus/ambient2",
+      "prehistorica:entity/dilophosaurus/ambient3"
     ]
   },
   "entity.dilophosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.dilophosaurus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.dilophosaurus.hurt",
     "sounds": [
-      "prehistorica:entity/dilophosaurus/hurt"
-    ]
-  },
-  "entity.dilophosaurus.death": {
-    "subtitle": "subtitles.prehistorica.dilophosaurus.death",
-    "sounds": [
-      "prehistorica:entity/dilophosaurus/death"
+      "prehistorica:entity/dilophosaurus/hurt1",
+      "prehistorica:entity/dilophosaurus/hurt2"
     ]
   },
   "entity.dilophosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.dilophosaurus.attack",
+    "subtitle": "subtitles.prehistorica.entity.dilophosaurus.attack",
     "sounds": [
       "prehistorica:entity/dilophosaurus/attack"
     ]
   },
-  "entity.carnotaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.carnotaurus.ambient",
+  "entity.dilophosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.dilophosaurus.death",
     "sounds": [
-      "prehistorica:entity/carnotaurus/ambient"
+      "prehistorica:entity/dilophosaurus/death"
+    ]
+  },
+  "entity.carnotaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.carnotaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/carnotaurus/ambient1",
+      "prehistorica:entity/carnotaurus/ambient2",
+      "prehistorica:entity/carnotaurus/ambient3"
     ]
   },
   "entity.carnotaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.carnotaurus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.carnotaurus.hurt",
     "sounds": [
-      "prehistorica:entity/carnotaurus/hurt"
-    ]
-  },
-  "entity.carnotaurus.death": {
-    "subtitle": "subtitles.prehistorica.carnotaurus.death",
-    "sounds": [
-      "prehistorica:entity/carnotaurus/death"
+      "prehistorica:entity/carnotaurus/hurt1",
+      "prehistorica:entity/carnotaurus/hurt2"
     ]
   },
   "entity.carnotaurus.attack": {
-    "subtitle": "subtitles.prehistorica.carnotaurus.attack",
+    "subtitle": "subtitles.prehistorica.entity.carnotaurus.attack",
     "sounds": [
       "prehistorica:entity/carnotaurus/attack"
     ]
   },
-  "entity.dryosaurus.ambient": {
-    "subtitle": "subtitles.prehistorica.dryosaurus.ambient",
+  "entity.carnotaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.carnotaurus.death",
     "sounds": [
-      "prehistorica:entity/dryosaurus/ambient"
+      "prehistorica:entity/carnotaurus/death"
+    ]
+  },
+  "entity.dryosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.dryosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/dryosaurus/ambient1",
+      "prehistorica:entity/dryosaurus/ambient2",
+      "prehistorica:entity/dryosaurus/ambient3"
     ]
   },
   "entity.dryosaurus.hurt": {
-    "subtitle": "subtitles.prehistorica.dryosaurus.hurt",
+    "subtitle": "subtitles.prehistorica.entity.dryosaurus.hurt",
     "sounds": [
-      "prehistorica:entity/dryosaurus/hurt"
+      "prehistorica:entity/dryosaurus/hurt1",
+      "prehistorica:entity/dryosaurus/hurt2"
+    ]
+  },
+  "entity.dryosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.dryosaurus.attack",
+    "sounds": [
+      "prehistorica:entity/dryosaurus/attack"
     ]
   },
   "entity.dryosaurus.death": {
-    "subtitle": "subtitles.prehistorica.dryosaurus.death",
+    "subtitle": "subtitles.prehistorica.entity.dryosaurus.death",
     "sounds": [
       "prehistorica:entity/dryosaurus/death"
     ]
   },
-  "entity.dryosaurus.attack": {
-    "subtitle": "subtitles.prehistorica.dryosaurus.attack",
+  "entity.pteranodon.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.pteranodon.ambient",
     "sounds": [
-      "prehistorica:entity/dryosaurus/attack"
+      "prehistorica:entity/pteranodon/ambient1",
+      "prehistorica:entity/pteranodon/ambient2",
+      "prehistorica:entity/pteranodon/ambient3"
+    ]
+  },
+  "entity.pteranodon.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.pteranodon.hurt",
+    "sounds": [
+      "prehistorica:entity/pteranodon/hurt1",
+      "prehistorica:entity/pteranodon/hurt2"
+    ]
+  },
+  "entity.pteranodon.attack": {
+    "subtitle": "subtitles.prehistorica.entity.pteranodon.attack",
+    "sounds": [
+      "prehistorica:entity/pteranodon/attack"
+    ]
+  },
+  "entity.pteranodon.death": {
+    "subtitle": "subtitles.prehistorica.entity.pteranodon.death",
+    "sounds": [
+      "prehistorica:entity/pteranodon/death"
+    ]
+  },
+  "entity.quetzalcoatlus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.quetzalcoatlus.ambient",
+    "sounds": [
+      "prehistorica:entity/quetzalcoatlus/ambient1",
+      "prehistorica:entity/quetzalcoatlus/ambient2",
+      "prehistorica:entity/quetzalcoatlus/ambient3"
+    ]
+  },
+  "entity.quetzalcoatlus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.quetzalcoatlus.hurt",
+    "sounds": [
+      "prehistorica:entity/quetzalcoatlus/hurt1",
+      "prehistorica:entity/quetzalcoatlus/hurt2"
+    ]
+  },
+  "entity.quetzalcoatlus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.quetzalcoatlus.attack",
+    "sounds": [
+      "prehistorica:entity/quetzalcoatlus/attack"
+    ]
+  },
+  "entity.quetzalcoatlus.death": {
+    "subtitle": "subtitles.prehistorica.entity.quetzalcoatlus.death",
+    "sounds": [
+      "prehistorica:entity/quetzalcoatlus/death"
+    ]
+  },
+  "entity.plesiosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.plesiosaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/plesiosaurus/ambient1",
+      "prehistorica:entity/plesiosaurus/ambient2",
+      "prehistorica:entity/plesiosaurus/ambient3"
+    ]
+  },
+  "entity.plesiosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.plesiosaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/plesiosaurus/hurt1",
+      "prehistorica:entity/plesiosaurus/hurt2"
+    ]
+  },
+  "entity.plesiosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.plesiosaurus.attack",
+    "sounds": [
+      "prehistorica:entity/plesiosaurus/attack"
+    ]
+  },
+  "entity.plesiosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.plesiosaurus.death",
+    "sounds": [
+      "prehistorica:entity/plesiosaurus/death"
+    ]
+  },
+  "entity.mosasaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.mosasaurus.ambient",
+    "sounds": [
+      "prehistorica:entity/mosasaurus/ambient1",
+      "prehistorica:entity/mosasaurus/ambient2",
+      "prehistorica:entity/mosasaurus/ambient3"
+    ]
+  },
+  "entity.mosasaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.mosasaurus.hurt",
+    "sounds": [
+      "prehistorica:entity/mosasaurus/hurt1",
+      "prehistorica:entity/mosasaurus/hurt2"
+    ]
+  },
+  "entity.mosasaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.mosasaurus.attack",
+    "sounds": [
+      "prehistorica:entity/mosasaurus/attack"
+    ]
+  },
+  "entity.mosasaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.mosasaurus.death",
+    "sounds": [
+      "prehistorica:entity/mosasaurus/death"
     ]
   }
 }

@@ -1,0 +1,20 @@
+{
+  "id": "mosasaurus",
+  "name": "Mosasaurus",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "AQUATIC",
+  "maxHealth": 110.0,
+  "damage": 17.0,
+  "speed": 0.36,
+  "scale": 1.45,
+  "hitbox": [
+    2.2,
+    1.4
+  ],
+  "growth": {
+    "hatchling_ticks": 16000,
+    "juvenile_ticks": 28000,
+    "gestation_ticks": 5400
+  }
+}

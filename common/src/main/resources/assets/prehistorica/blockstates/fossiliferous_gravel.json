@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "prehistorica:block/fossiliferous_gravel"
-    }
+    "": [
+      {
+        "model": "prehistorica:block/fossiliferous_gravel"
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_1"
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_1",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_1",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_1",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_2"
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_2",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_3"
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_3",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_3",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/fossiliferous_gravel_3",
+        "y": 270
+      }
+    ]
   }
 }

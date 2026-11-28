@@ -1,7 +1,36 @@
 {
   "variants": {
-    "": {
-      "model": "prehistorica:block/amber_ore"
-    }
+    "": [
+      {
+        "model": "prehistorica:block/amber_ore"
+      },
+      {
+        "model": "prehistorica:block/amber_ore",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/amber_ore",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/amber_ore",
+        "y": 270
+      },
+      {
+        "model": "prehistorica:block/amber_ore_1"
+      },
+      {
+        "model": "prehistorica:block/amber_ore_1",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/amber_ore_1",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/amber_ore_1",
+        "y": 270
+      }
+    ]
   }
 }

@@ -66,12 +66,16 @@ public final class SpeciesRegistry {
 
         JsonObject growth = json.getAsJsonObject("growth");
         float[] hitbox = parseVec2(json.getAsJsonArray("hitbox"));
+        Locomotion locomotion = json.has("locomotion") && !json.get("locomotion").isJsonNull()
+                ? Locomotion.valueOf(json.get("locomotion").getAsString().toUpperCase())
+                : Locomotion.LAND;
 
         return new SpeciesDefinition(
                 id,
                 requiredString(json, "name"),
                 Diet.valueOf(json.get("diet").getAsString().toUpperCase()),
                 Temperament.valueOf(json.get("temperament").getAsString().toUpperCase()),
+                locomotion,
                 json.get("maxHealth").getAsFloat(),
                 json.get("damage").getAsFloat(),
                 json.get("speed").getAsFloat(),

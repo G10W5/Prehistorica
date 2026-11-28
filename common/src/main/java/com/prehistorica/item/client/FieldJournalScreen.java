@@ -369,7 +369,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.3.2", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.4.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -513,7 +513,7 @@ public class FieldJournalScreen extends Screen {
         List<StyledLine> descLines = new ArrayList<>();
         if (entry.species != null) {
             SpeciesDefinition sp = entry.species;
-            appendWrapped(descLines, "Diet: " + sp.diet().name(), PAGE_W - 6, COL_ACCENT);
+            appendWrapped(descLines, "Habitat: " + sp.locomotion().displayName() + " | Diet: " + sp.diet().name(), PAGE_W - 6, COL_ACCENT);
             appendWrapped(descLines, "Nature: " + sp.temperament().name(), PAGE_W - 6, COL_INK);
             appendWrapped(descLines, "HP: " + (int) sp.maxHealth() + "  ATK: " + (int) sp.damage(), PAGE_W - 6, COL_INK);
             appendWrapped(descLines, "Adult Scale: " + sp.scale() + "x", PAGE_W - 6, COL_INK);
@@ -890,7 +890,11 @@ public class FieldJournalScreen extends Screen {
                 case "dilophosaurus" -> "Double-crested, frilled hunter with fierce speed and aggression.";
                 case "carnotaurus" -> "Blazing-fast horned apex runner with a blunt skull and tiny arms.";
                 case "dryosaurus" -> "Friendly, nimble woodland herbivore — great starter dinosaur!";
-                default -> "Prehistoric dinosaur revived from ancient fossil DNA.";
+                case "pteranodon" -> "Soaring crested pterosaur that glides high over oceans and cliffs hunting fish.";
+                case "quetzalcoatlus" -> "Colossal sky apex pterosaur with a spear-like beak. Attacks players if wild!";
+                case "plesiosaurus" -> "Graceful long-necked marine reptile that propels itself with four broad flippers.";
+                case "mosasaurus" -> "Apex deep-sea leviathan with bone-crushing jaws. Hunts swimmers on sight!";
+                default -> "Prehistoric creature revived from ancient fossil DNA.";
             };
             return new Entry(sp.displayName(), spawnEgg, note, null, null, null, sp, boneChip);
         }

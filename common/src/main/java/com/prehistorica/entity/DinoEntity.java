@@ -11,10 +11,12 @@ import com.prehistorica.genetic.DnaData;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.species.Diet;
 import com.prehistorica.species.GrowthStage;
+import com.prehistorica.species.Locomotion;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
 import com.prehistorica.species.Temperament;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,13 +27,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -40,18 +46,24 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -111,6 +123,15 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.walkAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".walk");
         this.attackAnim = RawAnimation.begin().thenPlay("animation." + speciesId + ".attack");
         this.setPersistenceRequired();
+        if (this.species.locomotion() == Locomotion.FLYING) {
+            this.moveControl = new FlyingMoveControl(this, 20, true);
+            this.navigation = new FlyingPathNavigation(this, level);
+            this.setPathfindingMalus(PathType.WATER, -1.0f);
+        } else if (this.species.locomotion() == Locomotion.AQUATIC) {
+            this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02f, 0.1f, true);
+            this.navigation = new WaterBoundPathNavigation(this, level);
+            this.setPathfindingMalus(PathType.WATER, 0.0f);
+        }
         this.registerSpeciesGoals();
     }
 
@@ -118,8 +139,9 @@ public class DinoEntity extends Animal implements GeoEntity {
         return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, def.maxHealth())
                 .add(Attributes.MOVEMENT_SPEED, def.speed())
+                .add(Attributes.FLYING_SPEED, Math.max(0.48, def.speed() * 1.9))
                 .add(Attributes.ATTACK_DAMAGE, def.damage())
-                .add(Attributes.FOLLOW_RANGE, 24.0);
+                .add(Attributes.FOLLOW_RANGE, 28.0);
     }
 
     public String speciesId() {
@@ -156,16 +178,26 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     @Override
     protected void registerGoals() {
-        // Basic goals registered before species field is set; species-specific goals added in registerSpeciesGoals()
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        // Basic goals registered before species field is set; locomotion & species-specific goals added in registerSpeciesGoals()
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new FollowOwnerDinoGoal(this, 1.15, 10.0f, 3.0f));
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.85));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
     private void registerSpeciesGoals() {
+        Locomotion loco = species.locomotion();
+        if (loco == Locomotion.LAND) {
+            this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.85));
+        } else if (loco == Locomotion.FLYING) {
+            this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(5, new DinoSoarGoal(this, 1.1));
+        } else if (loco == Locomotion.AQUATIC) {
+            this.goalSelector.addGoal(5, new DinoSeekWaterGoal(this, 1.0));
+            this.goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1.0, 10));
+        }
+
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
 
         if (species.temperament() == Temperament.SKITTISH) {
@@ -189,11 +221,55 @@ public class DinoEntity extends Animal implements GeoEntity {
                                 && !p.isSpectator()
                                 && !isImprinted()
                                 && getGrowthStage() != GrowthStage.HATCHLING
-                                && !isOwnedBy(p)));
+                                && !isOwnedBy(p)
+                                && (loco != Locomotion.AQUATIC || p.isInWater())));
                 this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
-                        (target, level) -> shouldHuntPrey(target)));
+                        (target, level) -> shouldHuntPrey(target) && (loco != Locomotion.AQUATIC || target.isInWater())));
             }
         }
+    }
+
+    @Override
+    protected int decreaseAirSupply(int currentAir) {
+        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC) {
+            return currentAir;
+        }
+        return super.decreaseAirSupply(currentAir);
+    }
+
+    @Override
+    public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
+        if (this.species != null && this.species.locomotion() == Locomotion.FLYING) {
+            return false;
+        }
+        return super.causeFallDamage(fallDistance, multiplier, source);
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+        if (this.species != null && this.species.locomotion() == Locomotion.FLYING) {
+            return;
+        }
+        super.checkFallDamage(y, onGround, state, pos);
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC && this.isEffectiveAi() && this.isInWater()) {
+            this.moveRelative(this.getSpeed() * 0.16f, travelVector);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+            this.calculateEntityAnimation(false);
+            return;
+        }
+        if (this.species != null && this.species.locomotion() == Locomotion.FLYING && this.isEffectiveAi() && !this.isInWater() && this.isNoGravity()) {
+            this.moveRelative(this.getSpeed() * 0.22f, travelVector);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.91));
+            this.calculateEntityAnimation(false);
+            return;
+        }
+        super.travel(travelVector);
     }
 
     private boolean shouldHuntPrey(LivingEntity target) {
@@ -565,6 +641,19 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (this.entityData.get(DATA_ATTACK_TICKS) > 0) {
                 return state.setAndContinue(this.attackAnim);
             }
+            Locomotion loco = this.species.locomotion();
+            if (loco == Locomotion.FLYING) {
+                if (state.isMoving() || !this.onGround()) {
+                    return state.setAndContinue(this.walkAnim);
+                }
+                return state.setAndContinue(this.idleAnim);
+            }
+            if (loco == Locomotion.AQUATIC) {
+                if (state.isMoving() || this.isInWater()) {
+                    return state.setAndContinue(this.walkAnim);
+                }
+                return state.setAndContinue(this.idleAnim);
+            }
             if (state.isMoving()) {
                 return state.setAndContinue(this.walkAnim);
             }
@@ -575,6 +664,118 @@ public class DinoEntity extends Animal implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return animCache;
+    }
+
+    // --- Aerial Soaring Goal (Pteranodon, Quetzalcoatlus) ---
+
+    private static final class DinoSoarGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        private int cooldown;
+
+        DinoSoarGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (dino.isDinoSitting() || dino.getTarget() != null) {
+                return false;
+            }
+            if (!dino.getNavigation().isDone()) {
+                return false;
+            }
+            if (cooldown > 0) {
+                cooldown--;
+                return false;
+            }
+            return dino.getRandom().nextInt(14) == 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !dino.getNavigation().isDone() && !dino.isDinoSitting() && dino.getTarget() == null;
+        }
+
+        @Override
+        public void start() {
+            Vec3 target = pickAerialTarget();
+            if (target != null) {
+                dino.getNavigation().moveTo(target.x, target.y, target.z, speedModifier);
+            }
+            cooldown = 18 + dino.getRandom().nextInt(30);
+        }
+
+        @Nullable
+        private Vec3 pickAerialTarget() {
+            var rand = dino.getRandom();
+            for (int attempt = 0; attempt < 10; attempt++) {
+                double dx = (rand.nextDouble() - 0.5) * 32.0;
+                double dz = (rand.nextDouble() - 0.5) * 32.0;
+                int tx = Mth.floor(dino.getX() + dx);
+                int tz = Mth.floor(dino.getZ() + dz);
+                int surfaceY = dino.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, tx, tz);
+                // Mostly soar 4-14 blocks above terrain, occasionally swoop down to perch
+                int extraY = rand.nextInt(5) == 0 ? 1 : (4 + rand.nextInt(11));
+                int ty = Math.max(dino.level().getMinY() + 2, surfaceY + extraY);
+                BlockPos pos = new BlockPos(tx, ty, tz);
+                if (dino.level().isEmptyBlock(pos)) {
+                    return Vec3.atCenterOf(pos);
+                }
+            }
+            return null;
+        }
+    }
+
+    // --- Seek Water Goal (if an Aquatic Dino is stranded on shore) ---
+
+    private static final class DinoSeekWaterGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        @Nullable
+        private BlockPos waterTarget;
+
+        DinoSeekWaterGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (dino.isInWater() || dino.isDinoSitting()) {
+                return false;
+            }
+            BlockPos origin = dino.blockPosition();
+            for (int r = 1; r <= 12; r += 2) {
+                for (int tries = 0; tries < 10; tries++) {
+                    int dx = dino.getRandom().nextInt(r * 2 + 1) - r;
+                    int dz = dino.getRandom().nextInt(r * 2 + 1) - r;
+                    for (int dy = -2; dy <= 2; dy++) {
+                        BlockPos check = origin.offset(dx, dy, dz);
+                        if (dino.level().getFluidState(check).is(net.minecraft.tags.FluidTags.WATER)) {
+                            this.waterTarget = check;
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !dino.isInWater() && waterTarget != null && !dino.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            if (waterTarget != null) {
+                dino.getNavigation().moveTo(waterTarget.getX() + 0.5, waterTarget.getY() + 0.5, waterTarget.getZ() + 0.5, speedModifier);
+            }
+        }
     }
 
     // --- Imprinted Follow Goal ---
