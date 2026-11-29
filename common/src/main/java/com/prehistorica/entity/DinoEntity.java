@@ -89,6 +89,11 @@ public class DinoEntity extends Animal implements GeoEntity {
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICKS =
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_COLOR_VARIANT =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+
+    /** Number of natural color morphs every species ships with (textures: id.png, id_v1.png .. id_v3.png). */
+    public static final int COLOR_VARIANT_COUNT = 4;
 
     private static final Set<Item> PLANT_FOODS = Set.of(
             Items.WHEAT, Items.CARROT, Items.APPLE, Items.SWEET_BERRIES,
@@ -136,6 +141,9 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.setPathfindingMalus(PathType.WATER, 0.0f);
         }
         this.registerSpeciesGoals();
+        if (!level.isClientSide()) {
+            this.entityData.set(DATA_COLOR_VARIANT, this.random.nextInt(COLOR_VARIANT_COUNT));
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes(SpeciesDefinition def) {
@@ -159,6 +167,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         setGrowthStage(stage);
         setGrowthTicks(0);
         setFemale(this.random.nextBoolean());
+        setColorVariant(this.random.nextInt(COLOR_VARIANT_COUNT));
         setHunger(100);
         setDnaQuality(Mth.clamp(dnaQuality, 1, 100));
         setHealth(getMaxHealth());
@@ -177,6 +186,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         builder.define(DATA_OWNER_UUID, "");
         builder.define(DATA_SITTING, false);
         builder.define(DATA_ATTACK_TICKS, 0);
+        builder.define(DATA_COLOR_VARIANT, 0);
     }
 
     @Override
@@ -638,6 +648,41 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.entityData.set(DATA_SITTING, sitting);
     }
 
+    // --- Color morphs (4 natural skins per species) ---
+
+    private static final java.util.Map<String, String[]> MORPH_NAMES = java.util.Map.ofEntries(
+            java.util.Map.entry("tyrannosaurus", new String[]{"Bronze", "Ashen", "Umber", "Rust Tiger"}),
+            java.util.Map.entry("triceratops", new String[]{"Crimson Crest", "Olive", "Sandstone", "Slate"}),
+            java.util.Map.entry("velociraptor", new String[]{"Steel Blue", "Desert Tan", "Russet", "Midnight"}),
+            java.util.Map.entry("gallimimus", new String[]{"Ochre", "Dune", "Plains Striped", "Dusky"}),
+            java.util.Map.entry("stegosaurus", new String[]{"Moss", "Ember Plate", "Slate", "Sandstone"}),
+            java.util.Map.entry("brachiosaurus", new String[]{"Elephant Grey", "Teal", "Sandstone", "Dusk Brown"}),
+            java.util.Map.entry("spinosaurus", new String[]{"Sunset", "River Olive", "Nile Grey", "Crimson Sail"}),
+            java.util.Map.entry("ankylosaurus", new String[]{"Olive", "Basalt", "Sandstone", "Rust"}),
+            java.util.Map.entry("parasaurolophus", new String[]{"Teal Stripe", "Russet", "Forest", "Ivory"}),
+            java.util.Map.entry("dilophosaurus", new String[]{"Jungle", "Sunburst", "Ash", "Crimson"}),
+            java.util.Map.entry("carnotaurus", new String[]{"Blood Red", "Charcoal", "Desert", "Swamp"}),
+            java.util.Map.entry("dryosaurus", new String[]{"Fern", "Sand", "Spotted", "Dusk"}),
+            java.util.Map.entry("pteranodon", new String[]{"Red Crest", "Gull Grey", "Sunset", "Midnight"}),
+            java.util.Map.entry("quetzalcoatlus", new String[]{"Ivory", "Stork Black", "Azure", "Earth"}),
+            java.util.Map.entry("plesiosaurus", new String[]{"Deep Blue", "Kelp", "Pearl", "Abyss"}),
+            java.util.Map.entry("mosasaurus", new String[]{"Ocean", "Tiger Shark", "Reef", "Orca"})
+    );
+
+    public int getColorVariant() {
+        return Mth.clamp(this.entityData.get(DATA_COLOR_VARIANT), 0, COLOR_VARIANT_COUNT - 1);
+    }
+
+    public void setColorVariant(int variant) {
+        this.entityData.set(DATA_COLOR_VARIANT, Mth.clamp(variant, 0, COLOR_VARIANT_COUNT - 1));
+    }
+
+    public String getColorVariantName() {
+        String[] names = MORPH_NAMES.get(speciesId);
+        int v = getColorVariant();
+        return names != null && v < names.length ? names[v] : "Morph " + (v + 1);
+    }
+
     // --- Persistence (MC 26.1.2 ValueInput / ValueOutput) ---
 
     @Override
@@ -651,6 +696,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         output.putInt("ImprintCount", this.entityData.get(DATA_IMPRINT_COUNT));
         output.putString("OwnerUuid", getOwnerUuidString());
         output.putBoolean("DinoSitting", isDinoSitting());
+        output.putInt("ColorVariant", getColorVariant());
     }
 
     @Override
@@ -666,6 +712,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.entityData.set(DATA_IMPRINT_COUNT, input.getIntOr("ImprintCount", 0));
         this.entityData.set(DATA_OWNER_UUID, input.getString("OwnerUuid").orElse(""));
         setDinoSitting(input.getBooleanOr("DinoSitting", false));
+        setColorVariant(input.getIntOr("ColorVariant", getColorVariant()));
         refreshDimensions();
     }
 

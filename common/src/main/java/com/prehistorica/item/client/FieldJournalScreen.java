@@ -470,6 +470,8 @@ public class FieldJournalScreen extends Screen {
         String gender = dino.isFemale() ? "Female" : "Male";
         g.text(this.font, "Gender: " + gender + "  DNA: " + dino.getDnaQuality() + "%", rx, y, COL_INK, false);
         y += 11;
+        g.text(this.font, trimToWidth("Morph: " + dino.getColorVariantName(), PAGE_W - 4), rx, y, COL_INK, false);
+        y += 11;
 
         var player = Minecraft.getInstance().player;
         String bond;
@@ -523,7 +525,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.5.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.6.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
