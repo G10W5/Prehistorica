@@ -9,6 +9,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.function.Predicate;
+
 public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
     protected final Container container;
     protected final ContainerData data;
@@ -26,6 +28,18 @@ public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
     }
 
     protected abstract void addMachineSlots();
+
+    protected void addOutputGrid3x3(int startSlot, int startX, int startY) {
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                addSlot(new OutputSlot(container, startSlot + row * 3 + col, startX + col * 18, startY + row * 18));
+            }
+        }
+    }
+
+    public int getMachineSlotCount() {
+        return machineSlots;
+    }
 
     public boolean isLit() {
         return data.get(0) > 0;
@@ -71,21 +85,79 @@ public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
             ItemStack stack = slot.getItem();
             result = stack.copy();
             if (index < machineSlots) {
+                // Moving FROM machine slot -> player inventory
                 if (!moveItemStackTo(stack, machineSlots, slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (!moveItemStackTo(stack, 0, machineSlots, false)) {
-                    return ItemStack.EMPTY;
+                // Moving FROM player inventory -> smart routing into matching machine slots!
+                boolean moved = false;
+
+                // 1. If the item is fuel, route straight to FuelSlot(s)
+                if (AbstractPrehistoricaMachineBlockEntity.isFuel(stack)) {
+                    for (int i = 0; i < machineSlots; i++) {
+                        if (slots.get(i) instanceof FuelSlot && slots.get(i).mayPlace(stack)) {
+                            if (moveItemStackTo(stack, i, i + 1, false)) {
+                                moved = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // 2. Otherwise route ONLY into non-output, non-fuel slots that accept this item
+                if (!moved) {
+                    for (int i = 0; i < machineSlots; i++) {
+                        Slot target = slots.get(i);
+                        if (!(target instanceof OutputSlot) && !(target instanceof FuelSlot) && target.mayPlace(stack)) {
+                            if (moveItemStackTo(stack, i, i + 1, false)) {
+                                moved = true;
+                                if (stack.isEmpty()) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3. Fallback: swap between main inventory and hotbar if it doesn't belong in this machine
+                if (!moved) {
+                    int invEnd = machineSlots + 27;
+                    if (index < invEnd) {
+                        if (!moveItemStackTo(stack, invEnd, slots.size(), false)) {
+                            return ItemStack.EMPTY;
+                        }
+                    } else if (!moveItemStackTo(stack, machineSlots, invEnd, false)) {
+                        return ItemStack.EMPTY;
+                    }
                 }
             }
+
             if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
+            if (stack.getCount() == result.getCount()) {
+                return ItemStack.EMPTY;
+            }
+            slot.onTake(player, stack);
         }
         return result;
+    }
+
+    protected static final class PredicateSlot extends Slot {
+        private final Predicate<ItemStack> filter;
+
+        public PredicateSlot(Container container, int slot, int x, int y, Predicate<ItemStack> filter) {
+            super(container, slot, x, y);
+            this.filter = filter;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return filter.test(stack);
+        }
     }
 
     protected static final class OutputSlot extends Slot {

@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Supplier;
@@ -38,8 +38,47 @@ public class IncubatorBlockEntity extends AbstractPrehistoricaMachineBlockEntity
         return SLOT_FUEL;
     }
 
+    private void syncEggBlockState() {
+        if (level != null && !level.isClientSide()) {
+            BlockState state = getBlockState();
+            if (state.hasProperty(IncubatorBlock.HAS_EGG)) {
+                boolean hasEgg = !items.get(SLOT_EGG).isEmpty();
+                if (state.getValue(IncubatorBlock.HAS_EGG) != hasEgg) {
+                    level.setBlock(worldPosition, state.setValue(IncubatorBlock.HAS_EGG, hasEgg), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        super.setItem(slot, stack);
+        if (slot == SLOT_EGG) {
+            syncEggBlockState();
+        }
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        ItemStack removed = super.removeItem(slot, amount);
+        if (slot == SLOT_EGG) {
+            syncEggBlockState();
+        }
+        return removed;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        ItemStack removed = super.removeItemNoUpdate(slot);
+        if (slot == SLOT_EGG) {
+            syncEggBlockState();
+        }
+        return removed;
+    }
+
     @Override
     protected boolean canProcess() {
+        syncEggBlockState();
         ItemStack egg = items.get(SLOT_EGG);
         if (!egg.is(ModItems.FERTILIZED_EGG.get())) {
             return false;
@@ -57,7 +96,6 @@ public class IncubatorBlockEntity extends AbstractPrehistoricaMachineBlockEntity
         }
         SpeciesDefinition def = SpeciesRegistry.byId(dna.speciesId());
         int base = def != null ? Math.max(300, def.gestationTicks() / 8) : 400;
-        // Higher purity hatches slightly faster
         float speedBonus = 1.0f - ((dna.quality() - 50) * 0.004f);
         return Math.max(200, Math.round(base * speedBonus));
     }
@@ -78,6 +116,7 @@ public class IncubatorBlockEntity extends AbstractPrehistoricaMachineBlockEntity
         }
 
         egg.shrink(1);
+        syncEggBlockState();
 
         DinoEntity hatchling = typeSupplier.get().create(serverLevel, EntitySpawnReason.BREEDING);
         if (hatchling != null) {

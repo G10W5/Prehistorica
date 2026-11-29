@@ -47,13 +47,13 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.5f).sound(SoundType.GLASS));
 
         FOSSIL_BENCH = registerBlock(platform, "fossil_bench", FossilBenchBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD));
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion());
         GENETIC_LAB = registerBlock(platform, "genetic_lab", GeneticLabBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL));
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
         BIO_SPLICER = registerBlock(platform, "bio_splicer", BioSplicerBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL));
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
         INCUBATOR = registerBlock(platform, "incubator", IncubatorBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
                         .lightLevel(state -> state.getValue(IncubatorBlock.LIT) ? 10 : 0));
     }
 

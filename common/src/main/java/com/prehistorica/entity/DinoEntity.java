@@ -128,8 +128,11 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.navigation = new FlyingPathNavigation(this, level);
             this.setPathfindingMalus(PathType.WATER, -1.0f);
         } else if (this.species.locomotion() == Locomotion.AQUATIC) {
-            this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02f, 0.1f, true);
-            this.navigation = new WaterBoundPathNavigation(this, level);
+            // applyGravity=false prevents SmoothSwimmingMoveControl from adding constant +0.005 upward float!
+            this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02f, 0.1f, false);
+            WaterBoundPathNavigation waterNav = new WaterBoundPathNavigation(this, level);
+            waterNav.setCanFloat(false);
+            this.navigation = waterNav;
             this.setPathfindingMalus(PathType.WATER, 0.0f);
         }
         this.registerSpeciesGoals();
@@ -195,7 +198,7 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.goalSelector.addGoal(5, new DinoSoarGoal(this, 1.1));
         } else if (loco == Locomotion.AQUATIC) {
             this.goalSelector.addGoal(5, new DinoSeekWaterGoal(this, 1.0));
-            this.goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1.0, 10));
+            this.goalSelector.addGoal(6, new DinoDeepSwimGoal(this, 1.0));
         }
 
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
@@ -238,6 +241,14 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
+    public boolean isPushedByFluid() {
+        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC) {
+            return false;
+        }
+        return super.isPushedByFluid();
+    }
+
+    @Override
     public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
         if (this.species != null && this.species.locomotion() == Locomotion.FLYING) {
             return false;
@@ -254,14 +265,23 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public void travel(Vec3 travelVector) {
-        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC && this.isEffectiveAi() && this.isInWater()) {
-            this.moveRelative(this.getSpeed() * 0.16f, travelVector);
+    protected void travelInWater(Vec3 travelVector, double gravity, boolean isFalling, double oldY) {
+        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC && this.isEffectiveAi()) {
+            // Exact vanilla fish-like submerged 3D swimming with zero unwanted surface floating
+            this.moveRelative(0.02f + this.getSpeed() * 0.08f, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+            if (this.getTarget() == null) {
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.002, 0.0));
+            }
             this.calculateEntityAnimation(false);
             return;
         }
+        super.travelInWater(travelVector, gravity, isFalling, oldY);
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
         if (this.species != null && this.species.locomotion() == Locomotion.FLYING && this.isEffectiveAi() && !this.isInWater() && this.isNoGravity()) {
             this.moveRelative(this.getSpeed() * 0.22f, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -388,6 +408,15 @@ public class DinoEntity extends Animal implements GeoEntity {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        if (stack.getItem() instanceof com.prehistorica.item.FieldJournalItem) {
+            if (this.level().isClientSide()) {
+                com.prehistorica.item.FieldJournalItem.setOpenVisual(stack, true);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                com.prehistorica.Prehistorica.openFieldJournalForDinoClient(hand, this);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (isFood(stack)) {
             if (!this.level().isClientSide()) {
                 restoreHunger(25);
@@ -425,20 +454,11 @@ public class DinoEntity extends Animal implements GeoEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && isOwnedBy(player)) {
             if (!this.level().isClientSide()) {
-                if (player.isShiftKeyDown() && isOwnedBy(player)) {
-                    boolean nextSit = !isDinoSitting();
-                    setDinoSitting(nextSit);
-                    player.sendOverlayMessage(Component.literal(species.displayName() + (nextSit ? " is now staying." : " is now following you.")).withStyle(ChatFormatting.YELLOW));
-                } else {
-                    String gender = isFemale() ? "Female" : "Male";
-                    String stageLabel = getGrowthStage().name();
-                    String imprint = isImprinted() ? (isOwnedBy(player) ? "Imprinted (You)" : "Imprinted") : "Wild";
-                    player.sendOverlayMessage(Component.literal(
-                            species.displayName() + " [" + stageLabel + " | " + gender + " | Hunger: " + getHunger() + "% | DNA: " + getDnaQuality() + "% | " + imprint + "]"
-                    ).withStyle(ChatFormatting.GOLD));
-                }
+                boolean nextSit = !isDinoSitting();
+                setDinoSitting(nextSit);
+                player.sendOverlayMessage(Component.literal(species.displayName() + (nextSit ? " is now staying." : " is now following you.")).withStyle(ChatFormatting.YELLOW));
             }
             return InteractionResult.SUCCESS;
         }
@@ -567,6 +587,22 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     public void setDnaQuality(int quality) {
         this.entityData.set(DATA_DNA_QUALITY, Mth.clamp(quality, 1, 100));
+    }
+
+    public int getImprintCount() {
+        return this.entityData.get(DATA_IMPRINT_COUNT);
+    }
+
+    public int getGrowthProgressPercent() {
+        GrowthStage stage = getGrowthStage();
+        if (stage == GrowthStage.ADULT) {
+            return 100;
+        }
+        int total = Math.max(1, species.hatchlingTicks() + species.juvenileTicks());
+        int elapsed = stage == GrowthStage.HATCHLING
+                ? getGrowthTicks()
+                : species.hatchlingTicks() + getGrowthTicks();
+        return Mth.clamp(Math.round((elapsed * 100.0f) / total), 0, 99);
     }
 
     public String getOwnerUuidString() {
@@ -775,6 +811,70 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (waterTarget != null) {
                 dino.getNavigation().moveTo(waterTarget.getX() + 0.5, waterTarget.getY() + 0.5, waterTarget.getZ() + 0.5, speedModifier);
             }
+        }
+    }
+
+    // --- Submerged 3D Fish-Like Swimming Goal (Plesiosaurus, Mosasaurus) ---
+
+    private static final class DinoDeepSwimGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        private int cooldown;
+
+        DinoDeepSwimGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!dino.isInWater() || dino.isDinoSitting() || dino.getTarget() != null) {
+                return false;
+            }
+            if (!dino.getNavigation().isDone()) {
+                return false;
+            }
+            if (cooldown > 0) {
+                cooldown--;
+                return false;
+            }
+            return dino.getRandom().nextInt(10) == 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return dino.isInWater() && !dino.getNavigation().isDone() && !dino.isDinoSitting() && dino.getTarget() == null;
+        }
+
+        @Override
+        public void start() {
+            Vec3 target = pickSubmergedWaterTarget();
+            if (target != null) {
+                dino.getNavigation().moveTo(target.x, target.y, target.z, speedModifier);
+            }
+            cooldown = 15 + dino.getRandom().nextInt(25);
+        }
+
+        @Nullable
+        private Vec3 pickSubmergedWaterTarget() {
+            var rand = dino.getRandom();
+            BlockPos origin = dino.blockPosition();
+            BlockPos fallback = null;
+            for (int attempt = 0; attempt < 18; attempt++) {
+                int dx = rand.nextInt(29) - 14;
+                int dz = rand.nextInt(29) - 14;
+                int dy = rand.nextInt(11) - 6; // Bias gently downward (-6..+4) so they dive deep!
+                BlockPos pos = origin.offset(dx, dy, dz);
+                if (dino.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) {
+                    // Prefer fully submerged spots with water directly overhead so they stay underwater like fish
+                    if (dino.level().getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER)) {
+                        return Vec3.atCenterOf(pos);
+                    }
+                    fallback = pos;
+                }
+            }
+            return fallback != null ? Vec3.atCenterOf(fallback) : null;
         }
     }
 

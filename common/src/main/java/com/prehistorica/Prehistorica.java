@@ -1,5 +1,6 @@
 package com.prehistorica;
 
+import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.platform.Platform;
 import com.prehistorica.registry.ModBlockEntities;
 import com.prehistorica.registry.ModBlocks;
@@ -15,7 +16,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public final class Prehistorica {
     public static final String MOD_ID = "prehistorica";
@@ -23,7 +29,9 @@ public final class Prehistorica {
     private static final String JOURNAL_GIVEN_TAG = "prehistorica_received_journal";
 
     private static Platform platform;
-    private static java.util.function.Consumer<net.minecraft.world.InteractionHand> fieldJournalOpener = hand -> {};
+    private static Consumer<InteractionHand> fieldJournalOpener = hand -> {};
+    private static BiConsumer<InteractionHand, DinoEntity> fieldJournalDinoOpener = (hand, dino) -> {};
+    private static BiConsumer<InteractionHand, Item> fieldJournalItemOpener = (hand, item) -> {};
 
     private Prehistorica() {
     }
@@ -36,12 +44,28 @@ public final class Prehistorica {
         return platform;
     }
 
-    public static void setFieldJournalOpener(java.util.function.Consumer<net.minecraft.world.InteractionHand> opener) {
+    public static void setFieldJournalOpener(Consumer<InteractionHand> opener) {
         fieldJournalOpener = opener != null ? opener : hand -> {};
     }
 
-    public static void openFieldJournalClient(net.minecraft.world.InteractionHand hand) {
+    public static void setFieldJournalDinoOpener(BiConsumer<InteractionHand, DinoEntity> opener) {
+        fieldJournalDinoOpener = opener != null ? opener : (hand, dino) -> {};
+    }
+
+    public static void setFieldJournalItemOpener(BiConsumer<InteractionHand, Item> opener) {
+        fieldJournalItemOpener = opener != null ? opener : (hand, item) -> {};
+    }
+
+    public static void openFieldJournalClient(InteractionHand hand) {
         fieldJournalOpener.accept(hand);
+    }
+
+    public static void openFieldJournalForDinoClient(InteractionHand hand, DinoEntity dino) {
+        fieldJournalDinoOpener.accept(hand, dino);
+    }
+
+    public static void openFieldJournalForItemClient(InteractionHand hand, Item item) {
+        fieldJournalItemOpener.accept(hand, item);
     }
 
     public static void onPlayerJoin(ServerPlayer player) {

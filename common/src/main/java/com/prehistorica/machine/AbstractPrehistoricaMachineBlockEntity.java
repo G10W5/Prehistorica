@@ -128,8 +128,10 @@ public abstract class AbstractPrehistoricaMachineBlockEntity extends BlockEntity
         boolean isLit = be.burnTime > 0;
         if (wasLit != isLit) {
             dirty = true;
-            BlockState updated = state.setValue(AbstractPrehistoricaMachineBlock.LIT, isLit);
-            level.setBlock(pos, updated, Block.UPDATE_ALL);
+            BlockState current = level.getBlockState(pos);
+            if (current.hasProperty(AbstractPrehistoricaMachineBlock.LIT)) {
+                level.setBlock(pos, current.setValue(AbstractPrehistoricaMachineBlock.LIT, isLit), Block.UPDATE_ALL);
+            }
         }
 
         if (dirty) {
@@ -155,6 +157,59 @@ public abstract class AbstractPrehistoricaMachineBlockEntity extends BlockEntity
         } else if (ItemStack.isSameItemSameComponents(existing, toAdd)) {
             existing.grow(toAdd.getCount());
         }
+    }
+
+    protected boolean hasEmptySlotInRange(int startSlot, int count) {
+        for (int i = startSlot; i < startSlot + count && i < items.size(); i++) {
+            if (items.get(i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected boolean canInsertIntoRange(int startSlot, int count, ItemStack toAdd) {
+        int remaining = toAdd.getCount();
+        for (int i = startSlot; i < startSlot + count && i < items.size(); i++) {
+            ItemStack existing = items.get(i);
+            if (existing.isEmpty()) {
+                return true;
+            }
+            if (ItemStack.isSameItemSameComponents(existing, toAdd)) {
+                int space = existing.getMaxStackSize() - existing.getCount();
+                if (space > 0) {
+                    remaining -= space;
+                    if (remaining <= 0) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return remaining <= 0;
+    }
+
+    protected boolean insertIntoRange(int startSlot, int count, ItemStack toAdd) {
+        ItemStack copy = toAdd.copy();
+        // First pass: merge into existing matching stacks
+        for (int i = startSlot; i < startSlot + count && i < items.size() && !copy.isEmpty(); i++) {
+            ItemStack existing = items.get(i);
+            if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, copy)) {
+                int space = existing.getMaxStackSize() - existing.getCount();
+                if (space > 0) {
+                    int moved = Math.min(space, copy.getCount());
+                    existing.grow(moved);
+                    copy.shrink(moved);
+                }
+            }
+        }
+        // Second pass: place remainder into first empty slot
+        for (int i = startSlot; i < startSlot + count && i < items.size() && !copy.isEmpty(); i++) {
+            if (items.get(i).isEmpty()) {
+                items.set(i, copy.copy());
+                copy.setCount(0);
+            }
+        }
+        return copy.isEmpty();
     }
 
     // --- Container ---

@@ -19,6 +19,8 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Prehistorica.setFieldJournalOpener(hand -> Minecraft.getInstance().setScreen(new FieldJournalScreen(hand)));
+        Prehistorica.setFieldJournalDinoOpener((hand, dino) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino)));
+        Prehistorica.setFieldJournalItemOpener((hand, item) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item)));
 
         ModEntities.allSpecies().forEach((speciesId, entityType) ->
                 EntityRenderers.register(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))

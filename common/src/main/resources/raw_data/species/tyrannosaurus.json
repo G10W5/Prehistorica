@@ -6,9 +6,9 @@
   "maxHealth": 120.0,
   "damage": 16.0,
   "speed": 0.3,
-  "scale": 2.5,
+  "scale": 2.45,
   "hitbox": [
-    3.0,
+    2.9,
     3.8
   ],
   "growth": {

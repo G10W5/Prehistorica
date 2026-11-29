@@ -6,22 +6,21 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
-import net.minecraft.world.inventory.Slot;
 
 public class BioSplicerMenu extends PrehistoricaMachineMenu {
     public BioSplicerMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new SimpleContainer(4), new SimpleContainerData(4));
+        this(containerId, playerInventory, new SimpleContainer(BioSplicerBlockEntity.TOTAL_SLOTS), new SimpleContainerData(4));
     }
 
     public BioSplicerMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
-        super(ModMenus.BIO_SPLICER.get(), containerId, playerInventory, container, data, 4);
+        super(ModMenus.BIO_SPLICER.get(), containerId, playerInventory, container, data, BioSplicerBlockEntity.TOTAL_SLOTS);
     }
 
     @Override
     protected void addMachineSlots() {
-        addSlot(new Slot(container, BioSplicerBlockEntity.SLOT_INPUT_A, 44, 17));
-        addSlot(new Slot(container, BioSplicerBlockEntity.SLOT_INPUT_B, 68, 17));
-        addSlot(new FuelSlot(container, BioSplicerBlockEntity.SLOT_FUEL, 56, 53));
-        addSlot(new OutputSlot(container, BioSplicerBlockEntity.SLOT_OUTPUT, 116, 35));
+        addSlot(new PredicateSlot(container, BioSplicerBlockEntity.SLOT_INPUT_A, 32, 17, BioSplicerBlockEntity::isValidInput));
+        addSlot(new PredicateSlot(container, BioSplicerBlockEntity.SLOT_INPUT_B, 56, 17, BioSplicerBlockEntity::isValidInput));
+        addSlot(new FuelSlot(container, BioSplicerBlockEntity.SLOT_FUEL, 44, 53));
+        addOutputGrid3x3(BioSplicerBlockEntity.SLOT_OUT_START, 108, 17);
     }
 }

@@ -1,6 +1,7 @@
 package com.prehistorica.item.client;
 
 import com.prehistorica.Prehistorica;
+import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.item.DnaVialItem;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -11,6 +12,7 @@ import com.prehistorica.species.SpeciesRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,6 +59,8 @@ public class FieldJournalScreen extends Screen {
     private final List<ClickZone> clickZones = new ArrayList<>();
     private final List<HoverStack> hoverStacks = new ArrayList<>();
 
+    @Nullable
+    private DinoEntity inspectedDino = null;
     private int activeCategory = -1;
     private int categoryPage = 0;
     private int activeEntry = -1;
@@ -71,6 +76,23 @@ public class FieldJournalScreen extends Screen {
         super(Component.translatable("item.prehistorica.field_journal"));
         this.hand = hand;
         buildEncyclopedia();
+    }
+
+    public static FieldJournalScreen forDino(InteractionHand hand, DinoEntity dino) {
+        FieldJournalScreen screen = new FieldJournalScreen(hand);
+        screen.inspectedDino = dino;
+        return screen;
+    }
+
+    public static FieldJournalScreen forItem(InteractionHand hand, Item item) {
+        FieldJournalScreen screen = new FieldJournalScreen(hand);
+        EntryRef ref = screen.itemToEntry.get(item);
+        if (ref != null) {
+            screen.activeCategory = ref.catIdx;
+            screen.activeEntry = ref.entryIdx;
+            screen.entryPage = 0;
+        }
+        return screen;
     }
 
     private void resetScroll() {
@@ -161,7 +183,7 @@ public class FieldJournalScreen extends Screen {
         machineEntries.add(Entry.machine(
                 "Fossil Bench",
                 new ItemStack(ModItems.FOSSIL_BENCH.get()),
-                "Stage 1 revival station. Cleans raw Fossil Bones into an identified Species Bone Chip plus a Sediment Sample. Runs on Biotech Fuel (best) or Coal.",
+                "Stage 1 revival station with a 3x3 output tray. Sifts raw Fossil Bones into Species Bone Chips, Sediment Samples, or rock/bone byproducts (Bone, Flint, Gravel, Sand). Stops automatically when full.",
                 shaped3x3(new ItemStack(ModItems.FOSSIL_BENCH.get()),
                         Items.BONE_MEAL, Items.BONE_MEAL, Items.BONE_MEAL,
                         Items.OAK_PLANKS, Items.CRAFTING_TABLE, Items.OAK_PLANKS,
@@ -306,6 +328,13 @@ public class FieldJournalScreen extends Screen {
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
         addCategory("Dinosaurs (" + dinoEntries.size() + ")", "Species stats, diet & imprinting",
                 new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), dinoEntries);
+
+        // Map all fossil deposit block variants to the Fossiliferous Deposits entry for Shift+Right-Click lookup!
+        EntryRef fossilRef = itemToEntry.get(ModItems.FOSSILIFEROUS_DIRT.get());
+        if (fossilRef != null) {
+            itemToEntry.putIfAbsent(ModItems.FOSSILIFEROUS_SAND.get(), fossilRef);
+            itemToEntry.putIfAbsent(ModItems.FOSSILIFEROUS_GRAVEL.get(), fossilRef);
+        }
     }
 
     private void addCategory(String name, String subtitle, ItemStack icon, List<Entry> entries) {
@@ -348,7 +377,9 @@ public class FieldJournalScreen extends Screen {
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, bx, by, 0.0f, 0.0f, BOOK_W, BOOK_H, 512, 256);
 
-        if (activeCategory < 0) {
+        if (inspectedDino != null) {
+            renderDinoInspectSpread(graphics, bx, by, mouseX, mouseY);
+        } else if (activeCategory < 0) {
             renderHomeSpread(graphics, bx, by, mouseX, mouseY);
         } else if (activeEntry < 0) {
             renderCategorySpread(graphics, bx, by, mouseX, mouseY);
@@ -366,10 +397,133 @@ public class FieldJournalScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
+    private void renderDinoInspectSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
+        DinoEntity dino = this.inspectedDino;
+        if (dino == null) {
+            return;
+        }
+        SpeciesDefinition sp = dino.species();
+
+        // Left page: Ribbon title + live 3D mouse-tracking Dinosaur showcase!
+        g.text(this.font, trimToWidth(sp.displayName(), 122), bx + 14, by + 20, COL_RIBBON_TITLE, true);
+        g.text(this.font, sp.locomotion().displayName() + " Specimen", bx + 14, by + 30, COL_RIBBON_SUB, false);
+
+        int vx1 = bx + LEFT_X;
+        int vy1 = by + 44;
+        int vx2 = bx + LEFT_X + PAGE_W - 4;
+        int vy2 = by + 162;
+
+        // Warm recessed parchment viewport frame
+        g.fill(vx1 - 1, vy1 - 1, vx2 + 1, vy2 + 1, COL_SLOT_BORDER);
+        g.fill(vx1, vy1, vx2, vy2, 0xFFDFCFAF);
+        g.fill(vx1 + 2, vy2 - 16, vx2 - 2, vy2 - 2, 0x448A6A42);
+
+        // Auto-scale so Hatchlings AND giant 12-block Mosasaurus/Brachiosaurus frame nicely inside the viewport
+        float maxExtent = Math.max(1.1f, Math.max(dino.getBbWidth() * 1.35f, dino.getBbHeight() * 1.15f));
+        int renderScale = Mth.clamp(Math.round(52.0f / maxExtent), 9, 34);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(
+                g, vx1 + 2, vy1 + 2, vx2 - 2, vy2 - 2,
+                renderScale, 0.08f, (float) mouseX, (float) mouseY, dino
+        );
+
+        drawNavLink(g, bx + LEFT_X, by + BOOK_H - 24, "< Index", mouseX, mouseY, () -> {
+            this.inspectedDino = null;
+            this.activeCategory = -1;
+            this.activeEntry = -1;
+            resetScroll();
+            playPageSound();
+        });
+
+        // Right page: Live Field Scan details (Health, Hunger, Age/Growth, Gender, DNA, Bond, Diet)
+        String hdr = "Field Scan";
+        g.text(this.font, hdr, bx + RIGHT_X + (PAGE_W - this.font.width(hdr)) / 2, by + 19, COL_INK, false);
+
+        int rx = bx + RIGHT_X;
+        int barW = PAGE_W - 8;
+        int y = by + 38;
+
+        // Health bar
+        float hp = Math.max(0.0f, dino.getHealth());
+        float maxHp = Math.max(1.0f, dino.getMaxHealth());
+        g.text(this.font, "Health: " + Math.round(hp) + "/" + Math.round(maxHp), rx, y, COL_INK, false);
+        y += 10;
+        drawStatBar(g, rx, y, barW, 6, hp / maxHp, 0xFFB8382A);
+        y += 10;
+
+        // Hunger bar
+        int hunger = dino.getHunger();
+        g.text(this.font, "Food: " + hunger + "%", rx, y, COL_INK, false);
+        y += 10;
+        drawStatBar(g, rx, y, barW, 6, hunger / 100.0f, 0xFFC88628);
+        y += 10;
+
+        // Growth Stage & Age progress bar
+        int growthPct = dino.getGrowthProgressPercent();
+        String stageName = dino.getGrowthStage().name();
+        stageName = stageName.charAt(0) + stageName.substring(1).toLowerCase();
+        g.text(this.font, "Age: " + stageName + " (" + growthPct + "%)", rx, y, COL_INK, false);
+        y += 10;
+        drawStatBar(g, rx, y, barW, 6, growthPct / 100.0f, 0xFF4B8E44);
+        y += 11;
+
+        // Compact specimen metadata lines
+        String gender = dino.isFemale() ? "Female" : "Male";
+        g.text(this.font, "Gender: " + gender + "  DNA: " + dino.getDnaQuality() + "%", rx, y, COL_INK, false);
+        y += 11;
+
+        var player = Minecraft.getInstance().player;
+        String bond;
+        if (dino.isImprinted()) {
+            String ownerLbl = (player != null && dino.isOwnedBy(player)) ? "You" : "Tamed";
+            bond = "Bond: " + ownerLbl + (dino.isDinoSitting() ? " (Stay)" : " (Follow)");
+        } else if (dino.getGrowthStage() == com.prehistorica.species.GrowthStage.HATCHLING) {
+            bond = "Imprint: " + dino.getImprintCount() + "/3 feeds";
+        } else {
+            bond = "Status: Wild (" + sp.temperament().name().toLowerCase() + ")";
+        }
+        g.text(this.font, trimToWidth(bond, PAGE_W - 4), rx, y, COL_ACCENT, false);
+        y += 11;
+
+        // Favorite foods row
+        g.text(this.font, "Diet (" + sp.diet().name() + "):", rx, y, COL_INK_MUTED, false);
+        y += 10;
+        List<ItemStack> foods = sp.diet() == Diet.PLANTS
+                ? List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.APPLE), new ItemStack(Items.SWEET_BERRIES), new ItemStack(Items.CARROT))
+                : sp.diet() == Diet.FISH
+                ? List.of(new ItemStack(Items.SALMON), new ItemStack(Items.COD), new ItemStack(Items.TROPICAL_FISH), new ItemStack(Items.BEEF))
+                : List.of(new ItemStack(Items.BEEF), new ItemStack(Items.PORKCHOP), new ItemStack(Items.MUTTON), new ItemStack(Items.CHICKEN));
+        for (int i = 0; i < foods.size(); i++) {
+            drawRecipeSlot(g, rx + i * 22, y, foods.get(i), false);
+        }
+
+        // Jump straight to this species' Encyclopedia Guide page!
+        var eggSupplier = ModItems.allSpawnEggs().get(sp.id());
+        if (eggSupplier != null && itemToEntry.containsKey(eggSupplier.get())) {
+            EntryRef ref = itemToEntry.get(eggSupplier.get());
+            drawNavLink(g, bx + RIGHT_X + PAGE_W - 76, by + BOOK_H - 24, "Species Guide >", mouseX, mouseY, () -> {
+                this.inspectedDino = null;
+                this.activeCategory = ref.catIdx;
+                this.activeEntry = ref.entryIdx;
+                this.entryPage = 0;
+                resetScroll();
+                playPageSound();
+            });
+        }
+    }
+
+    private void drawStatBar(GuiGraphicsExtractor g, int x, int y, int w, int h, float ratio, int fillColor) {
+        g.fill(x, y, x + w, y + h, COL_SLOT_BORDER);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFDFD1B0);
+        int fillW = Math.round(Mth.clamp(ratio, 0.0f, 1.0f) * (w - 2));
+        if (fillW > 0) {
+            g.fill(x + 1, y + 1, x + 1 + fillW, y + h - 1, fillColor);
+        }
+    }
+
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.4.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.5.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();

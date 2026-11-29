@@ -17,15 +17,21 @@ public class BioSplicerBlockEntity extends AbstractPrehistoricaMachineBlockEntit
     public static final int SLOT_INPUT_A = 0;
     public static final int SLOT_INPUT_B = 1;
     public static final int SLOT_FUEL = 2;
-    public static final int SLOT_OUTPUT = 3;
+    public static final int SLOT_OUT_START = 3;
+    public static final int SLOT_OUT_COUNT = 9; // 3x3 output grid (slots 3..11)
+    public static final int TOTAL_SLOTS = 12;
 
     public BioSplicerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.BIO_SPLICER.get(), pos, state, 4, 180);
+        super(ModBlockEntities.BIO_SPLICER.get(), pos, state, TOTAL_SLOTS, 160);
     }
 
     @Override
     protected int fuelSlot() {
         return SLOT_FUEL;
+    }
+
+    public static boolean isValidInput(ItemStack stack) {
+        return stack.is(ModItems.DNA_VIAL.get()) || stack.is(ModItems.HOST_EGG.get());
     }
 
     private boolean isVialSplice() {
@@ -57,7 +63,7 @@ public class BioSplicerBlockEntity extends AbstractPrehistoricaMachineBlockEntit
 
     @Override
     protected boolean canProcess() {
-        if (!items.get(SLOT_OUTPUT).isEmpty()) {
+        if (!hasEmptySlotInRange(SLOT_OUT_START, SLOT_OUT_COUNT)) {
             return false;
         }
         return isVialSplice() || isEggFertilization();
@@ -75,14 +81,14 @@ public class BioSplicerBlockEntity extends AbstractPrehistoricaMachineBlockEntit
                 DnaData spliced = DnaData.splice(dnaA, dnaB);
                 a.shrink(1);
                 b.shrink(1);
-                items.set(SLOT_OUTPUT, DnaVialItem.createStack(spliced.speciesId(), spliced.quality()));
+                insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, DnaVialItem.createStack(spliced.speciesId(), spliced.quality()));
             }
         } else if (isEggFertilization()) {
             DnaData dna = a.is(ModItems.DNA_VIAL.get()) ? DnaVialItem.getDna(a) : DnaVialItem.getDna(b);
             if (dna != null && dna.isViable()) {
                 a.shrink(1);
                 b.shrink(1);
-                items.set(SLOT_OUTPUT, FertilizedEggItem.createStack(dna.speciesId(), dna.quality()));
+                insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, FertilizedEggItem.createStack(dna.speciesId(), dna.quality()));
             }
         }
     }

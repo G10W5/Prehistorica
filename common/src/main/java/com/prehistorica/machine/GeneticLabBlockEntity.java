@@ -21,10 +21,12 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
     public static final int SLOT_SAMPLE = 0;
     public static final int SLOT_VIAL = 1;
     public static final int SLOT_FUEL = 2;
-    public static final int SLOT_OUTPUT = 3;
+    public static final int SLOT_OUT_START = 3;
+    public static final int SLOT_OUT_COUNT = 9; // 3x3 output grid (slots 3..11)
+    public static final int TOTAL_SLOTS = 12;
 
     public GeneticLabBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.GENETIC_LAB.get(), pos, state, 4, 200);
+        super(ModBlockEntities.GENETIC_LAB.get(), pos, state, TOTAL_SLOTS, 180);
     }
 
     @Override
@@ -32,7 +34,7 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
         return SLOT_FUEL;
     }
 
-    private boolean isValidSample(ItemStack stack) {
+    public static boolean isValidSample(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
@@ -46,8 +48,9 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
     protected boolean canProcess() {
         ItemStack sample = items.get(SLOT_SAMPLE);
         ItemStack vial = items.get(SLOT_VIAL);
-        ItemStack output = items.get(SLOT_OUTPUT);
-        return isValidSample(sample) && vial.is(ModItems.EMPTY_VIAL.get()) && output.isEmpty();
+        return isValidSample(sample)
+                && vial.is(ModItems.EMPTY_VIAL.get())
+                && hasEmptySlotInRange(SLOT_OUT_START, SLOT_OUT_COUNT);
     }
 
     @Override
@@ -81,7 +84,7 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
 
         sample.shrink(1);
         vial.shrink(1);
-        items.set(SLOT_OUTPUT, DnaVialItem.createStack(speciesId, quality));
+        insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, DnaVialItem.createStack(speciesId, quality));
     }
 
     @Override
