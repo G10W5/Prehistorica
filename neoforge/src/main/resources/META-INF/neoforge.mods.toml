@@ -6,6 +6,7 @@ license="All Rights Reserved"
 modId="prehistorica"
 version="0.9.1"
 displayName="Prehistorica"
+logoFile="assets/prehistorica/icon.png"
 description="""
 Dinosaur revival and park-building for Minecraft 26.x
 """

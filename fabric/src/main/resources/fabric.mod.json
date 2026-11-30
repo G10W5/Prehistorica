@@ -6,6 +6,7 @@
   "description": "Dinosaur revival and park-building for Minecraft 26.x",
   "authors": ["Prehistorica Team"],
   "license": "All-Rights-Reserved",
+  "icon": "assets/prehistorica/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["com.prehistorica.fabric.PrehistoricaFabric"],
