@@ -156,8 +156,8 @@ public class FieldJournalScreen extends Screen {
         worldEntries.add(Entry.worldgen(
                 "Amber Ore",
                 new ItemStack(ModItems.AMBER_ORE.get()),
-                "Fossilized prehistoric tree resin embedded in stone (Y 0 to 64). Drops 1-2 Amber Chunks, which extract directly in the Genetic Lab with a purity bonus (up to 35%).",
-                "Overworld Stone: Y 0 to 64",
+                "Rare fossilized prehistoric tree resin embedded in stone (Y -8 to 56). Drops 1-2 Amber Chunks, which extract directly in the Genetic Lab with a purity bonus (up to 35%).",
+                "Rare Overworld Stone: Y -8 to 56",
                 List.of(new ItemStack(ModItems.AMBER_ORE.get())),
                 List.of(new ItemStack(ModItems.AMBER_CHUNK.get(), 2))
         ));
@@ -334,7 +334,7 @@ public class FieldJournalScreen extends Screen {
         itemEntries.add(Entry.crafted(
                 "Host Egg",
                 new ItemStack(ModItems.HOST_EGG.get()),
-                "Nutrient-enriched surrogate egg shell. Combine with a 100% Pure DNA Vial in the Bio-Splicer to create a Fertilized Dinosaur Egg.",
+                "Nutrient-enriched surrogate egg shell crafted from any Chicken Egg (White, Brown, or Blue). Combine with a 100% Pure DNA Vial in the Bio-Splicer to create a Fertilized Dinosaur Egg.",
                 shapeless(new ItemStack(ModItems.HOST_EGG.get()),
                         Items.EGG, ModItems.NUTRIENT_PASTE.get(), Items.BONE_MEAL)
         ));
@@ -374,7 +374,7 @@ public class FieldJournalScreen extends Screen {
         itemEntries.add(Entry.processOnly(
                 "Incubated Dinosaur Egg",
                 IncubatedEggItem.createStack("velociraptor", 100),
-                "Warm and ready to hatch! Right-click on the ground anywhere in your park to place the 3D egg. It will shake, wobble, and crack over 10 seconds before hatching into a baby Hatchling! (Shift+Right-click to pick it back up safely.)",
+                "Warm and ready to hatch! Place on land (or in a Straw Nest for 2x speed) to watch the 3D egg shake and hatch in 10s. Aquatic species eggs MUST be placed in water! (Shift+Right-click to pick back up.)",
                 new ProcessDiagram(
                         "Warm in Incubator",
                         List.of(FertilizedEggItem.createStack("velociraptor", 100)),
@@ -404,7 +404,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Electric Park Fence",
                 new ItemStack(ModItems.ELECTRIC_FENCE.get()),
-                "Heavy tall Jurassic containment fence. Connect a single Lever or Redstone Block to electrify up to 15 connected fences horizontally & vertically — glowing coils safely repel dinosaurs with sparks and knockback!",
+                "Heavy tall Jurassic containment fence. Connect a Lever or Redstone Block to electrify up to 15 fences horizontally & vertically — glowing coils shock and knock back both dinosaurs and careless players!",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE.get(), 6),
                         Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT,
                         Items.IRON_INGOT, null, Items.IRON_INGOT,
@@ -764,7 +764,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.9.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.9.1", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -773,8 +773,12 @@ public class FieldJournalScreen extends Screen {
         appendWrapped(introLines, "Quick Progression:", PAGE_W - 6, COL_ACCENT);
         appendWrapped(introLines, "1. Mine Fossils & Amber or loot Surface Dig Sites.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer (100% DNA) -> Incubator.", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "3. Hatch Incubated Eggs in-world (10s) or in a Straw Nest (5s)!", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "3. Hatch Incubated Eggs in-world (10s) or in a Straw Nest (5s)! Aquatic eggs must be placed in water.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "4. Build enclosures with Electric Fences, Glass & Ranger Whistle! (Right-click anytime to go back.)", PAGE_W - 6, COL_INK);
+        introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
+        appendWrapped(introLines, "GameRules (/gamerule):", PAGE_W - 6, COL_ACCENT);
+        appendWrapped(introLines, "- prehistorica:natural_dino_spawning (default false)", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "- prehistorica:dino_hunger (default true)", PAGE_W - 6, COL_INK);
 
         leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 44, leftScroll);
 

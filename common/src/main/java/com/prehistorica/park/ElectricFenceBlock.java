@@ -170,25 +170,44 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
         if (!state.getValue(POWERED) || !(entity instanceof LivingEntity living)) {
             return;
         }
-        if (living instanceof Player p && (p.isCreative() || p.isSpectator() || p.isShiftKeyDown())) {
+        if (living instanceof Player p && (p.isCreative() || p.isSpectator())) {
             return;
         }
-        if (!level.isClientSide() && level instanceof ServerLevel serverLevel && living.tickCount % 12 == 0) {
-            // Non-lethal containment shock: pushes creature away from cables with bright sparks!
-            Vec3 away = living.position().subtract(pos.getX() + 0.5, living.getY(), pos.getZ() + 0.5);
-            if (away.horizontalDistanceSqr() < 0.001) {
-                away = new Vec3(0.4, 0.0, 0.4);
+        if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+            boolean isPlayer = living instanceof Player;
+            // Trigger immediately on contact when not in post-hit invulnerability frames
+            if (living.invulnerableTime > 10) {
+                return;
             }
-            Vec3 push = away.normalize().scale(0.55);
-            living.setDeltaMovement(push.x, Math.max(0.22, living.getDeltaMovement().y), push.z);
-            living.hurtMarked = true;
-            if (living.getHealth() > 2.0f) {
+            if (!isPlayer && living.getHealth() <= 2.0f && (living.tickCount % 10 != 0)) {
+                return;
+            }
+
+            // Apply shock damage FIRST so knockback applied right after is never overwritten!
+            if (isPlayer) {
+                living.hurtServer(serverLevel, serverLevel.damageSources().lightningBolt(), 2.0f);
+            } else if (living.getHealth() > 2.0f) {
+                // Non-lethal containment shock for prized dinosaurs & mobs
                 living.hurtServer(serverLevel, serverLevel.damageSources().lightningBolt(), 1.0f);
             }
+
+            Vec3 away = living.position().subtract(pos.getX() + 0.5, living.getY(), pos.getZ() + 0.5);
+            Vec3 horiz = new Vec3(away.x, 0.0, away.z);
+            if (horiz.lengthSqr() < 0.001) {
+                Vec3 look = living.getLookAngle();
+                horiz = new Vec3(-look.x, 0.0, -look.z);
+                if (horiz.lengthSqr() < 0.001) {
+                    horiz = new Vec3(0.5, 0.0, 0.5);
+                }
+            }
+            Vec3 push = horiz.normalize().scale(isPlayer ? 0.75 : 0.62);
+            living.setDeltaMovement(push.x, Math.max(0.32, living.getDeltaMovement().y), push.z);
+            living.hurtMarked = true;
+
             serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
-                    8, 0.35, 0.35, 0.35, 0.12);
-            serverLevel.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.45f, 1.9f);
+                    pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5,
+                    12, 0.35, 0.35, 0.35, 0.14);
+            serverLevel.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.55f, 1.85f);
         }
     }
 

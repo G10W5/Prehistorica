@@ -118,15 +118,24 @@ public class DinoEggEntity extends Entity implements GeoEntity {
     public void tick() {
         super.tick();
 
-        // Gravity so egg rests cleanly on top of any block or slab
+        // Gravity so egg rests cleanly on ground or settles gently onto the seabed underwater
         if (!this.isNoGravity()) {
-            this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.06, 0.0));
+            double grav = this.isInWater() ? -0.025 : -0.06;
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, grav, 0.0));
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
-        this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, 0.92, 0.7));
+        this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, this.isInWater() ? 0.8 : 0.92, 0.7));
 
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
+        }
+
+        if (this.isInWater() && this.tickCount % 12 == 0) {
+            serverLevel.sendParticles(ParticleTypes.BUBBLE,
+                    this.getX() + (this.random.nextDouble() - 0.5) * 0.35,
+                    this.getY() + 0.35,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.35,
+                    2, 0.08, 0.1, 0.08, 0.02);
         }
 
         boolean inNest = serverLevel.getBlockState(this.blockPosition()).getBlock() instanceof com.prehistorica.park.StrawNestBlock
@@ -134,7 +143,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         int ticks = getHatchTicks() + (inNest ? 2 : 1);
         this.entityData.set(DATA_HATCH_TICKS, ticks);
 
-        if (inNest && this.tickCount % 10 == 0) {
+        if (inNest && !this.isInWater() && this.tickCount % 10 == 0) {
             serverLevel.sendParticles(ParticleTypes.SMALL_FLAME,
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.45,
                     this.getY() + 0.25,

@@ -230,5 +230,9 @@
   "block.prehistorica.amber_lantern": "Amber Enclosure Lamp",
   "block.prehistorica.straw_nest": "Prehistoric Straw Nest",
   "block.prehistorica.park_warning_sign": "Park Warning Sign",
-  "item.prehistorica.dino_whistle": "Ranger Command Whistle"
+  "item.prehistorica.dino_whistle": "Ranger Command Whistle",
+  "gamerule.prehistorica.natural_dino_spawning": "Natural Prehistoric Spawning",
+  "gamerule.prehistorica.natural_dino_spawning.description": "Allows prehistoric dinosaurs, pterosaurs, and ancient fish to spawn naturally in matching Overworld biomes.",
+  "gamerule.prehistorica.dino_hunger": "Dinosaur Hunger & Starvation",
+  "gamerule.prehistorica.dino_hunger.description": "Controls whether dinosaurs gradually lose hunger and slowly take starvation damage when completely empty."
 }

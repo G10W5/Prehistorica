@@ -48,14 +48,14 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
         );
 
         MenuScreens.<FossilBenchMenu, PrehistoricaMachineScreen<FossilBenchMenu>>register(
-                ModMenus.FOSSIL_BENCH.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+                ModMenus.FOSSIL_BENCH.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.FOSSIL_BENCH));
         MenuScreens.<GeneticLabMenu, PrehistoricaMachineScreen<GeneticLabMenu>>register(
-                ModMenus.GENETIC_LAB.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+                ModMenus.GENETIC_LAB.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.GENETIC_LAB));
         MenuScreens.<BioSplicerMenu, PrehistoricaMachineScreen<BioSplicerMenu>>register(
-                ModMenus.BIO_SPLICER.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+                ModMenus.BIO_SPLICER.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BIO_SPLICER));
         MenuScreens.<IncubatorMenu, PrehistoricaMachineScreen<IncubatorMenu>>register(
-                ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, true));
+                ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.INCUBATOR));
         MenuScreens.<BotanicalCultivatorMenu, PrehistoricaMachineScreen<BotanicalCultivatorMenu>>register(
-                ModMenus.BOTANICAL_CULTIVATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
+                ModMenus.BOTANICAL_CULTIVATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BOTANICAL_CULTIVATOR));
     }
 }

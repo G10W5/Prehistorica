@@ -147,9 +147,12 @@ public class DinoEntity extends Animal implements GeoEntity {
     private final RawAnimation attackAnim;
     private final RawAnimation sleepAnim;
     private int hungerTickCounter = 0;
+    private int starvationTickCounter = 0;
     private int sleepCheckCounter = 0;
     private int floraGrazeCounter = 0;
     private int flightStateTicks = 320;
+    private int flopCooldown = 0;
+    private boolean wildSpawned = false;
 
     public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
         super(type, level);
@@ -163,7 +166,6 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.walkAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".walk");
         this.attackAnim = RawAnimation.begin().thenPlay("animation." + speciesId + ".attack");
         this.sleepAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".sleep");
-        this.setPersistenceRequired();
         if (this.species.locomotion() == Locomotion.FLYING) {
             this.moveControl = new FlyingMoveControl(this, 20, true);
             this.navigation = new FlyingPathNavigation(this, level);
@@ -175,11 +177,33 @@ public class DinoEntity extends Animal implements GeoEntity {
             waterNav.setCanFloat(false);
             this.navigation = waterNav;
             this.setPathfindingMalus(PathType.WATER, 0.0f);
+            this.setAirSupply(getAquaticMaxAir());
         }
         this.registerSpeciesGoals();
         if (!level.isClientSide()) {
             this.entityData.set(DATA_COLOR_VARIANT, this.random.nextInt(COLOR_VARIANT_COUNT));
         }
+    }
+
+    public void markWildSpawned() {
+        this.wildSpawned = true;
+    }
+
+    public boolean isPrehistoricFish() {
+        return "coelacanth".equals(this.speciesId) || "dunkleosteus".equals(this.speciesId);
+    }
+
+    public boolean isSmallAquaticSpecies() {
+        return isPrehistoricFish() || "trilobite".equals(this.speciesId);
+    }
+
+    private int getAquaticMaxAir() {
+        return isSmallAquaticSpecies() ? 300 : 600;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return this.wildSpawned && !this.isImprinted() && !this.hasCustomName() && distanceToClosestPlayer > 128.0 * 128.0;
     }
 
     public static AttributeSupplier.Builder createAttributes(SpeciesDefinition def) {
@@ -297,6 +321,33 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
+    public void baseTick() {
+        int airBefore = this.getAirSupply();
+        super.baseTick();
+        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC) {
+            if (this.level() instanceof ServerLevel serverLevel) {
+                handleAquaticAirSupply(serverLevel, airBefore);
+            }
+        }
+    }
+
+    private void handleAquaticAirSupply(ServerLevel serverLevel, int airBefore) {
+        if (this.isAlive() && !this.isInWater()) {
+            int nextAir = airBefore - 1;
+            this.setAirSupply(nextAir);
+            if (nextAir <= -20) {
+                this.setAirSupply(0);
+                this.hurtServer(serverLevel, this.damageSources().drown(), 2.0f);
+                serverLevel.sendParticles(ParticleTypes.SPLASH,
+                        this.getX(), this.getY() + this.getBbHeight() * 0.45, this.getZ(),
+                        5, 0.25, 0.15, 0.25, 0.04);
+            }
+        } else {
+            this.setAirSupply(getAquaticMaxAir());
+        }
+    }
+
+    @Override
     protected int decreaseAirSupply(int currentAir) {
         if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC) {
             return currentAir;
@@ -380,6 +431,48 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     @Override
     public void aiStep() {
+        // Aquatic creatures stranded out of water flop and thrash helplessly like vanilla fish!
+        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC) {
+            if (!this.isInWater() && this.onGround()) {
+                if (isPrehistoricFish()) {
+                    if (this.verticalCollision) {
+                        this.setDeltaMovement(this.getDeltaMovement().add(
+                                (this.random.nextFloat() * 2.0f - 1.0f) * 0.08,
+                                0.38,
+                                (this.random.nextFloat() * 2.0f - 1.0f) * 0.08
+                        ));
+                        this.setYRot(this.getYRot() + (this.random.nextFloat() * 2.0f - 1.0f) * 28.0f);
+                        this.setOnGround(false);
+                        this.needsSync = true;
+                        this.playSound("dunkleosteus".equals(this.speciesId) ? SoundEvents.SALMON_FLOP : SoundEvents.COD_FLOP,
+                                0.9f, "dunkleosteus".equals(this.speciesId) ? 0.72f : 1.0f);
+                    }
+                } else {
+                    if (flopCooldown > 0) {
+                        flopCooldown--;
+                    } else {
+                        boolean trilobite = "trilobite".equals(this.speciesId);
+                        double hopY = trilobite ? 0.24 : 0.22;
+                        double jostle = trilobite ? 0.09 : 0.07;
+                        this.setDeltaMovement(this.getDeltaMovement().add(
+                                (this.random.nextFloat() * 2.0f - 1.0f) * jostle,
+                                hopY,
+                                (this.random.nextFloat() * 2.0f - 1.0f) * jostle
+                        ));
+                        this.setYRot(this.getYRot() + (this.random.nextFloat() * 2.0f - 1.0f) * (trilobite ? 22.0f : 14.0f));
+                        this.setOnGround(false);
+                        this.needsSync = true;
+                        this.playSound(trilobite ? SoundEvents.COD_FLOP : SoundEvents.SALMON_FLOP,
+                                trilobite ? 0.65f : 1.0f,
+                                trilobite ? 1.35f : 0.52f);
+                        flopCooldown = trilobite ? (10 + this.random.nextInt(9)) : (18 + this.random.nextInt(12));
+                    }
+                }
+            } else {
+                flopCooldown = 0;
+            }
+        }
+
         super.aiStep();
 
         if (!this.level().isClientSide()) {
@@ -410,14 +503,30 @@ public class DinoEntity extends Animal implements GeoEntity {
                 }
             }
 
-            // Gradual hunger depletion (every 200 ticks = 10s)
-            hungerTickCounter++;
-            if (hungerTickCounter >= 200) {
-                hungerTickCounter = 0;
-                int h = getHunger();
-                if (h > 0) {
-                    setHunger(h - 1);
+            // Gradual hunger depletion (every 200 ticks = 10s) & slow starvation damage (1 HP every 600 ticks = 30s)
+            if (this.level() instanceof ServerLevel serverLevel && com.prehistorica.registry.ModGameRules.isDinoHungerEnabled(serverLevel)) {
+                hungerTickCounter++;
+                if (hungerTickCounter >= 200) {
+                    hungerTickCounter = 0;
+                    int h = getHunger();
+                    if (h > 0) {
+                        setHunger(h - 1);
+                    }
                 }
+                if (getHunger() <= 0) {
+                    starvationTickCounter++;
+                    if (starvationTickCounter >= 600) {
+                        starvationTickCounter = 0;
+                        this.hurtServer(serverLevel, serverLevel.damageSources().starve(), 1.0f);
+                        serverLevel.sendParticles(ParticleTypes.SMOKE,
+                                getX(), getY() + getBbHeight() * 0.65, getZ(),
+                                4, 0.25, 0.2, 0.25, 0.01);
+                    }
+                } else {
+                    starvationTickCounter = 0;
+                }
+            } else {
+                starvationTickCounter = 0;
             }
 
             // Imprinted dinos defend their owner if owner is hurt
@@ -659,6 +768,7 @@ public class DinoEntity extends Animal implements GeoEntity {
 
         if (isFood(stack)) {
             if (!this.level().isClientSide()) {
+                this.wildSpawned = false;
                 setDinoSleeping(false);
                 restoreHunger(25);
                 heal(4.0f);
@@ -955,6 +1065,8 @@ public class DinoEntity extends Animal implements GeoEntity {
         output.putBoolean("DinoSleeping", isDinoSleeping());
         output.putBoolean("DinoLanded", isDinoLanded());
         output.putInt("ColorVariant", getColorVariant());
+        output.putBoolean("WildSpawned", this.wildSpawned);
+        output.putInt("StarvationTicks", this.starvationTickCounter);
     }
 
     @Override
@@ -976,6 +1088,8 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.setNoGravity(false);
         }
         setColorVariant(input.getIntOr("ColorVariant", getColorVariant()));
+        this.wildSpawned = input.getBooleanOr("WildSpawned", false);
+        this.starvationTickCounter = Math.max(0, input.getIntOr("StarvationTicks", 0));
         refreshDimensions();
     }
 
@@ -1001,10 +1115,8 @@ public class DinoEntity extends Animal implements GeoEntity {
                 return state.setAndContinue(this.idleAnim);
             }
             if (loco == Locomotion.AQUATIC) {
-                if (state.isMoving() || this.isInWater()) {
-                    return state.setAndContinue(this.walkAnim);
-                }
-                return state.setAndContinue(this.idleAnim);
+                // Swim gracefully in water AND thrash tail when flopping stranded on land!
+                return state.setAndContinue(this.walkAnim);
             }
             if (state.isMoving()) {
                 return state.setAndContinue(this.walkAnim);

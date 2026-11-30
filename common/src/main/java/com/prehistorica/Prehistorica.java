@@ -92,6 +92,7 @@ public final class Prehistorica {
 
         ModSounds.register(platform);
         com.prehistorica.registry.ModParticles.register(platform);
+        com.prehistorica.registry.ModGameRules.register(platform);
         ModDataComponents.register(platform);
         ModBlocks.register(platform);
         ModEntities.register(platform);

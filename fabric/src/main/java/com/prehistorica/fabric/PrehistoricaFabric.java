@@ -5,9 +5,11 @@ import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
+import com.prehistorica.world.NaturalDinoSpawner;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +32,9 @@ public final class PrehistoricaFabric implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 Prehistorica.onPlayerJoin(handler.getPlayer())
         );
+
+        // Optional natural dinosaur spawning (controlled by prehistorica:natural_dino_spawning gamerule)
+        ServerTickEvents.END_LEVEL_TICK.register(NaturalDinoSpawner::tick);
 
         // Register natural fossil & amber worldgen into Overworld biomes
         addOverworldOre("fossil_dirt_placed");

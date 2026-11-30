@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:egg",
+    "#minecraft:eggs",
     "prehistorica:nutrient_paste",
     "minecraft:bone_meal"
   ],
