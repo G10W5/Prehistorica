@@ -1,0 +1,20 @@
+{
+  "id": "compsognathus",
+  "name": "Compsognathus",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "LAND",
+  "maxHealth": 12.0,
+  "damage": 3.0,
+  "speed": 0.38,
+  "scale": 0.52,
+  "hitbox": [
+    0.5,
+    0.55
+  ],
+  "growth": {
+    "hatchling_ticks": 5000,
+    "juvenile_ticks": 8500,
+    "gestation_ticks": 1800
+  }
+}

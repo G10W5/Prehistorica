@@ -129,8 +129,18 @@ public class DinoEggEntity extends Entity implements GeoEntity {
             return;
         }
 
-        int ticks = getHatchTicks() + 1;
+        boolean inNest = serverLevel.getBlockState(this.blockPosition()).getBlock() instanceof com.prehistorica.park.StrawNestBlock
+                || serverLevel.getBlockState(this.blockPosition().below()).getBlock() instanceof com.prehistorica.park.StrawNestBlock;
+        int ticks = getHatchTicks() + (inNest ? 2 : 1);
         this.entityData.set(DATA_HATCH_TICKS, ticks);
+
+        if (inNest && this.tickCount % 10 == 0) {
+            serverLevel.sendParticles(ParticleTypes.SMALL_FLAME,
+                    this.getX() + (this.random.nextDouble() - 0.5) * 0.45,
+                    this.getY() + 0.25,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.45,
+                    1, 0.02, 0.04, 0.02, 0.005);
+        }
 
         int prevStage = getCrackStage();
         int newStage = ticks >= 165 ? 3 : ticks >= 115 ? 2 : ticks >= 55 ? 1 : 0;

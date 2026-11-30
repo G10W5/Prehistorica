@@ -913,7 +913,16 @@ public class DinoEntity extends Animal implements GeoEntity {
             java.util.Map.entry("pteranodon", new String[]{"Red Crest", "Gull Grey", "Sunset", "Midnight"}),
             java.util.Map.entry("quetzalcoatlus", new String[]{"Ivory", "Stork Black", "Azure", "Earth"}),
             java.util.Map.entry("plesiosaurus", new String[]{"Deep Blue", "Kelp", "Pearl", "Abyss"}),
-            java.util.Map.entry("mosasaurus", new String[]{"Ocean", "Tiger Shark", "Reef", "Orca"})
+            java.util.Map.entry("mosasaurus", new String[]{"Ocean", "Tiger Shark", "Reef", "Orca"}),
+            java.util.Map.entry("coelacanth", new String[]{"Cobalt Speckled", "Abyssal Indigo", "Emerald Reef", "Golden Fossil"}),
+            java.util.Map.entry("trilobite", new String[]{"Cambrian Slate", "Amber Chitin", "Jade Reef", "Obsidian Gold"}),
+            java.util.Map.entry("dunkleosteus", new String[]{"Devonian Iron", "Abyssal Crimson", "Bronze Armor", "Storm Shark"}),
+            java.util.Map.entry("dodo", new String[]{"Mauritius Ash", "Island Chestnut", "Ivory Plumage", "Slate Blue"}),
+            java.util.Map.entry("dimetrodon", new String[]{"Permian Rust", "Swamp Jade", "Redrock Canyon", "Ash & Ember"}),
+            java.util.Map.entry("pachycephalosaurus", new String[]{"Ivory Crown", "Badlands Ochre", "Forest Olive", "Charcoal Bone"}),
+            java.util.Map.entry("therizinosaurus", new String[]{"Autumn Plumage", "Shadow Crimson", "Forest Moss", "Golden Savannah"}),
+            java.util.Map.entry("allosaurus", new String[]{"Morrison Crimson", "Slate Hunter", "Savannah Ochre", "Midnight Ridge"}),
+            java.util.Map.entry("compsognathus", new String[]{"Jungle Green", "Amber Sand", "Moss Speckled", "Coral Reef"})
     );
 
     public int getColorVariant() {
@@ -1432,10 +1441,16 @@ public class DinoEntity extends Animal implements GeoEntity {
                 }
 
                 int score = 1;
+                boolean bottomDweller = "trilobite".equals(dino.speciesId());
                 if (isWater(pos.above())) score += 3;     // Stay nicely submerged beneath surface!
-                if (isWater(pos.below())) score += 2;     // Keep clear of the seabed so hitbox doesn't drag!
+                if (bottomDweller) {
+                    // Trilobites love hugging the sandy/rocky seabed!
+                    if (!isWater(pos.below()) && dino.level().getBlockState(pos.below()).isSolid()) score += 4;
+                } else {
+                    if (isWater(pos.below())) score += 2; // Keep clear of the seabed so hitbox doesn't drag!
+                }
                 if (isWater(pos.north()) && isWater(pos.south()) && isWater(pos.east()) && isWater(pos.west())) {
-                    score += 3;                           // Wide open water room for giant Mosasaurus/Plesiosaurus!
+                    score += 3;                           // Wide open water room for giant marine creatures!
                 }
                 if (score > bestScore) {
                     bestScore = score;

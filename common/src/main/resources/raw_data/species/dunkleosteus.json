@@ -1,0 +1,20 @@
+{
+  "id": "dunkleosteus",
+  "name": "Dunkleosteus",
+  "diet": "FISH",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "AQUATIC",
+  "maxHealth": 78.0,
+  "damage": 13.0,
+  "speed": 0.33,
+  "scale": 1.85,
+  "hitbox": [
+    2.2,
+    1.4
+  ],
+  "growth": {
+    "hatchling_ticks": 14000,
+    "juvenile_ticks": 24000,
+    "gestation_ticks": 4600
+  }
+}

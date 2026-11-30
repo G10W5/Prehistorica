@@ -11,6 +11,11 @@ import com.prehistorica.machine.FeedingTroughBlock;
 import com.prehistorica.machine.FossilBenchBlock;
 import com.prehistorica.machine.GeneticLabBlock;
 import com.prehistorica.machine.IncubatorBlock;
+import com.prehistorica.park.AmberLanternBlock;
+import com.prehistorica.park.ElectricFenceBlock;
+import com.prehistorica.park.ParkWarningSignBlock;
+import com.prehistorica.park.ReinforcedGlassBlock;
+import com.prehistorica.park.StrawNestBlock;
 import com.prehistorica.platform.Platform;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -38,6 +43,13 @@ public final class ModBlocks {
     public static Supplier<Block> INCUBATOR;
     public static Supplier<Block> BOTANICAL_CULTIVATOR;
     public static Supplier<Block> FEEDING_TROUGH;
+
+    // Park Builder Kit (v0.9.0)
+    public static Supplier<Block> ELECTRIC_FENCE;
+    public static Supplier<Block> REINFORCED_GLASS;
+    public static Supplier<Block> AMBER_LANTERN;
+    public static Supplier<Block> STRAW_NEST;
+    public static Supplier<Block> PARK_WARNING_SIGN;
 
     // Prehistoric Flora — Trees & Plants (v0.8.0)
     public static Supplier<Block> GINKGO_LOG;
@@ -90,6 +102,22 @@ public final class ModBlocks {
                         .lightLevel(state -> state.getValue(BotanicalCultivatorBlock.LIT) ? 11 : 0));
         FEEDING_TROUGH = registerBlock(platform, "feeding_trough", FeedingTroughBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+
+        // Park Builder Kit (v0.9.0)
+        ELECTRIC_FENCE = registerBlock(platform, "electric_fence", ElectricFenceBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 12.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(state -> state.getValue(ElectricFenceBlock.POWERED) ? 7 : 0));
+        REINFORCED_GLASS = registerBlock(platform, "reinforced_glass", ReinforcedGlassBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(4.0f, 1200.0f).sound(SoundType.GLASS)
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
+                        .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
+        AMBER_LANTERN = registerBlock(platform, "amber_lantern", AmberLanternBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion()
+                        .lightLevel(state -> 15));
+        STRAW_NEST = registerBlock(platform, "straw_nest", StrawNestBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6f).sound(SoundType.GRASS).noOcclusion());
+        PARK_WARNING_SIGN = registerBlock(platform, "park_warning_sign", ParkWarningSignBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion());
 
         // Ginkgo Tree (Golden Jurassic fan leaves & honey timber)
         GINKGO_LOG = registerBlock(platform, "ginkgo_log", RotatedPillarBlock::new,

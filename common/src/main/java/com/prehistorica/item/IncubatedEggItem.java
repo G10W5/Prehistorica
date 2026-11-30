@@ -66,9 +66,10 @@ public class IncubatedEggItem extends Item {
             BlockPos clicked = context.getClickedPos();
             Direction face = context.getClickedFace();
             Vec3 clickLoc = context.getClickLocation();
-            double spawnX = face == Direction.UP ? clickLoc.x : clicked.getX() + 0.5 + face.getStepX() * 0.65;
-            double spawnY = face == Direction.UP ? clickLoc.y : clicked.getY() + (face == Direction.DOWN ? -0.75 : 0.05);
-            double spawnZ = face == Direction.UP ? clickLoc.z : clicked.getZ() + 0.5 + face.getStepZ() * 0.65;
+            boolean onNest = serverLevel.getBlockState(clicked).getBlock() instanceof com.prehistorica.park.StrawNestBlock;
+            double spawnX = onNest ? clicked.getX() + 0.5 : (face == Direction.UP ? clickLoc.x : clicked.getX() + 0.5 + face.getStepX() * 0.65);
+            double spawnY = onNest ? clicked.getY() + 0.16 : (face == Direction.UP ? clickLoc.y : clicked.getY() + (face == Direction.DOWN ? -0.75 : 0.05));
+            double spawnZ = onNest ? clicked.getZ() + 0.5 : (face == Direction.UP ? clickLoc.z : clicked.getZ() + 0.5 + face.getStepZ() * 0.65);
 
             DinoEggEntity egg = ModEntities.DINO_EGG.get().create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE);
             if (egg != null) {
@@ -101,6 +102,6 @@ public class IncubatedEggItem extends Item {
                 .append(Component.literal(speciesName).withStyle(ChatFormatting.AQUA)));
         tooltip.accept(Component.literal("DNA Purity: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(data.quality() + "%").withStyle(ChatFormatting.GREEN)));
-        tooltip.accept(Component.literal("Warm & stirring! Right-click on the ground to hatch (10s)").withStyle(ChatFormatting.GOLD));
+        tooltip.accept(Component.literal("Place on ground (10s) or in a Straw Nest (5s!) to hatch!").withStyle(ChatFormatting.GOLD));
     }
 }

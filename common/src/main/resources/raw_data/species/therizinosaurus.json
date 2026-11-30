@@ -1,0 +1,20 @@
+{
+  "id": "therizinosaurus",
+  "name": "Therizinosaurus",
+  "diet": "PLANTS",
+  "temperament": "TERRITORIAL",
+  "locomotion": "LAND",
+  "maxHealth": 76.0,
+  "damage": 14.0,
+  "speed": 0.27,
+  "scale": 1.95,
+  "hitbox": [
+    1.9,
+    3.0
+  ],
+  "growth": {
+    "hatchling_ticks": 14500,
+    "juvenile_ticks": 24000,
+    "gestation_ticks": 4600
+  }
+}

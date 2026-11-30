@@ -1,0 +1,20 @@
+{
+  "id": "dimetrodon",
+  "name": "Dimetrodon",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "LAND",
+  "maxHealth": 44.0,
+  "damage": 9.0,
+  "speed": 0.29,
+  "scale": 1.15,
+  "hitbox": [
+    1.3,
+    1.1
+  ],
+  "growth": {
+    "hatchling_ticks": 10000,
+    "juvenile_ticks": 17000,
+    "gestation_ticks": 3400
+  }
+}

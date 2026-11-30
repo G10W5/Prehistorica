@@ -15,21 +15,27 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
  * Organizes the single unified Prehistorica Creative Tab into cleanly separated
- * visual sections with full-width in-grid section headers!
- *
- * Notice that {@link #populateAllItems(Consumer)} emits ONLY real items (zero fake
- * placeholder items) so the vanilla Creative Search tab and recipe viewers stay spotless.
- * On the client, {@link #buildSectionedGrid()} pads rows and inserts empty 9-slot header
- * rows rendered as styled banners by {@code CreativeModeInventoryScreenMixin}.
+ * visual sections with full-width in-grid section headers:
+ *   1. Machinery & Park
+ *   2. Fossils & Lab Gear
+ *   3. Prehistoric Flora
+ *   4. Dinosaurs (20)
+ *   5. Ancient Fish & Fauna (5)
+ *   6. Genetics & Eggs
  */
 public final class PrehistoricaCreativeSections {
     public record SectionHeader(String title, ItemStack icon, int accentColor) {}
 
     private record SectionDef(String title, ItemStack icon, int accentColor, List<ItemStack> items) {}
+
+    public static final Set<String> NON_DINO_FAUNA = Set.of(
+            "coelacanth", "trilobite", "dunkleosteus", "dodo", "dimetrodon"
+    );
 
     private static final Map<Integer, SectionHeader> ROW_HEADERS = new HashMap<>();
 
@@ -45,7 +51,7 @@ public final class PrehistoricaCreativeSections {
     private static List<SectionDef> buildSections() {
         List<SectionDef> sections = new ArrayList<>();
 
-        // 1. Machinery & Park
+        // 1. Machinery & Park Builder
         List<ItemStack> machines = new ArrayList<>();
         machines.add(new ItemStack(ModItems.FIELD_JOURNAL.get()));
         machines.add(new ItemStack(ModItems.FOSSIL_BENCH.get()));
@@ -54,7 +60,13 @@ public final class PrehistoricaCreativeSections {
         machines.add(new ItemStack(ModItems.INCUBATOR.get()));
         machines.add(new ItemStack(ModItems.BOTANICAL_CULTIVATOR.get()));
         machines.add(new ItemStack(ModItems.FEEDING_TROUGH.get()));
-        sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.FOSSIL_BENCH.get()), 0xFFD49838, machines));
+        machines.add(new ItemStack(ModItems.ELECTRIC_FENCE.get()));
+        machines.add(new ItemStack(ModItems.REINFORCED_GLASS.get()));
+        machines.add(new ItemStack(ModItems.AMBER_LANTERN.get()));
+        machines.add(new ItemStack(ModItems.STRAW_NEST.get()));
+        machines.add(new ItemStack(ModItems.PARK_WARNING_SIGN.get()));
+        machines.add(new ItemStack(ModItems.DINO_WHISTLE.get()));
+        sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.ELECTRIC_FENCE.get()), 0xFFD49838, machines));
 
         // 2. Fossils & Lab Gear
         List<ItemStack> fossils = new ArrayList<>();
@@ -98,17 +110,27 @@ public final class PrehistoricaCreativeSections {
         }
         sections.add(new SectionDef("Prehistoric Flora", new ItemStack(ModItems.GINKGO_SAPLING.get()), 0xFF62B454, flora));
 
-        // 4. Dinosaurs (Spawn Eggs — right up front for easy access!)
+        // 4. Dinosaurs (20 species)
         List<ItemStack> dinos = new ArrayList<>();
+        List<ItemStack> ancientFauna = new ArrayList<>();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             var egg = ModItems.allSpawnEggs().get(species.id());
             if (egg != null) {
-                dinos.add(new ItemStack(egg.get()));
+                if (NON_DINO_FAUNA.contains(species.id())) {
+                    ancientFauna.add(new ItemStack(egg.get()));
+                } else {
+                    dinos.add(new ItemStack(egg.get()));
+                }
             }
         }
         sections.add(new SectionDef("Dinosaurs", new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), 0xFFD45A46, dinos));
 
-        // 5. Genetics & Eggs (Bone Chips, 100% DNA Vials, Fertilized Eggs, 3D Incubated Eggs)
+        // 5. Ancient Fish & Fauna (Coelacanth, Trilobite, Dunkleosteus, Dodo, Dimetrodon)
+        var coelEgg = ModItems.allSpawnEggs().get("coelacanth");
+        ItemStack faunaIcon = coelEgg != null ? new ItemStack(coelEgg.get()) : new ItemStack(ModItems.AMBER_CHUNK.get());
+        sections.add(new SectionDef("Ancient Fish & Fauna", faunaIcon, 0xFF3E98C8, ancientFauna));
+
+        // 6. Genetics & Eggs (Bone Chips, 100% DNA Vials, Fertilized Eggs, 3D Incubated Eggs)
         List<ItemStack> genetics = new ArrayList<>();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             var chip = ModItems.boneChip(species.id());
@@ -148,7 +170,6 @@ public final class PrehistoricaCreativeSections {
         ROW_HEADERS.clear();
         List<ItemStack> grid = new ArrayList<>();
         for (SectionDef sec : buildSections()) {
-            // Ensure each header starts cleanly on column 0
             int rem = grid.size() % 9;
             if (rem != 0) {
                 for (int i = rem; i < 9; i++) {
@@ -157,15 +178,12 @@ public final class PrehistoricaCreativeSections {
             }
             int headerRow = grid.size() / 9;
             ROW_HEADERS.put(headerRow, new SectionHeader(sec.title(), sec.icon(), sec.accentColor()));
-            // Reserve 9 empty slots for the styled full-width banner row
             for (int c = 0; c < 9; c++) {
                 grid.add(ItemStack.EMPTY);
             }
-            // Add section items
             for (ItemStack stack : sec.items()) {
                 grid.add(stack);
             }
-            // Pad trailing row so the next section header starts on a fresh row
             int remAfter = grid.size() % 9;
             if (remAfter != 0) {
                 for (int i = remAfter; i < 9; i++) {

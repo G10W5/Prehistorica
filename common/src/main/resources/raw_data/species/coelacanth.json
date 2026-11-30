@@ -1,0 +1,20 @@
+{
+  "id": "coelacanth",
+  "name": "Coelacanth",
+  "diet": "PLANTS",
+  "temperament": "DOCILE",
+  "locomotion": "AQUATIC",
+  "maxHealth": 14.0,
+  "damage": 2.0,
+  "speed": 0.28,
+  "scale": 0.9,
+  "hitbox": [
+    0.9,
+    0.6
+  ],
+  "growth": {
+    "hatchling_ticks": 6000,
+    "juvenile_ticks": 10000,
+    "gestation_ticks": 2200
+  }
+}

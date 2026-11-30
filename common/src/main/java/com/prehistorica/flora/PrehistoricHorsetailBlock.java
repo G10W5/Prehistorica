@@ -2,34 +2,39 @@ package com.prehistorica.flora;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Prehistoric Horsetail (Equisetum) — stackable segmented Jurassic reed growing up to 4 blocks tall!
+ * Prehistoric Horsetail (Equisetum) — behaves exactly like Sugar Cane!
+ * Plant on Grass, Dirt, Sand, Mud, Moss, or Clay next to water (never inside water),
+ * and it grows naturally up to 4 blocks tall along riverbanks & enclosure ponds.
  */
-public class PrehistoricHorsetailBlock extends VegetationBlock implements BonemealableBlock {
+public class PrehistoricHorsetailBlock extends Block implements BonemealableBlock {
     public static final MapCodec<PrehistoricHorsetailBlock> CODEC = simpleCodec(PrehistoricHorsetailBlock::new);
     public static final int MAX_HEIGHT = 4;
-    private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
+    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
     public PrehistoricHorsetailBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    protected MapCodec<? extends VegetationBlock> codec() {
+    protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
 
@@ -39,12 +44,57 @@ public class PrehistoricHorsetailBlock extends VegetationBlock implements Boneme
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(this)
-                || state.is(BlockTags.DIRT)
-                || state.is(BlockTags.SAND)
-                || state.is(Blocks.CLAY)
-                || state.is(Blocks.MUD);
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        // Never allow placing inside water so it doesn't instantly break!
+        if (!level.getFluidState(pos).isEmpty()) {
+            return false;
+        }
+        BlockPos belowPos = pos.below();
+        BlockState belowState = level.getBlockState(belowPos);
+        if (belowState.is(this)) {
+            return true;
+        }
+        if (belowState.is(BlockTags.SUPPORTS_SUGAR_CANE)
+                || belowState.is(BlockTags.DIRT)
+                || belowState.is(BlockTags.SAND)
+                || belowState.is(Blocks.CLAY)
+                || belowState.is(Blocks.MUD)) {
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                BlockPos adj = belowPos.relative(dir);
+                BlockState adjState = level.getBlockState(adj);
+                FluidState adjFluid = level.getFluidState(adj);
+                if (adjFluid.is(FluidTags.SUPPORTS_SUGAR_CANE_ADJACENTLY)
+                        || adjFluid.is(FluidTags.WATER)
+                        || adjState.is(BlockTags.SUPPORTS_SUGAR_CANE_ADJACENTLY)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected BlockState updateShape(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess scheduledTickAccess,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random
+    ) {
+        if (!state.canSurvive(level, pos)) {
+            scheduledTickAccess.scheduleTick(pos, this, 1);
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            level.destroyBlock(pos, true);
+        }
     }
 
     @Override

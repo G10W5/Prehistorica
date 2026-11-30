@@ -1,0 +1,154 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "powered": "false"
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_post_off"
+      }
+    },
+    {
+      "when": {
+        "powered": "true"
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_post_on"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "powered": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_off",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "powered": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_on",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "powered": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_off",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "powered": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_on",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "powered": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_off",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "powered": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_on",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "powered": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_off",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "powered": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "prehistorica:block/electric_fence_side_on",
+        "uvlock": true,
+        "y": 270
+      }
+    }
+  ]
+}

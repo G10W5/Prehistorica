@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ATA",
+    " I "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "A": "prehistorica:amber_chunk",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "prehistorica:amber_lantern",
+    "count": 2
+  }
+}

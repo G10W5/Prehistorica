@@ -1,0 +1,20 @@
+{
+  "id": "dodo",
+  "name": "Dodo",
+  "diet": "PLANTS",
+  "temperament": "DOCILE",
+  "locomotion": "LAND",
+  "maxHealth": 16.0,
+  "damage": 2.0,
+  "speed": 0.24,
+  "scale": 0.72,
+  "hitbox": [
+    0.65,
+    0.85
+  ],
+  "growth": {
+    "hatchling_ticks": 5500,
+    "juvenile_ticks": 9000,
+    "gestation_ticks": 2000
+  }
+}

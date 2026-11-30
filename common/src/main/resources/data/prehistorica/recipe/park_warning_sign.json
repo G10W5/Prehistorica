@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IYI",
+    "IBI",
+    " I "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "Y": "minecraft:yellow_dye",
+    "B": "prehistorica:fossil_bones"
+  },
+  "result": {
+    "id": "prehistorica:park_warning_sign",
+    "count": 2
+  }
+}

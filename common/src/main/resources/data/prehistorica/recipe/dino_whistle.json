@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "GAG",
+    " B "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "A": "prehistorica:amber_chunk",
+    "B": "minecraft:bone"
+  },
+  "result": {
+    "id": "prehistorica:dino_whistle",
+    "count": 1
+  }
+}

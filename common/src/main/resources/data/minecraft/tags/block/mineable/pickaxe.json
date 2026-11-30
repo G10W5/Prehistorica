@@ -7,6 +7,9 @@
     "prehistorica:genetic_lab",
     "prehistorica:bio_splicer",
     "prehistorica:incubator",
-    "prehistorica:botanical_cultivator"
+    "prehistorica:botanical_cultivator",
+    "prehistorica:electric_fence",
+    "prehistorica:amber_lantern",
+    "prehistorica:park_warning_sign"
   ]
 }

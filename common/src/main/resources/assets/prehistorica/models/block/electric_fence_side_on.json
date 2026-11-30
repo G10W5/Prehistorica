@@ -1,0 +1,137 @@
+{
+  "textures": {
+    "steel": "prehistorica:block/electric_fence_steel",
+    "cable": "prehistorica:block/electric_fence_on",
+    "particle": "prehistorica:block/electric_fence_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        7.2,
+        1.0,
+        0.0
+      ],
+      "to": [
+        8.8,
+        2.5,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        5.3,
+        0.0
+      ],
+      "to": [
+        8.6,
+        6.1,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "down": {
+          "texture": "#cable"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        9.8,
+        0.0
+      ],
+      "to": [
+        8.6,
+        10.6,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "down": {
+          "texture": "#cable"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        14.1,
+        0.0
+      ],
+      "to": [
+        8.6,
+        14.9,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "down": {
+          "texture": "#cable"
+        }
+      }
+    }
+  ]
+}

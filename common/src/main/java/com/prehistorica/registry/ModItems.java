@@ -2,6 +2,7 @@ package com.prehistorica.registry;
 
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.DinoSpawnEggItem;
+import com.prehistorica.item.DinoWhistleItem;
 import com.prehistorica.item.DnaVialItem;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -37,6 +38,14 @@ public final class ModItems {
     public static Supplier<Item> INCUBATOR;
     public static Supplier<Item> BOTANICAL_CULTIVATOR;
     public static Supplier<Item> FEEDING_TROUGH;
+
+    // Park Builder Kit (v0.9.0)
+    public static Supplier<Item> ELECTRIC_FENCE;
+    public static Supplier<Item> REINFORCED_GLASS;
+    public static Supplier<Item> AMBER_LANTERN;
+    public static Supplier<Item> STRAW_NEST;
+    public static Supplier<Item> PARK_WARNING_SIGN;
+    public static Supplier<Item> DINO_WHISTLE;
 
     // Prehistoric Flora Block Items
     public static Supplier<Item> GINKGO_LOG;
@@ -95,6 +104,12 @@ public final class ModItems {
         BOTANICAL_CULTIVATOR = registerBlockItem(platform, "botanical_cultivator", ModBlocks.BOTANICAL_CULTIVATOR);
         FEEDING_TROUGH = registerBlockItem(platform, "feeding_trough", ModBlocks.FEEDING_TROUGH);
 
+        ELECTRIC_FENCE = registerBlockItem(platform, "electric_fence", ModBlocks.ELECTRIC_FENCE);
+        REINFORCED_GLASS = registerBlockItem(platform, "reinforced_glass", ModBlocks.REINFORCED_GLASS);
+        AMBER_LANTERN = registerBlockItem(platform, "amber_lantern", ModBlocks.AMBER_LANTERN);
+        STRAW_NEST = registerBlockItem(platform, "straw_nest", ModBlocks.STRAW_NEST);
+        PARK_WARNING_SIGN = registerBlockItem(platform, "park_warning_sign", ModBlocks.PARK_WARNING_SIGN);
+
         GINKGO_LOG = registerBlockItem(platform, "ginkgo_log", ModBlocks.GINKGO_LOG);
         GINKGO_PLANKS = registerBlockItem(platform, "ginkgo_planks", ModBlocks.GINKGO_PLANKS);
         GINKGO_LEAVES = registerBlockItem(platform, "ginkgo_leaves", ModBlocks.GINKGO_LEAVES);
@@ -115,6 +130,7 @@ public final class ModItems {
         CLUBMOSS = registerBlockItem(platform, "clubmoss", ModBlocks.CLUBMOSS);
 
         FIELD_JOURNAL = registerItem(platform, "field_journal", FieldJournalItem::new, new Item.Properties().stacksTo(1));
+        DINO_WHISTLE = registerItem(platform, "dino_whistle", DinoWhistleItem::new, new Item.Properties().stacksTo(1));
         FOSSIL_BONES = registerItem(platform, "fossil_bones", Item::new, new Item.Properties());
         PLANT_FOSSIL = registerItem(platform, "plant_fossil", Item::new, new Item.Properties());
         SEDIMENT_SAMPLE = registerItem(platform, "sediment_sample", Item::new, new Item.Properties());

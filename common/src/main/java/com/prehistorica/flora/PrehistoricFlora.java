@@ -16,7 +16,7 @@ public enum PrehistoricFlora {
     ARAUCARIA("araucaria", "Araucaria", "Towering Monkey Puzzle conifer from the Jurassic era with tiered evergreen needle whorls and rich redwood planks.", 2, () -> ModItems.ARAUCARIA_SAPLING.get()),
     CYCAD("cycad", "Cycad Palm", "Stout armored Mesozoic palm topped with a crown of radiating tropical fronds and deep fibrous timber.", 2, () -> ModItems.CYCAD_SAPLING.get()),
     PREHISTORIC_FERN("prehistoric_fern", "Giant Tree Fern", "Lush prehistoric woodland fern cherished by herbivorous dinosaurs. Bone Meal spreads it across nearby soil.", 3, () -> ModItems.PREHISTORIC_FERN.get()),
-    HORSETAIL("horsetail", "Prehistoric Horsetail", "Segmented Jurassic wetland reed that grows up to 4 blocks tall along rivers, ponds, and enclosures.", 3, () -> ModItems.HORSETAIL.get()),
+    HORSETAIL("horsetail", "Prehistoric Horsetail", "Segmented Jurassic wetland reed that grows like Sugar Cane (plant on Grass, Dirt, Sand, or Mud next to water) up to 4 blocks tall.", 3, () -> ModItems.HORSETAIL.get()),
     CLUBMOSS("clubmoss", "Ancient Clubmoss", "Vibrant emerald ground-cover moss from Carboniferous and Jurassic forests. Great for naturalizing dino pens.", 4, () -> ModItems.CLUBMOSS.get());
 
     private final String id;

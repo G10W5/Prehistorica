@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "GAG",
+    "IGI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "A": "prehistorica:amber_chunk"
+  },
+  "result": {
+    "id": "prehistorica:reinforced_glass",
+    "count": 8
+  }
+}

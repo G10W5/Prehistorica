@@ -399,7 +399,64 @@ public class FieldJournalScreen extends Screen {
                         Items.BOOK, ModItems.FOSSIL_BONES.get())
         ));
 
-        // --- Category 4: Prehistoric Flora (Paleobotany!) ---
+        // --- Category 4: Park Builder (v0.9.0) ---
+        List<Entry> parkEntries = new ArrayList<>();
+        parkEntries.add(Entry.crafted(
+                "Electric Park Fence",
+                new ItemStack(ModItems.ELECTRIC_FENCE.get()),
+                "Heavy tall Jurassic containment fence. Connect a single Lever or Redstone Block to electrify up to 15 connected fences horizontally & vertically — glowing coils safely repel dinosaurs with sparks and knockback!",
+                shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE.get(), 6),
+                        Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT,
+                        Items.IRON_INGOT, null, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Reinforced Viewing Glass",
+                new ItemStack(ModItems.REINFORCED_GLASS.get()),
+                "Blast-proof crystal-clear steel-framed observation glass designed for safe viewing galleries around apex predators.",
+                shaped3x3(new ItemStack(ModItems.REINFORCED_GLASS.get(), 8),
+                        Items.IRON_INGOT, Items.GLASS, Items.IRON_INGOT,
+                        Items.GLASS, ModItems.AMBER_CHUNK.get(), Items.GLASS,
+                        Items.IRON_INGOT, Items.GLASS, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Amber Enclosure Lamp",
+                new ItemStack(ModItems.AMBER_LANTERN.get()),
+                "Industrial steel floodlight housing a glowing prehistoric amber core (Light Level 15). Ideal for illuminating enclosures and paths at night.",
+                shaped3x3(new ItemStack(ModItems.AMBER_LANTERN.get(), 2),
+                        null, Items.IRON_INGOT, null,
+                        ModItems.AMBER_CHUNK.get(), Items.TORCH, ModItems.AMBER_CHUNK.get(),
+                        null, Items.IRON_INGOT, null)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Prehistoric Straw Nest",
+                new ItemStack(ModItems.STRAW_NEST.get()),
+                "Cozy woven 3D dinosaur nest! Right-click with an Incubated Dinosaur Egg to nestle it dead-center inside — eggs in a Straw Nest hatch 2x faster (5 seconds instead of 10)!",
+                shaped3x3(new ItemStack(ModItems.STRAW_NEST.get(), 2),
+                        Items.WHEAT, null, Items.WHEAT,
+                        Items.WHEAT, Items.HAY_BLOCK, Items.WHEAT,
+                        Items.STICK, Items.STICK, Items.STICK)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Park Warning Sign",
+                new ItemStack(ModItems.PARK_WARNING_SIGN.get()),
+                "High-visibility black-and-amber Jurassic hazard plaque! Mount freestanding or beside Electric Park Fences to mark dangerous exhibits.",
+                shaped3x3(new ItemStack(ModItems.PARK_WARNING_SIGN.get(), 2),
+                        Items.IRON_INGOT, Items.YELLOW_DYE, Items.IRON_INGOT,
+                        Items.IRON_INGOT, ModItems.FOSSIL_BONES.get(), Items.IRON_INGOT,
+                        null, Items.IRON_INGOT, null)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Ranger Command Whistle",
+                new ItemStack(ModItems.DINO_WHISTLE.get()),
+                "Park ranger brass whistle! Right-click to call all your nearby imprinted dinosaurs (within 32 blocks) to Follow you, or Shift+Right-click to order them all to Stay!",
+                shaped3x3(new ItemStack(ModItems.DINO_WHISTLE.get()),
+                        null, Items.GOLD_INGOT, null,
+                        Items.GOLD_INGOT, ModItems.AMBER_CHUNK.get(), Items.GOLD_INGOT,
+                        null, Items.BONE, null)
+        ));
+
+        // --- Category 5: Prehistoric Flora (Paleobotany!) ---
         List<Entry> floraEntries = new ArrayList<>();
         for (PrehistoricFlora flora : PrehistoricFlora.all()) {
             floraEntries.add(Entry.processOnly(
@@ -415,7 +472,7 @@ public class FieldJournalScreen extends Screen {
             ));
         }
 
-        // --- Category 5: Dinosaurs (all 16 species dynamically) ---
+        // --- Category 6: Prehistoric Creatures (all 25 species dynamically) ---
         List<Entry> dinoEntries = new ArrayList<>();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             Item spawnEgg = ModItems.allSpawnEggs().get(species.id()).get();
@@ -427,11 +484,13 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.DEEPSLATE_FOSSIL_DEPOSIT.get()), worldEntries);
         addCategory("Revival Machines", "Bench, Lab, Splicer, Incubator & more",
                 new ItemStack(ModItems.FOSSIL_BENCH.get()), machineEntries);
+        addCategory("Park Builder", "Electric fences, glass, nests & whistle",
+                new ItemStack(ModItems.ELECTRIC_FENCE.get()), parkEntries);
         addCategory("Genetics & Gear", "Vials, Petri dishes, eggs & kits",
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
         addCategory("Prehistoric Flora", "Revived Jurassic trees & ferns",
                 new ItemStack(ModItems.GINKGO_SAPLING.get()), floraEntries);
-        addCategory("Dinosaurs", "Species stats, sleep & imprinting",
+        addCategory("Prehistoric Fauna", "Dinosaurs, ancient fish & creatures",
                 new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), dinoEntries);
 
         // Map all fossil deposit block variants & tree blocks for Shift+Right-Click lookup!
@@ -705,24 +764,24 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.8.3", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.9.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
-        appendWrapped(introLines, "Your guide to excavating fossils, reviving dinosaurs & prehistoric flora, and building your park.", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "Your guide to excavating fossils, reviving dinosaurs, ancient fish & prehistoric flora, and building your park.", PAGE_W - 6, COL_INK);
         introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
         appendWrapped(introLines, "Quick Progression:", PAGE_W - 6, COL_ACCENT);
         appendWrapped(introLines, "1. Mine Fossils & Amber or loot Surface Dig Sites.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer (100% DNA) -> Incubator.", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "3. Place Incubated Eggs in-world to hatch (10s)!", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "4. Use Petri Dishes + Botanical Cultivator to revive Jurassic trees & ferns!", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "3. Hatch Incubated Eggs in-world (10s) or in a Straw Nest (5s)!", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "4. Build enclosures with Electric Fences, Glass & Ranger Whistle! (Right-click anytime to go back.)", PAGE_W - 6, COL_INK);
 
         leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 44, leftScroll);
 
         // Compact smaller Roster label neatly aligned inside left page margins!
         int barX = bx + LEFT_X;
         int barY = by + BOOK_H - 25;
-        String rosterLabel = "Roster: " + SpeciesRegistry.count() + " Dinosaurs  |  " + PrehistoricFlora.all().size() + " Flora";
+        String rosterLabel = "Roster: " + SpeciesRegistry.count() + " Creatures  |  " + PrehistoricFlora.all().size() + " Flora";
         g.pose().pushMatrix();
         g.pose().translate(barX, barY - 9);
         g.pose().scale(0.80f, 0.80f);
@@ -731,17 +790,18 @@ public class FieldJournalScreen extends Screen {
         g.fill(barX, barY, barX + PAGE_W, barY + 8, 0xFF583820);
         g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 7, 0xFFE8B23A);
 
-        // Right page: Categories list (compact 26px rows + smooth stateful hover marquee!)
+        // Right page: 6 Categories neatly fitted inside margins with smooth hover marquee!
         String header = "Categories";
         g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
-        int startY = by + 38;
+        int startY = by + 35;
+        int rowPitch = 23;
+        int rh = 21;
         for (int i = 0; i < categories.size(); i++) {
             Category cat = categories.get(i);
-            int rowY = startY + i * 26;
+            int rowY = startY + i * rowPitch;
             int rx = bx + RIGHT_X - 2;
             int rw = PAGE_W + 4;
-            int rh = 24;
             boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= rowY && mouseY < rowY + rh;
             if (hovered) {
                 g.fill(rx, rowY, rx + rw, rowY + rh, COL_HOVER_BG);
@@ -749,10 +809,10 @@ public class FieldJournalScreen extends Screen {
             } else {
                 g.fill(rx, rowY + rh - 1, rx + rw, rowY + rh, 0x33A88B62);
             }
-            drawInteractiveItem(g, cat.icon, rx + 5, rowY + 4, false);
+            drawInteractiveItem(g, cat.icon, rx + 5, rowY + 2, false);
             int textMaxW = PAGE_W - 24;
-            drawMarqueeText(g, "cat_n_" + i, cat.name, rx + 25, rowY + 3, textMaxW, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
-            drawMarqueeText(g, "cat_s_" + i, cat.subtitle, rx + 25, rowY + 13, textMaxW, COL_INK_MUTED, hovered);
+            drawMarqueeText(g, "cat_n_" + i, cat.name, rx + 25, rowY + 2, textMaxW, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
+            drawMarqueeText(g, "cat_s_" + i, cat.subtitle, rx + 25, rowY + 11, textMaxW, COL_INK_MUTED, hovered);
 
             int idx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
@@ -1289,8 +1349,47 @@ public class FieldJournalScreen extends Screen {
                     return true;
                 }
             }
+        } else if (event.button() == 1) {
+            // Right-click anywhere inside the Field Journal flips cleanly back to the previous page!
+            if (navigateBack()) {
+                return true;
+            }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    private boolean navigateBack() {
+        if (inspectedDino != null) {
+            inspectedDino = null;
+            activeCategory = -1;
+            activeEntry = -1;
+            resetScroll();
+            playPageSound();
+            return true;
+        }
+        if (activeEntry >= 0) {
+            if (entryPage > 0) {
+                entryPage--;
+                rightScroll = 0;
+            } else {
+                activeEntry = -1;
+                resetScroll();
+            }
+            playPageSound();
+            return true;
+        }
+        if (activeCategory >= 0) {
+            if (categoryPage > 0) {
+                categoryPage--;
+                marqueeStates.clear();
+            } else {
+                activeCategory = -1;
+                resetScroll();
+            }
+            playPageSound();
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -1384,6 +1483,15 @@ public class FieldJournalScreen extends Screen {
                 case "quetzalcoatlus" -> "Colossal sky apex pterosaur with a spear-like beak. Attacks players if wild!";
                 case "plesiosaurus" -> "Graceful long-necked marine reptile that propels itself with four broad flippers.";
                 case "mosasaurus" -> "Apex deep-sea leviathan with bone-crushing jaws. Hunts swimmers on sight!";
+                case "coelacanth" -> "Ancient lobe-finned 'living fossil' fish with shimmering speckled scales and four fleshy fins. Peaceful aquarium favorite!";
+                case "trilobite" -> "Cambrian armored 3-lobed seafloor arthropod that peacefully glides along sandy ocean bottoms.";
+                case "dunkleosteus" -> "Devonian armored apex placoderm with self-sharpening guillotine bone jaws. Fierce aquatic predator!";
+                case "dodo" -> "Plump, friendly extinct island bird with a big hooked beak and fluffy tail plume. Loves berries and crops!";
+                case "dimetrodon" -> "Permian sail-backed apex synapsid predator — older than the dinosaurs themselves! Basks with its towering ribbed sail.";
+                case "pachycephalosaurus" -> "Dome-headed herbivore crowned with bony spikes. Territorial battering-ram defender when provoked!";
+                case "therizinosaurus" -> "Towering feathered herbivore wielding three gigantic scythe claws on each hand. Peaceful until challenged!";
+                case "allosaurus" -> "Sleek Jurassic apex predator sporting twin scarlet brow crests and powerful 3-clawed arms.";
+                case "compsognathus" -> "Tiny, blazing-fast chicken-sized pack hunter that swarms prey when hungry!";
                 default -> "Prehistoric creature revived from ancient fossil DNA.";
             };
             return new Entry(sp.displayName(), spawnEgg, note, null, null, null, sp, boneChip);
