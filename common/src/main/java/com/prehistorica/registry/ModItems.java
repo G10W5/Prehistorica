@@ -33,6 +33,7 @@ public final class ModItems {
     public static Supplier<Item> GENETIC_LAB;
     public static Supplier<Item> BIO_SPLICER;
     public static Supplier<Item> INCUBATOR;
+    public static Supplier<Item> FEEDING_TROUGH;
 
     public static Supplier<Item> FIELD_JOURNAL;
     public static Supplier<Item> FOSSIL_BONES;
@@ -64,6 +65,7 @@ public final class ModItems {
         GENETIC_LAB = registerBlockItem(platform, "genetic_lab", ModBlocks.GENETIC_LAB);
         BIO_SPLICER = registerBlockItem(platform, "bio_splicer", ModBlocks.BIO_SPLICER);
         INCUBATOR = registerBlockItem(platform, "incubator", ModBlocks.INCUBATOR);
+        FEEDING_TROUGH = registerBlockItem(platform, "feeding_trough", ModBlocks.FEEDING_TROUGH);
 
         FIELD_JOURNAL = registerItem(platform, "field_journal", FieldJournalItem::new, new Item.Properties().stacksTo(1));
         FOSSIL_BONES = registerItem(platform, "fossil_bones", Item::new, new Item.Properties());

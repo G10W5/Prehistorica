@@ -36,6 +36,7 @@ public final class ModCreativeTabs {
                             add.accept(new ItemStack(ModItems.GENETIC_LAB.get()));
                             add.accept(new ItemStack(ModItems.BIO_SPLICER.get()));
                             add.accept(new ItemStack(ModItems.INCUBATOR.get()));
+                            add.accept(new ItemStack(ModItems.FEEDING_TROUGH.get()));
 
                             add.accept(new ItemStack(ModItems.FOSSIL_BONES.get()));
                             add.accept(new ItemStack(ModItems.SEDIMENT_SAMPLE.get()));

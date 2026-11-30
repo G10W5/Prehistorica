@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "prehistorica:fossil_bench"
+    "prehistorica:fossil_bench",
+    "prehistorica:feeding_trough"
   ]
 }

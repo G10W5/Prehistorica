@@ -135,5 +135,6 @@
   "subtitles.prehistorica.entity.mosasaurus.ambient": "Mosasaurus calls",
   "subtitles.prehistorica.entity.mosasaurus.hurt": "Mosasaurus hurts",
   "subtitles.prehistorica.entity.mosasaurus.death": "Mosasaurus dies",
-  "subtitles.prehistorica.entity.mosasaurus.attack": "Mosasaurus attacks"
+  "subtitles.prehistorica.entity.mosasaurus.attack": "Mosasaurus attacks",
+  "block.prehistorica.feeding_trough": "Feeding Trough"
 }

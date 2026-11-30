@@ -2,6 +2,7 @@ package com.prehistorica.registry;
 
 import com.prehistorica.Prehistorica;
 import com.prehistorica.machine.BioSplicerBlock;
+import com.prehistorica.machine.FeedingTroughBlock;
 import com.prehistorica.machine.FossilBenchBlock;
 import com.prehistorica.machine.GeneticLabBlock;
 import com.prehistorica.machine.IncubatorBlock;
@@ -28,6 +29,7 @@ public final class ModBlocks {
     public static Supplier<Block> GENETIC_LAB;
     public static Supplier<Block> BIO_SPLICER;
     public static Supplier<Block> INCUBATOR;
+    public static Supplier<Block> FEEDING_TROUGH;
 
     private ModBlocks() {
     }
@@ -55,6 +57,8 @@ public final class ModBlocks {
         INCUBATOR = registerBlock(platform, "incubator", IncubatorBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
                         .lightLevel(state -> state.getValue(IncubatorBlock.LIT) ? 10 : 0));
+        FEEDING_TROUGH = registerBlock(platform, "feeding_trough", FeedingTroughBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
     }
 
     private static Supplier<Block> registerBlock(Platform platform, String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {

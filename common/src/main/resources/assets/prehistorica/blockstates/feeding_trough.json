@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "content=empty,facing=north": {
+      "model": "prehistorica:block/feeding_trough_empty"
+    },
+    "content=plants_low,facing=north": {
+      "model": "prehistorica:block/feeding_trough_plants_low"
+    },
+    "content=plants_full,facing=north": {
+      "model": "prehistorica:block/feeding_trough_plants_full"
+    },
+    "content=meat_low,facing=north": {
+      "model": "prehistorica:block/feeding_trough_meat_low"
+    },
+    "content=meat_full,facing=north": {
+      "model": "prehistorica:block/feeding_trough_meat_full"
+    },
+    "content=mixed_low,facing=north": {
+      "model": "prehistorica:block/feeding_trough_mixed_low"
+    },
+    "content=mixed_full,facing=north": {
+      "model": "prehistorica:block/feeding_trough_mixed_full"
+    },
+    "content=empty,facing=east": {
+      "model": "prehistorica:block/feeding_trough_empty",
+      "y": 90
+    },
+    "content=plants_low,facing=east": {
+      "model": "prehistorica:block/feeding_trough_plants_low",
+      "y": 90
+    },
+    "content=plants_full,facing=east": {
+      "model": "prehistorica:block/feeding_trough_plants_full",
+      "y": 90
+    },
+    "content=meat_low,facing=east": {
+      "model": "prehistorica:block/feeding_trough_meat_low",
+      "y": 90
+    },
+    "content=meat_full,facing=east": {
+      "model": "prehistorica:block/feeding_trough_meat_full",
+      "y": 90
+    },
+    "content=mixed_low,facing=east": {
+      "model": "prehistorica:block/feeding_trough_mixed_low",
+      "y": 90
+    },
+    "content=mixed_full,facing=east": {
+      "model": "prehistorica:block/feeding_trough_mixed_full",
+      "y": 90
+    },
+    "content=empty,facing=south": {
+      "model": "prehistorica:block/feeding_trough_empty",
+      "y": 180
+    },
+    "content=plants_low,facing=south": {
+      "model": "prehistorica:block/feeding_trough_plants_low",
+      "y": 180
+    },
+    "content=plants_full,facing=south": {
+      "model": "prehistorica:block/feeding_trough_plants_full",
+      "y": 180
+    },
+    "content=meat_low,facing=south": {
+      "model": "prehistorica:block/feeding_trough_meat_low",
+      "y": 180
+    },
+    "content=meat_full,facing=south": {
+      "model": "prehistorica:block/feeding_trough_meat_full",
+      "y": 180
+    },
+    "content=mixed_low,facing=south": {
+      "model": "prehistorica:block/feeding_trough_mixed_low",
+      "y": 180
+    },
+    "content=mixed_full,facing=south": {
+      "model": "prehistorica:block/feeding_trough_mixed_full",
+      "y": 180
+    },
+    "content=empty,facing=west": {
+      "model": "prehistorica:block/feeding_trough_empty",
+      "y": 270
+    },
+    "content=plants_low,facing=west": {
+      "model": "prehistorica:block/feeding_trough_plants_low",
+      "y": 270
+    },
+    "content=plants_full,facing=west": {
+      "model": "prehistorica:block/feeding_trough_plants_full",
+      "y": 270
+    },
+    "content=meat_low,facing=west": {
+      "model": "prehistorica:block/feeding_trough_meat_low",
+      "y": 270
+    },
+    "content=meat_full,facing=west": {
+      "model": "prehistorica:block/feeding_trough_meat_full",
+      "y": 270
+    },
+    "content=mixed_low,facing=west": {
+      "model": "prehistorica:block/feeding_trough_mixed_low",
+      "y": 270
+    },
+    "content=mixed_full,facing=west": {
+      "model": "prehistorica:block/feeding_trough_mixed_full",
+      "y": 270
+    }
+  }
+}

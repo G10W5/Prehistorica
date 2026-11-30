@@ -1,6 +1,7 @@
 package com.prehistorica.registry;
 
 import com.prehistorica.machine.BioSplicerBlockEntity;
+import com.prehistorica.machine.FeedingTroughBlockEntity;
 import com.prehistorica.machine.FossilBenchBlockEntity;
 import com.prehistorica.machine.GeneticLabBlockEntity;
 import com.prehistorica.machine.IncubatorBlockEntity;
@@ -15,6 +16,7 @@ public final class ModBlockEntities {
     public static Supplier<BlockEntityType<GeneticLabBlockEntity>> GENETIC_LAB;
     public static Supplier<BlockEntityType<BioSplicerBlockEntity>> BIO_SPLICER;
     public static Supplier<BlockEntityType<IncubatorBlockEntity>> INCUBATOR;
+    public static Supplier<BlockEntityType<FeedingTroughBlockEntity>> FEEDING_TROUGH;
 
     private ModBlockEntities() {
     }
@@ -28,5 +30,7 @@ public final class ModBlockEntities {
                 () -> platform.createBlockEntityType(BioSplicerBlockEntity::new, ModBlocks.BIO_SPLICER.get()));
         INCUBATOR = platform.register(Registries.BLOCK_ENTITY_TYPE, "incubator",
                 () -> platform.createBlockEntityType(IncubatorBlockEntity::new, ModBlocks.INCUBATOR.get()));
+        FEEDING_TROUGH = platform.register(Registries.BLOCK_ENTITY_TYPE, "feeding_trough",
+                () -> platform.createBlockEntityType(FeedingTroughBlockEntity::new, ModBlocks.FEEDING_TROUGH.get()));
     }
 }

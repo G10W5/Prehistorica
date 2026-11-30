@@ -6,10 +6,10 @@
   "maxHealth": 18.0,
   "damage": 2.0,
   "speed": 0.29,
-  "scale": 0.95,
+  "scale": 1.4,
   "hitbox": [
-    0.85,
-    1.1
+    1.15,
+    1.55
   ],
   "growth": {
     "hatchling_ticks": 10000,

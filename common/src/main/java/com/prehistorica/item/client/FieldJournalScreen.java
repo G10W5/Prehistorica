@@ -240,6 +240,15 @@ public class FieldJournalScreen extends Screen {
                         List.of(new ItemStack(ModItems.allSpawnEggs().get("velociraptor").get()))
                 )
         ));
+        machineEntries.add(Entry.crafted(
+                "Feeding Trough",
+                new ItemStack(ModItems.FEEDING_TROUGH.get()),
+                "Automatic dinosaur feeder! Right-click with any Plant, Meat, or Fish dinosaur food (Shift-click to deposit a whole stack). Stores up to 64 Plants and 64 Meat/Fish with a live 3D visual food pile, and automatically feeds hungry dinosaurs nearby!",
+                shaped3x3(new ItemStack(ModItems.FEEDING_TROUGH.get()),
+                        Items.OAK_PLANKS, null, Items.OAK_PLANKS,
+                        Items.OAK_PLANKS, Items.HAY_BLOCK, Items.OAK_PLANKS,
+                        Items.IRON_INGOT, Items.OAK_SLAB, Items.IRON_INGOT)
+        ));
 
         // --- Category 3: Genetics & Gear ---
         List<Entry> itemEntries = new ArrayList<>();
@@ -525,7 +534,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.6.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.7.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();

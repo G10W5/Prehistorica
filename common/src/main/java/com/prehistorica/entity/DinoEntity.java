@@ -9,6 +9,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.prehistorica.genetic.DnaData;
 import com.prehistorica.item.FertilizedEggItem;
+import com.prehistorica.machine.FeedingTroughBlockEntity;
 import com.prehistorica.species.Diet;
 import com.prehistorica.species.GrowthStage;
 import com.prehistorica.species.Locomotion;
@@ -37,7 +38,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -108,6 +109,14 @@ public class DinoEntity extends Animal implements GeoEntity {
             Items.SALMON, Items.COOKED_SALMON, Items.TROPICAL_FISH, Items.ROTTEN_FLESH
     );
 
+    public static boolean isPlantFood(ItemStack stack) {
+        return !stack.isEmpty() && PLANT_FOODS.contains(stack.getItem());
+    }
+
+    public static boolean isMeatFood(ItemStack stack) {
+        return !stack.isEmpty() && MEAT_FOODS.contains(stack.getItem());
+    }
+
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
     private final String speciesId;
     private final SpeciesDefinition species;
@@ -133,8 +142,8 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.navigation = new FlyingPathNavigation(this, level);
             this.setPathfindingMalus(PathType.WATER, -1.0f);
         } else if (this.species.locomotion() == Locomotion.AQUATIC) {
-            // applyGravity=false prevents SmoothSwimmingMoveControl from adding constant +0.005 upward float!
-            this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02f, 0.1f, false);
+            // Custom anti-spin aquatic control: smooth gentle turning arc, holds heading near waypoints, zero 360 spinning!
+            this.moveControl = new DinoAquaticMoveControl(this);
             WaterBoundPathNavigation waterNav = new WaterBoundPathNavigation(this, level);
             waterNav.setCanFloat(false);
             this.navigation = waterNav;
@@ -191,24 +200,29 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     @Override
     protected void registerGoals() {
-        // Basic goals registered before species field is set; locomotion & species-specific goals added in registerSpeciesGoals()
+        // Basic goals registered before species field is set; locomotion & look goals added in registerSpeciesGoals()
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new FollowOwnerDinoGoal(this, 1.15, 10.0f, 3.0f));
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
     private void registerSpeciesGoals() {
         Locomotion loco = species.locomotion();
         if (loco == Locomotion.LAND) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(5, new DinoSeekTroughGoal(this, 1.0));
             this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.85));
+            this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
+            this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         } else if (loco == Locomotion.FLYING) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(4, new DinoSeekTroughGoal(this, 1.05));
             this.goalSelector.addGoal(5, new DinoSoarGoal(this, 1.1));
+            this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
+            this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         } else if (loco == Locomotion.AQUATIC) {
             this.goalSelector.addGoal(5, new DinoSeekWaterGoal(this, 1.0));
             this.goalSelector.addGoal(6, new DinoDeepSwimGoal(this, 1.0));
+            // Deliberately omit RandomLookAroundGoal / LookAtPlayerGoal for giant aquatic dinos so they never spin in place!
         }
 
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
@@ -277,13 +291,11 @@ public class DinoEntity extends Animal implements GeoEntity {
     @Override
     protected void travelInWater(Vec3 travelVector, double gravity, boolean isFalling, double oldY) {
         if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC && this.isEffectiveAi()) {
-            // Exact vanilla fish-like submerged 3D swimming with zero unwanted surface floating
-            this.moveRelative(0.02f + this.getSpeed() * 0.08f, travelVector);
+            // Smooth, steady 3D underwater propulsion driven by DinoAquaticMoveControl (no bobbing, no spinning!)
+            float thrust = Math.max(0.03f, this.getSpeed());
+            this.moveRelative(thrust, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-            if (this.getTarget() == null) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.002, 0.0));
-            }
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.88));
             this.calculateEntityAnimation(false);
             return;
         }
@@ -861,11 +873,89 @@ public class DinoEntity extends Animal implements GeoEntity {
         }
     }
 
-    // --- Submerged 3D Fish-Like Swimming Goal (Plesiosaurus, Mosasaurus) ---
+    // --- Anti-Spin Smooth Aquatic Move Control (Mosasaurus, Plesiosaurus) ---
+
+    private static final class DinoAquaticMoveControl extends MoveControl {
+        private final DinoEntity dino;
+
+        DinoAquaticMoveControl(DinoEntity dino) {
+            super(dino);
+            this.dino = dino;
+        }
+
+        @Override
+        public void tick() {
+            if (this.operation != Operation.MOVE_TO || dino.isDinoSitting()) {
+                this.dino.setSpeed(0.0f);
+                this.dino.setZza(0.0f);
+                this.dino.setYya(0.0f);
+                this.dino.setXxa(0.0f);
+                return;
+            }
+
+            double dx = this.wantedX - this.dino.getX();
+            double dy = this.wantedY - this.dino.getY(0.5);
+            double dz = this.wantedZ - this.dino.getZ();
+            double horizDistSqr = dx * dx + dz * dz;
+            double horizDist = Math.sqrt(horizDistSqr);
+
+            // Stop cleanly once arrived instead of circling or spinning around the point!
+            if (horizDistSqr < 1.0 && Math.abs(dy) < 1.0) {
+                this.operation = Operation.WAIT;
+                this.dino.setSpeed(0.0f);
+                this.dino.setZza(0.0f);
+                this.dino.setYya(0.0f);
+                return;
+            }
+
+            float yawDiff = 0.0f;
+            // Only turn yaw when clearly horizontally separated so vertical alignment NEVER causes 180/360 flipping!
+            if (horizDist > 0.85) {
+                float targetYaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0f;
+                float currentYaw = this.dino.getYRot();
+                yawDiff = Math.abs(Mth.wrapDegrees(targetYaw - currentYaw));
+                // Smooth, stately turning speed (4.5 deg/tick) — realistic for giant marine reptiles!
+                float newYaw = this.rotlerp(currentYaw, targetYaw, 4.5f);
+                this.dino.setYRot(newYaw);
+                this.dino.yBodyRot = newYaw;
+                this.dino.yHeadRot = newYaw;
+            } else {
+                this.dino.yBodyRot = this.dino.getYRot();
+                this.dino.yHeadRot = this.dino.getYRot();
+            }
+
+            if (this.dino.isInWater()) {
+                float baseSpeed = (float) (this.speedModifier * this.dino.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                // Slow forward glide slightly during sharper turns so it pivots smoothly without orbiting!
+                float turnFactor = Mth.clamp(1.0f - (yawDiff - 18.0f) / 110.0f, 0.25f, 1.0f);
+                float swimSpeed = Mth.clamp(baseSpeed * 0.22f * turnFactor, 0.025f, 0.14f);
+                this.dino.setSpeed(swimSpeed);
+                this.dino.setZza(horizDist > 0.65 ? 1.0f : 0.2f);
+                this.dino.setYya(Mth.clamp((float) (dy * 0.35), -0.45f, 0.45f));
+                this.dino.setXxa(0.0f);
+                // Keep pitch subtle and graceful (never ±85° vertical nose-dives!)
+                float targetPitch = horizDist > 0.5
+                        ? Mth.clamp((float) (-(Mth.atan2(dy, horizDist) * (180.0 / Math.PI))), -18.0f, 18.0f)
+                        : 0.0f;
+                this.dino.setXRot(this.rotlerp(this.dino.getXRot(), targetPitch, 2.5f));
+            } else {
+                // Stranded on land: slow flop back toward water
+                float landSpeed = (float) (this.speedModifier * this.dino.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.25);
+                this.dino.setSpeed(landSpeed);
+                this.dino.setZza(1.0f);
+                this.dino.setYya(0.0f);
+            }
+        }
+    }
+
+    // --- Open-Water Submerged Cruising Goal (Plesiosaurus, Mosasaurus — zero 360 spinning!) ---
 
     private static final class DinoDeepSwimGoal extends Goal {
         private final DinoEntity dino;
         private final double speedModifier;
+        @Nullable
+        private Vec3 target;
+        private int ticksOnLeg;
         private int cooldown;
 
         DinoDeepSwimGoal(DinoEntity dino, double speedModifier) {
@@ -879,49 +969,166 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (!dino.isInWater() || dino.isDinoSitting() || dino.getTarget() != null) {
                 return false;
             }
-            if (!dino.getNavigation().isDone()) {
-                return false;
-            }
             if (cooldown > 0) {
                 cooldown--;
                 return false;
             }
-            return dino.getRandom().nextInt(10) == 0;
+            this.target = pickOpenWaterTarget();
+            return this.target != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return dino.isInWater() && !dino.getNavigation().isDone() && !dino.isDinoSitting() && dino.getTarget() == null;
+            if (!dino.isInWater() || dino.isDinoSitting() || dino.getTarget() != null || target == null) {
+                return false;
+            }
+            if (ticksOnLeg >= 110 || dino.horizontalCollision) {
+                return false;
+            }
+            double arriveDist = Math.max(2.6, dino.getBbWidth() * 0.85);
+            return dino.position().distanceToSqr(target) > arriveDist * arriveDist;
         }
 
         @Override
         public void start() {
-            Vec3 target = pickSubmergedWaterTarget();
+            ticksOnLeg = 0;
+            dino.getNavigation().stop();
             if (target != null) {
-                dino.getNavigation().moveTo(target.x, target.y, target.z, speedModifier);
+                dino.getMoveControl().setWantedPosition(target.x, target.y, target.z, speedModifier);
             }
-            cooldown = 15 + dino.getRandom().nextInt(25);
+        }
+
+        @Override
+        public void tick() {
+            ticksOnLeg++;
+            if (target != null) {
+                dino.getMoveControl().setWantedPosition(target.x, target.y, target.z, speedModifier);
+            }
+        }
+
+        @Override
+        public void stop() {
+            target = null;
+            cooldown = 8 + dino.getRandom().nextInt(16);
         }
 
         @Nullable
-        private Vec3 pickSubmergedWaterTarget() {
+        private Vec3 pickOpenWaterTarget() {
             var rand = dino.getRandom();
-            BlockPos origin = dino.blockPosition();
-            BlockPos fallback = null;
-            for (int attempt = 0; attempt < 18; attempt++) {
-                int dx = rand.nextInt(29) - 14;
-                int dz = rand.nextInt(29) - 14;
-                int dy = rand.nextInt(11) - 6; // Bias gently downward (-6..+4) so they dive deep!
-                BlockPos pos = origin.offset(dx, dy, dz);
-                if (dino.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) {
-                    // Prefer fully submerged spots with water directly overhead so they stay underwater like fish
-                    if (dino.level().getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER)) {
-                        return Vec3.atCenterOf(pos);
+            double headingRad = Math.toRadians(dino.getYRot() + 90.0);
+            Vec3 best = null;
+            int bestScore = -1;
+
+            for (int attempt = 0; attempt < 24; attempt++) {
+                // First 14 attempts glide forward within +-70 deg (majestic natural ocean cruising!);
+                // Remaining attempts explore full 360 deg if facing a cliff/coastline!
+                double angle = attempt < 14
+                        ? headingRad + (rand.nextDouble() - 0.5) * Math.toRadians(140.0)
+                        : rand.nextDouble() * Math.PI * 2.0;
+                double dist = 8.0 + rand.nextDouble() * 12.0;
+                double tx = dino.getX() + Math.cos(angle) * dist;
+                double tz = dino.getZ() + Math.sin(angle) * dist;
+                double ty = dino.getY(0.5) + (rand.nextDouble() * 5.0 - 2.8);
+
+                BlockPos pos = BlockPos.containing(tx, ty, tz);
+                if (!isWater(pos)) {
+                    continue;
+                }
+                // Check midpoint is also open water so we don't steer straight into an underwater cliff
+                BlockPos mid = BlockPos.containing((dino.getX() + tx) * 0.5, (dino.getY(0.5) + ty) * 0.5, (dino.getZ() + tz) * 0.5);
+                if (!isWater(mid)) {
+                    continue;
+                }
+
+                int score = 1;
+                if (isWater(pos.above())) score += 3;     // Stay nicely submerged beneath surface!
+                if (isWater(pos.below())) score += 2;     // Keep clear of the seabed so hitbox doesn't drag!
+                if (isWater(pos.north()) && isWater(pos.south()) && isWater(pos.east()) && isWater(pos.west())) {
+                    score += 3;                           // Wide open water room for giant Mosasaurus/Plesiosaurus!
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                    if (score >= 9) {
+                        return best;
                     }
-                    fallback = pos;
                 }
             }
-            return fallback != null ? Vec3.atCenterOf(fallback) : null;
+            return best;
+        }
+
+        private boolean isWater(BlockPos pos) {
+            return dino.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                    && dino.level().getBlockState(pos).getCollisionShape(dino.level(), pos).isEmpty();
+        }
+    }
+
+    // --- Seek Nearby Stocked Feeding Trough Goal ---
+
+    private static final class DinoSeekTroughGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        @Nullable
+        private BlockPos troughPos;
+        private int scanCooldown;
+
+        DinoSeekTroughGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (dino.isDinoSitting() || dino.getTarget() != null || dino.getHunger() >= 85) {
+                return false;
+            }
+            if (scanCooldown > 0) {
+                scanCooldown--;
+                return false;
+            }
+            scanCooldown = 50;
+            this.troughPos = findNearestStockedTrough();
+            return this.troughPos != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (dino.isDinoSitting() || dino.getTarget() != null || dino.getHunger() >= 95 || troughPos == null) {
+                return false;
+            }
+            if (!(dino.level().getBlockEntity(troughPos) instanceof FeedingTroughBlockEntity trough)
+                    || !trough.hasFoodFor(dino.species().diet())) {
+                return false;
+            }
+            return dino.distanceToSqr(troughPos.getX() + 0.5, troughPos.getY() + 0.5, troughPos.getZ() + 0.5) > 9.0
+                    && !dino.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            if (troughPos != null) {
+                dino.getNavigation().moveTo(troughPos.getX() + 0.5, troughPos.getY() + 0.5, troughPos.getZ() + 0.5, speedModifier);
+            }
+        }
+
+        @Nullable
+        private BlockPos findNearestStockedTrough() {
+            BlockPos origin = dino.blockPosition();
+            BlockPos nearest = null;
+            double bestDistSq = Double.MAX_VALUE;
+            int radius = 12;
+            for (BlockPos check : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 3, radius))) {
+                if (dino.level().getBlockEntity(check) instanceof FeedingTroughBlockEntity trough
+                        && trough.hasFoodFor(dino.species().diet())) {
+                    double d2 = check.distSqr(origin);
+                    if (d2 < bestDistSq) {
+                        bestDistSq = d2;
+                        nearest = check.immutable();
+                    }
+                }
+            }
+            return nearest;
         }
     }
 
