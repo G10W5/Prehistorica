@@ -58,8 +58,7 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Build Your Park](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_park.png)
 
-<!-- Ready to swap with your custom in-game Dino Park screenshot! -->
-![Park Builder Kit](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park.png)
+![Prehistorica Dinosaur Park](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park.png)
 
 Contain your exhibits with **Electric Park Fences**, **Reinforced Glass**, **Amber Lamps**, **Straw Nests**, **Warning Signs**, and the **Ranger Whistle**.
 
