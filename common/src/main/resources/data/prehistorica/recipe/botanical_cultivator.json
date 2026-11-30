@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "INI",
+    "IRI"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "N": "prehistorica:nutrient_paste",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "prehistorica:botanical_cultivator",
+    "count": 1
+  }
+}

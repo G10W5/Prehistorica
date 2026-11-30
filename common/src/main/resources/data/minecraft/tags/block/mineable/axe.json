@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "prehistorica:fossil_bench",
-    "prehistorica:feeding_trough"
+    "prehistorica:feeding_trough",
+    "prehistorica:ginkgo_log",
+    "prehistorica:ginkgo_planks",
+    "prehistorica:araucaria_log",
+    "prehistorica:araucaria_planks",
+    "prehistorica:cycad_log",
+    "prehistorica:cycad_planks"
   ]
 }

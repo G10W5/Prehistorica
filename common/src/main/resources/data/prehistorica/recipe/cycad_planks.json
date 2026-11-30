@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "planks",
+  "ingredients": [
+    "prehistorica:cycad_log"
+  ],
+  "result": {
+    "id": "prehistorica:cycad_planks",
+    "count": 4
+  }
+}

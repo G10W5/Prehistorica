@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "prehistorica:block/cycad_log_top",
+    "side": "prehistorica:block/cycad_log"
+  }
+}

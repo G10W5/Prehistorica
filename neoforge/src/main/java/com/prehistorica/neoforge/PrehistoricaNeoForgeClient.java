@@ -1,9 +1,11 @@
 package com.prehistorica.neoforge;
 
 import com.prehistorica.Prehistorica;
+import com.prehistorica.entity.client.DinoEggGeoRenderer;
 import com.prehistorica.entity.client.DinoGeoRenderer;
 import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
+import com.prehistorica.machine.BotanicalCultivatorMenu;
 import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
@@ -32,6 +34,7 @@ public final class PrehistoricaNeoForgeClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
         ModEntities.allSpecies().forEach((speciesId, entityType) ->
                 event.registerEntityRenderer(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
         );
@@ -47,5 +50,7 @@ public final class PrehistoricaNeoForgeClient {
                 ModMenus.BIO_SPLICER.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
         event.<IncubatorMenu, PrehistoricaMachineScreen<IncubatorMenu>>register(
                 ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, true));
+        event.<BotanicalCultivatorMenu, PrehistoricaMachineScreen<BotanicalCultivatorMenu>>register(
+                ModMenus.BOTANICAL_CULTIVATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
     }
 }

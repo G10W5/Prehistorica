@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "planks",
+  "ingredients": [
+    "prehistorica:araucaria_log"
+  ],
+  "result": {
+    "id": "prehistorica:araucaria_planks",
+    "count": 4
+  }
+}

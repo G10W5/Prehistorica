@@ -1,6 +1,7 @@
 package com.prehistorica.registry;
 
 import com.prehistorica.machine.BioSplicerMenu;
+import com.prehistorica.machine.BotanicalCultivatorMenu;
 import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
@@ -15,6 +16,7 @@ public final class ModMenus {
     public static Supplier<MenuType<GeneticLabMenu>> GENETIC_LAB;
     public static Supplier<MenuType<BioSplicerMenu>> BIO_SPLICER;
     public static Supplier<MenuType<IncubatorMenu>> INCUBATOR;
+    public static Supplier<MenuType<BotanicalCultivatorMenu>> BOTANICAL_CULTIVATOR;
 
     private ModMenus() {
     }
@@ -28,5 +30,7 @@ public final class ModMenus {
                 () -> platform.createMenuType(BioSplicerMenu::new));
         INCUBATOR = platform.register(Registries.MENU, "incubator",
                 () -> platform.createMenuType(IncubatorMenu::new));
+        BOTANICAL_CULTIVATOR = platform.register(Registries.MENU, "botanical_cultivator",
+                () -> platform.createMenuType(BotanicalCultivatorMenu::new));
     }
 }

@@ -87,6 +87,10 @@ public abstract class AbstractPrehistoricaMachineBlockEntity extends BlockEntity
         return getFuelBurnTicks(stack) > 0;
     }
 
+    protected int fuelBurnTicks(ItemStack stack) {
+        return getFuelBurnTicks(stack);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, AbstractPrehistoricaMachineBlockEntity be) {
         boolean wasLit = be.burnTime > 0;
         boolean dirty = false;
@@ -100,7 +104,7 @@ public abstract class AbstractPrehistoricaMachineBlockEntity extends BlockEntity
             be.maxProgress = be.computeProcessDuration();
             if (be.burnTime <= 0) {
                 ItemStack fuel = be.items.get(be.fuelSlot());
-                int burn = getFuelBurnTicks(fuel);
+                int burn = be.fuelBurnTicks(fuel);
                 if (burn > 0) {
                     be.burnTime = burn;
                     be.burnDuration = burn;

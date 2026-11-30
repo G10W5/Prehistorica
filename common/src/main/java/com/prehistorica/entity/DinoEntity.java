@@ -92,6 +92,8 @@ public class DinoEntity extends Animal implements GeoEntity {
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COLOR_VARIANT =
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_SLEEPING =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Number of natural color morphs every species ships with (textures: id.png, id_v1.png .. id_v3.png). */
     public static final int COLOR_VARIANT_COUNT = 4;
@@ -110,7 +112,19 @@ public class DinoEntity extends Animal implements GeoEntity {
     );
 
     public static boolean isPlantFood(ItemStack stack) {
-        return !stack.isEmpty() && PLANT_FOODS.contains(stack.getItem());
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Item item = stack.getItem();
+        if (PLANT_FOODS.contains(item)) {
+            return true;
+        }
+        return item == com.prehistorica.registry.ModItems.PREHISTORIC_FERN.get()
+                || item == com.prehistorica.registry.ModItems.HORSETAIL.get()
+                || item == com.prehistorica.registry.ModItems.CLUBMOSS.get()
+                || item == com.prehistorica.registry.ModItems.GINKGO_LEAVES.get()
+                || item == com.prehistorica.registry.ModItems.ARAUCARIA_LEAVES.get()
+                || item == com.prehistorica.registry.ModItems.CYCAD_LEAVES.get();
     }
 
     public static boolean isMeatFood(ItemStack stack) {
@@ -123,7 +137,10 @@ public class DinoEntity extends Animal implements GeoEntity {
     private final RawAnimation idleAnim;
     private final RawAnimation walkAnim;
     private final RawAnimation attackAnim;
+    private final RawAnimation sleepAnim;
     private int hungerTickCounter = 0;
+    private int sleepCheckCounter = 0;
+    private int floraGrazeCounter = 0;
 
     public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
         super(type, level);
@@ -136,6 +153,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.idleAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".idle");
         this.walkAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".walk");
         this.attackAnim = RawAnimation.begin().thenPlay("animation." + speciesId + ".attack");
+        this.sleepAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".sleep");
         this.setPersistenceRequired();
         if (this.species.locomotion() == Locomotion.FLYING) {
             this.moveControl = new FlyingMoveControl(this, 20, true);
@@ -196,11 +214,13 @@ public class DinoEntity extends Animal implements GeoEntity {
         builder.define(DATA_SITTING, false);
         builder.define(DATA_ATTACK_TICKS, 0);
         builder.define(DATA_COLOR_VARIANT, 0);
+        builder.define(DATA_SLEEPING, false);
     }
 
     @Override
     protected void registerGoals() {
         // Basic goals registered before species field is set; locomotion & look goals added in registerSpeciesGoals()
+        this.goalSelector.addGoal(1, new DinoSleepGoal(this));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new FollowOwnerDinoGoal(this, 1.15, 10.0f, 3.0f));
     }
@@ -379,7 +399,102 @@ public class DinoEntity extends Animal implements GeoEntity {
                     setTarget(owner.getLastHurtByMob());
                 }
             }
+
+            // Natural circadian sleeping (diurnal at night, nocturnal ambush hunters midday!)
+            if (isDinoSleeping()) {
+                if (getTarget() != null || getLastHurtByMob() != null || getHunger() < 20 || isInLove()) {
+                    setDinoSleeping(false);
+                } else {
+                    this.getNavigation().stop();
+                    if (this.tickCount % 50 == 0 && this.level() instanceof ServerLevel serverLevel) {
+                        if (getHealth() < getMaxHealth()) {
+                            heal(0.5f);
+                        }
+                        serverLevel.sendParticles(ParticleTypes.CLOUD,
+                                getX(), getY() + Math.max(0.4, getBbHeight() * 0.45), getZ(),
+                                1, 0.12, 0.05, 0.12, 0.008);
+                    }
+                }
+            }
+            sleepCheckCounter++;
+            if (sleepCheckCounter >= 40) {
+                sleepCheckCounter = 0;
+                boolean wantsSleep = shouldSleepNow();
+                if (wantsSleep && !isDinoSleeping() && this.random.nextInt(3) == 0) {
+                    setDinoSleeping(true);
+                    this.getNavigation().stop();
+                } else if (!wantsSleep && isDinoSleeping()) {
+                    setDinoSleeping(false);
+                }
+            }
+
+            // Prehistoric Flora bonus: herbivores near ferns/horsetails/clubmoss/prehistoric leaves graze peacefully!
+            if (species.diet().eatsPlants() && !isDinoSleeping() && (getHunger() < 95 || getHealth() < getMaxHealth())) {
+                floraGrazeCounter++;
+                if (floraGrazeCounter >= 160) {
+                    floraGrazeCounter = 0;
+                    if (isNearPrehistoricFlora()) {
+                        restoreHunger(4);
+                        heal(1.0f);
+                        if (this.level() instanceof ServerLevel serverLevel) {
+                            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                                    getX(), getY() + getBbHeight() * 0.5, getZ(), 2, 0.25, 0.2, 0.25, 0.01);
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    public boolean isNocturnal() {
+        return "velociraptor".equals(speciesId)
+                || "dilophosaurus".equals(speciesId)
+                || "carnotaurus".equals(speciesId);
+    }
+
+    private boolean shouldSleepNow() {
+        if (getTarget() != null || getLastHurtByMob() != null || getHunger() < 25 || isInLove()) {
+            return false;
+        }
+        Locomotion loco = species.locomotion();
+        if (loco == Locomotion.LAND && (!this.onGround() || this.isInWater())) {
+            return false;
+        }
+        if (loco == Locomotion.FLYING && !this.onGround()) {
+            return false;
+        }
+        if (loco == Locomotion.AQUATIC && !this.isInWater()) {
+            return false;
+        }
+        long timeOfDay = this.level().getOverworldClockTime() % 24000L;
+        if (isNocturnal()) {
+            return timeOfDay >= 3000L && timeOfDay <= 10500L;
+        }
+        return timeOfDay >= 13000L && timeOfDay <= 23000L;
+    }
+
+    private boolean isNearPrehistoricFlora() {
+        BlockPos origin = this.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-3, -1, -3), origin.offset(3, 2, 3))) {
+            var block = this.level().getBlockState(pos).getBlock();
+            if (block == com.prehistorica.registry.ModBlocks.PREHISTORIC_FERN.get()
+                    || block == com.prehistorica.registry.ModBlocks.HORSETAIL.get()
+                    || block == com.prehistorica.registry.ModBlocks.CLUBMOSS.get()
+                    || block == com.prehistorica.registry.ModBlocks.GINKGO_LEAVES.get()
+                    || block == com.prehistorica.registry.ModBlocks.ARAUCARIA_LEAVES.get()
+                    || block == com.prehistorica.registry.ModBlocks.CYCAD_LEAVES.get()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isDinoSleeping()) {
+            setDinoSleeping(false);
+        }
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -399,6 +514,9 @@ public class DinoEntity extends Animal implements GeoEntity {
     @Nullable
     @Override
     protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        if (isDinoSleeping()) {
+            return null;
+        }
         return com.prehistorica.registry.ModSounds.ambient(this.speciesId);
     }
 
@@ -420,7 +538,7 @@ public class DinoEntity extends Animal implements GeoEntity {
             return false;
         }
         Diet diet = species.diet();
-        if (diet.eatsPlants() && PLANT_FOODS.contains(stack.getItem())) {
+        if (diet.eatsPlants() && isPlantFood(stack)) {
             return true;
         }
         return diet.eatsMeat() && MEAT_FOODS.contains(stack.getItem());
@@ -441,6 +559,7 @@ public class DinoEntity extends Animal implements GeoEntity {
 
         if (isFood(stack)) {
             if (!this.level().isClientSide()) {
+                setDinoSleeping(false);
                 restoreHunger(25);
                 heal(4.0f);
                 if (!player.getAbilities().instabuild) {
@@ -660,6 +779,14 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.entityData.set(DATA_SITTING, sitting);
     }
 
+    public boolean isDinoSleeping() {
+        return this.entityData.get(DATA_SLEEPING);
+    }
+
+    public void setDinoSleeping(boolean sleeping) {
+        this.entityData.set(DATA_SLEEPING, sleeping);
+    }
+
     // --- Color morphs (4 natural skins per species) ---
 
     private static final java.util.Map<String, String[]> MORPH_NAMES = java.util.Map.ofEntries(
@@ -708,6 +835,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         output.putInt("ImprintCount", this.entityData.get(DATA_IMPRINT_COUNT));
         output.putString("OwnerUuid", getOwnerUuidString());
         output.putBoolean("DinoSitting", isDinoSitting());
+        output.putBoolean("DinoSleeping", isDinoSleeping());
         output.putInt("ColorVariant", getColorVariant());
     }
 
@@ -724,6 +852,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.entityData.set(DATA_IMPRINT_COUNT, input.getIntOr("ImprintCount", 0));
         this.entityData.set(DATA_OWNER_UUID, input.getString("OwnerUuid").orElse(""));
         setDinoSitting(input.getBooleanOr("DinoSitting", false));
+        setDinoSleeping(input.getBooleanOr("DinoSleeping", false));
         setColorVariant(input.getIntOr("ColorVariant", getColorVariant()));
         refreshDimensions();
     }
@@ -732,9 +861,12 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>("main", 4, state -> {
+        controllers.add(new AnimationController<>("main", 6, state -> {
             if (this.entityData.get(DATA_ATTACK_TICKS) > 0) {
                 return state.setAndContinue(this.attackAnim);
+            }
+            if (this.isDinoSleeping()) {
+                return state.setAndContinue(this.sleepAnim);
             }
             Locomotion loco = this.species.locomotion();
             if (loco == Locomotion.FLYING) {
@@ -759,6 +891,43 @@ public class DinoEntity extends Animal implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return animCache;
+    }
+
+    // --- Circadian Sleep Goal (halts wandering & look-around while peacefully asleep) ---
+
+    private static final class DinoSleepGoal extends Goal {
+        private final DinoEntity dino;
+
+        DinoSleepGoal(DinoEntity dino) {
+            this.dino = dino;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return dino.isDinoSleeping();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return dino.isDinoSleeping();
+        }
+
+        @Override
+        public void start() {
+            dino.getNavigation().stop();
+            dino.setZza(0.0f);
+            dino.setXxa(0.0f);
+            dino.setYya(0.0f);
+        }
+
+        @Override
+        public void tick() {
+            dino.getNavigation().stop();
+            dino.setZza(0.0f);
+            dino.setXxa(0.0f);
+            dino.setYya(0.0f);
+        }
     }
 
     // --- Aerial Soaring Goal (Pteranodon, Quetzalcoatlus) ---
@@ -885,7 +1054,7 @@ public class DinoEntity extends Animal implements GeoEntity {
 
         @Override
         public void tick() {
-            if (this.operation != Operation.MOVE_TO || dino.isDinoSitting()) {
+            if (this.operation != Operation.MOVE_TO || dino.isDinoSitting() || dino.isDinoSleeping()) {
                 this.dino.setSpeed(0.0f);
                 this.dino.setZza(0.0f);
                 this.dino.setYya(0.0f);

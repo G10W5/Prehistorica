@@ -56,8 +56,8 @@ public class FossilBenchBlockEntity extends AbstractPrehistoricaMachineBlockEnti
         RandomSource rand = level.getRandom();
         int roll = rand.nextInt(100);
 
-        if (roll < 45) {
-            // 45%: Viable Species Bone Chip (+ 35% bonus sediment sample)
+        if (roll < 40) {
+            // 40%: Viable Species Bone Chip (+ 30% bonus sediment sample)
             List<SpeciesDefinition> allSpecies = new ArrayList<>(SpeciesRegistry.all());
             if (!allSpecies.isEmpty()) {
                 SpeciesDefinition chosen = allSpecies.get(rand.nextInt(allSpecies.size()));
@@ -66,23 +66,26 @@ public class FossilBenchBlockEntity extends AbstractPrehistoricaMachineBlockEnti
                     insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(chipItem.get()));
                 }
             }
-            if (rand.nextInt(100) < 35) {
+            if (rand.nextInt(100) < 30) {
                 insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(ModItems.SEDIMENT_SAMPLE.get()));
             }
-        } else if (roll < 65) {
-            // 20%: Sediment Sample (still extractable in Genetic Lab)
+        } else if (roll < 58) {
+            // 18%: Fossilized Plant Imprint (Paleobotany!)
+            insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(ModItems.PLANT_FOSSIL.get()));
+        } else if (roll < 74) {
+            // 16%: Sediment Sample (extracts either dino DNA with Empty Vial or plant spores with Petri Dish)
             insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(ModItems.SEDIMENT_SAMPLE.get()));
-        } else if (roll < 77) {
-            // 12%: Regular Bone
+        } else if (roll < 83) {
+            // 9%: Regular Bone
             insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(Items.BONE));
-        } else if (roll < 87) {
-            // 10%: Flint
+        } else if (roll < 90) {
+            // 7%: Flint
             insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(Items.FLINT));
-        } else if (roll < 95) {
-            // 8%: Gravel
+        } else if (roll < 96) {
+            // 6%: Gravel
             insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(Items.GRAVEL));
         } else {
-            // 5%: Sand
+            // 4%: Sand
             insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, new ItemStack(Items.SAND));
         }
     }

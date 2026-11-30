@@ -2,9 +2,12 @@ package com.prehistorica.item.client;
 
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEntity;
+import com.prehistorica.flora.PrehistoricFlora;
 import com.prehistorica.item.DnaVialItem;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.item.FieldJournalItem;
+import com.prehistorica.item.IncubatedEggItem;
+import com.prehistorica.item.SporeDishItem;
 import com.prehistorica.registry.ModItems;
 import com.prehistorica.species.Diet;
 import com.prehistorica.species.SpeciesDefinition;
@@ -150,10 +153,32 @@ public class FieldJournalScreen extends Screen {
         worldEntries.add(Entry.worldgen(
                 "Amber Ore",
                 new ItemStack(ModItems.AMBER_ORE.get()),
-                "Fossilized prehistoric tree resin embedded in stone (Y 0 to 64). Drops 1-2 Amber Chunks, which extract directly into high-purity DNA (55-85%) inside the Genetic Lab.",
+                "Fossilized prehistoric tree resin embedded in stone (Y 0 to 64). Drops 1-2 Amber Chunks, which extract directly in the Genetic Lab with a purity bonus (up to 35%).",
                 "Overworld Stone: Y 0 to 64",
                 List.of(new ItemStack(ModItems.AMBER_ORE.get())),
                 List.of(new ItemStack(ModItems.AMBER_CHUNK.get(), 2))
+        ));
+        worldEntries.add(Entry.processOnly(
+                "Sediment Sample",
+                new ItemStack(ModItems.SEDIMENT_SAMPLE.get()),
+                "Ancient compressed silt recovered by cleaning Fossil Bones in the Fossil Bench. Versatile in the Genetic Lab: pair with an Empty Vial for random dinosaur DNA, OR pair with a Petri Dish to extract Ancient Plant Spores!",
+                new ProcessDiagram(
+                        "Sifted in Fossil Bench",
+                        List.of(new ItemStack(ModItems.FOSSIL_BONES.get())),
+                        new ItemStack(ModItems.BIOTECH_FUEL.get()),
+                        List.of(new ItemStack(ModItems.SEDIMENT_SAMPLE.get()))
+                )
+        ));
+        worldEntries.add(Entry.processOnly(
+                "Fossilized Plant Imprint",
+                new ItemStack(ModItems.PLANT_FOSSIL.get()),
+                "Delicate prehistoric leaf and fern fossil slab recovered from Fossil Bones in the Fossil Bench. Pair with a Petri Dish in the Genetic Lab to isolate Ancient Spore Dishes for the Botanical Cultivator!",
+                new ProcessDiagram(
+                        "Sifted in Fossil Bench",
+                        List.of(new ItemStack(ModItems.FOSSIL_BONES.get())),
+                        new ItemStack(ModItems.BIOTECH_FUEL.get()),
+                        List.of(new ItemStack(ModItems.PLANT_FOSSIL.get()))
+                )
         ));
         worldEntries.add(Entry.crafted(
                 "Block of Amber",
@@ -183,61 +208,80 @@ public class FieldJournalScreen extends Screen {
         machineEntries.add(Entry.machine(
                 "Fossil Bench",
                 new ItemStack(ModItems.FOSSIL_BENCH.get()),
-                "Stage 1 revival station with a 3x3 output tray. Sifts raw Fossil Bones into Species Bone Chips, Sediment Samples, or rock/bone byproducts (Bone, Flint, Gravel, Sand). Stops automatically when full.",
+                "Stage 1 revival station with a 3x3 output tray. Sifts raw Fossil Bones into Species Bone Chips, Fossilized Plant Imprints, Sediment Samples, or stone/bone byproducts. Stops automatically when full.",
                 shaped3x3(new ItemStack(ModItems.FOSSIL_BENCH.get()),
                         Items.BONE_MEAL, Items.BONE_MEAL, Items.BONE_MEAL,
                         Items.OAK_PLANKS, Items.CRAFTING_TABLE, Items.OAK_PLANKS,
                         Items.OAK_PLANKS, null, Items.OAK_PLANKS),
                 new ProcessDiagram(
-                        "Fossil Cleaning (8s)",
+                        "Fossil Cleaning (7s)",
                         List.of(new ItemStack(ModItems.FOSSIL_BONES.get())),
                         new ItemStack(ModItems.BIOTECH_FUEL.get()),
-                        List.of(new ItemStack(ModItems.boneChip("tyrannosaurus").get()), new ItemStack(ModItems.SEDIMENT_SAMPLE.get()))
+                        List.of(
+                                new ItemStack(ModItems.boneChip("tyrannosaurus").get()),
+                                new ItemStack(ModItems.PLANT_FOSSIL.get()),
+                                new ItemStack(ModItems.SEDIMENT_SAMPLE.get())
+                        )
                 )
         ));
         machineEntries.add(Entry.machine(
                 "Genetic Lab",
                 new ItemStack(ModItems.GENETIC_LAB.get()),
-                "Stage 2 revival station. Extracts dinosaur DNA from a Bone Chip (target species, 35-65%), Sediment Sample (30-60%), or Amber Chunk (55-85%) into an Empty Vial.",
+                "Stage 2 revival station with dual modes! Pair Bone Chips, Sediment Samples, or Amber with an Empty Vial to extract Dinosaur DNA (typically 10-25%, rare 4%-35%). OR pair Plant Fossils / Sediment with a Petri Dish to isolate Ancient Spore Dishes!",
                 shaped3x3(new ItemStack(ModItems.GENETIC_LAB.get()),
                         Items.IRON_INGOT, Items.GLASS, Items.IRON_INGOT,
                         Items.GLASS, Items.REDSTONE, Items.GLASS,
                         Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT),
                 new ProcessDiagram(
-                        "DNA Extraction (10s)",
+                        "DNA & Spore Extraction",
                         List.of(new ItemStack(ModItems.AMBER_CHUNK.get()), new ItemStack(ModItems.EMPTY_VIAL.get())),
                         new ItemStack(ModItems.BIOTECH_FUEL.get()),
-                        List.of(DnaVialItem.createStack("tyrannosaurus", 75))
+                        List.of(DnaVialItem.createStack("tyrannosaurus", 22))
                 )
         ));
         machineEntries.add(Entry.machine(
                 "Bio-Splicer",
                 new ItemStack(ModItems.BIO_SPLICER.get()),
-                "Stage 3 revival station with two modes: combine 2 matching DNA Vials to boost purity (+15% above average), OR splice a viable DNA Vial (>=50%) with a Host Egg to create a Fertilized Dinosaur Egg!",
+                "Stage 3 revival station with two modes: merge 2 matching DNA Vials additively to build purity up to 100%, then splice a 100% Pure DNA Vial with a Host Egg to create a Fertilized Dinosaur Egg!",
                 shaped3x3(new ItemStack(ModItems.BIO_SPLICER.get()),
                         Items.IRON_INGOT, Items.GLASS, Items.IRON_INGOT,
                         Items.DIAMOND, ModItems.AMBER_CHUNK.get(), Items.DIAMOND,
                         Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT),
                 new ProcessDiagram(
                         "Splicing & Fertilization",
-                        List.of(DnaVialItem.createStack("triceratops", 65), new ItemStack(ModItems.HOST_EGG.get())),
+                        List.of(DnaVialItem.createStack("triceratops", 100), new ItemStack(ModItems.HOST_EGG.get())),
                         new ItemStack(ModItems.BIOTECH_FUEL.get()),
-                        List.of(FertilizedEggItem.createStack("triceratops", 65))
+                        List.of(FertilizedEggItem.createStack("triceratops", 100))
                 )
         ));
         machineEntries.add(Entry.machine(
                 "Incubator",
                 new ItemStack(ModItems.INCUBATOR.get()),
-                "Final revival station! Place a Fertilized Dinosaur Egg and Biotech Fuel inside. Higher DNA purity hatches faster. When complete, a baby Hatchling dinosaur spawns right on top!",
+                "Warms a Fertilized Dinosaur Egg until it is ready to hatch! Once gestation completes, collect the warm Incubated Egg from the output slot and place it in the world to watch the 3D egg shake, crack, and hatch over 10 seconds!",
                 shaped3x3(new ItemStack(ModItems.INCUBATOR.get()),
                         Items.GLASS, Items.GLASS, Items.GLASS,
                         Items.IRON_INGOT, Items.HAY_BLOCK, Items.IRON_INGOT,
                         Items.IRON_INGOT, Items.REDSTONE_TORCH, Items.IRON_INGOT),
                 new ProcessDiagram(
-                        "Gestation -> Baby Dino",
-                        List.of(FertilizedEggItem.createStack("velociraptor", 85)),
+                        "Gestation -> Ready Egg",
+                        List.of(FertilizedEggItem.createStack("velociraptor", 100)),
                         new ItemStack(ModItems.BIOTECH_FUEL.get()),
-                        List.of(new ItemStack(ModItems.allSpawnEggs().get("velociraptor").get()))
+                        List.of(IncubatedEggItem.createStack("velociraptor", 100))
+                )
+        ));
+        machineEntries.add(Entry.machine(
+                "Botanical Cultivator",
+                new ItemStack(ModItems.BOTANICAL_CULTIVATOR.get()),
+                "Hydroponic glass growth chamber for Paleobotany! Insert an Ancient Spore Dish and fuel with Nutrient Paste, Bone Meal, or Biotech Fuel to cultivate living prehistoric tree saplings and ancient ferns (with a 50% chance to salvage the Petri Dish!).",
+                shaped3x3(new ItemStack(ModItems.BOTANICAL_CULTIVATOR.get()),
+                        Items.GLASS, Items.GLASS, Items.GLASS,
+                        Items.IRON_INGOT, ModItems.NUTRIENT_PASTE.get(), Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT),
+                new ProcessDiagram(
+                        "Cultivate Prehistoric Flora",
+                        List.of(SporeDishItem.createStack("ginkgo")),
+                        new ItemStack(ModItems.NUTRIENT_PASTE.get()),
+                        List.of(new ItemStack(ModItems.GINKGO_SAPLING.get(), 2))
                 )
         ));
         machineEntries.add(Entry.crafted(
@@ -262,9 +306,18 @@ public class FieldJournalScreen extends Screen {
                         null, null, null)
         ));
         itemEntries.add(Entry.crafted(
+                "Petri Dish",
+                new ItemStack(ModItems.PETRI_DISH.get()),
+                "Shallow laboratory culture dish used in the Genetic Lab with Fossilized Plant Imprints or Sediment Samples to revive ancient plant spores.",
+                shaped3x3(new ItemStack(ModItems.PETRI_DISH.get(), 4),
+                        null, null, null,
+                        Items.GLASS_PANE, Items.GLASS_PANE, Items.GLASS_PANE,
+                        null, Items.IRON_NUGGET, null)
+        ));
+        itemEntries.add(Entry.crafted(
                 "Nutrient Paste",
                 new ItemStack(ModItems.NUTRIENT_PASTE.get()),
-                "Organic bio-medium used to craft both Biotech Fuel for machines and Host Eggs for dinosaur embryos.",
+                "Organic bio-medium used to craft Biotech Fuel, Host Eggs, and to directly nourish the Botanical Cultivator.",
                 shapeless(new ItemStack(ModItems.NUTRIENT_PASTE.get(), 2),
                         Items.BONE_MEAL, Items.WHEAT_SEEDS, Items.SUGAR)
         ));
@@ -278,30 +331,52 @@ public class FieldJournalScreen extends Screen {
         itemEntries.add(Entry.crafted(
                 "Host Egg",
                 new ItemStack(ModItems.HOST_EGG.get()),
-                "Nutrient-enriched surrogate egg shell. Combine with a >=50% purity DNA Vial in the Bio-Splicer to create a Fertilized Dinosaur Egg.",
+                "Nutrient-enriched surrogate egg shell. Combine with a 100% Pure DNA Vial in the Bio-Splicer to create a Fertilized Dinosaur Egg.",
                 shapeless(new ItemStack(ModItems.HOST_EGG.get()),
                         Items.EGG, ModItems.NUTRIENT_PASTE.get(), Items.BONE_MEAL)
         ));
         itemEntries.add(Entry.processOnly(
                 "DNA Vial",
-                DnaVialItem.createStack("tyrannosaurus", 80),
-                "Stores sequenced species DNA and its purity percentage (1-100%). Vials below 50% must be merged with another vial of the same species in the Bio-Splicer.",
+                DnaVialItem.createStack("tyrannosaurus", 100),
+                "Stores sequenced species DNA and its purity percentage (4-100%). Fresh extractions average 10-25% (rare 4% min / 35% max). Merge matching vials in the Bio-Splicer until you reach 100% to fertilize an egg!",
                 new ProcessDiagram(
                         "Extract in Genetic Lab",
                         List.of(new ItemStack(ModItems.boneChip("tyrannosaurus").get()), new ItemStack(ModItems.EMPTY_VIAL.get())),
                         new ItemStack(ModItems.BIOTECH_FUEL.get()),
-                        List.of(DnaVialItem.createStack("tyrannosaurus", 60))
+                        List.of(DnaVialItem.createStack("tyrannosaurus", 18))
+                )
+        ));
+        itemEntries.add(Entry.processOnly(
+                "Ancient Spore Dish",
+                SporeDishItem.createStack("ginkgo"),
+                "Living prehistoric plant culture isolated in the Genetic Lab from a Fossilized Plant Imprint or Sediment Sample + Petri Dish. Place inside a Botanical Cultivator to grow ancient saplings & ferns!",
+                new ProcessDiagram(
+                        "Extract in Genetic Lab",
+                        List.of(new ItemStack(ModItems.PLANT_FOSSIL.get()), new ItemStack(ModItems.PETRI_DISH.get())),
+                        new ItemStack(ModItems.BIOTECH_FUEL.get()),
+                        List.of(SporeDishItem.createStack("ginkgo"))
                 )
         ));
         itemEntries.add(Entry.processOnly(
                 "Fertilized Dinosaur Egg",
-                FertilizedEggItem.createStack("triceratops", 85),
-                "A living dinosaur embryo ready for the Incubator. Can also be laid by breeding two well-fed opposite-gender adult dinosaurs of the same species!",
+                FertilizedEggItem.createStack("triceratops", 100),
+                "A newly fertilized dinosaur embryo created from 100% Pure DNA + a Host Egg (or laid by breeding two Adults). Place it in the Incubator to warm it up!",
                 new ProcessDiagram(
                         "Fertilize in Bio-Splicer",
-                        List.of(DnaVialItem.createStack("triceratops", 85), new ItemStack(ModItems.HOST_EGG.get())),
+                        List.of(DnaVialItem.createStack("triceratops", 100), new ItemStack(ModItems.HOST_EGG.get())),
                         new ItemStack(ModItems.BIOTECH_FUEL.get()),
-                        List.of(FertilizedEggItem.createStack("triceratops", 85))
+                        List.of(FertilizedEggItem.createStack("triceratops", 100))
+                )
+        ));
+        itemEntries.add(Entry.processOnly(
+                "Incubated Dinosaur Egg",
+                IncubatedEggItem.createStack("velociraptor", 100),
+                "Warm and ready to hatch! Right-click on the ground anywhere in your park to place the 3D egg. It will shake, wobble, and crack over 10 seconds before hatching into a baby Hatchling! (Shift+Right-click to pick it back up safely.)",
+                new ProcessDiagram(
+                        "Warm in Incubator",
+                        List.of(FertilizedEggItem.createStack("velociraptor", 100)),
+                        new ItemStack(ModItems.BIOTECH_FUEL.get()),
+                        List.of(IncubatedEggItem.createStack("velociraptor", 100))
                 )
         ));
         itemEntries.add(Entry.crafted(
@@ -316,12 +391,28 @@ public class FieldJournalScreen extends Screen {
         itemEntries.add(Entry.crafted(
                 "Field Journal",
                 new ItemStack(ModItems.FIELD_JOURNAL.get()),
-                "Your interactive paleontologist's guide. Granted automatically on first world join, and craftable anytime if lost.",
+                "Your interactive paleontologist's guide. Right-click a dino for a live Field Scan, or Shift+Right-click any Prehistorica machine to jump to its guide!",
                 shapeless(new ItemStack(ModItems.FIELD_JOURNAL.get()),
                         Items.BOOK, ModItems.FOSSIL_BONES.get())
         ));
 
-        // --- Category 4: Dinosaurs (all 12 species dynamically) ---
+        // --- Category 4: Prehistoric Flora (Paleobotany!) ---
+        List<Entry> floraEntries = new ArrayList<>();
+        for (PrehistoricFlora flora : PrehistoricFlora.all()) {
+            floraEntries.add(Entry.processOnly(
+                    flora.displayName(),
+                    new ItemStack(flora.outputItem()),
+                    flora.description() + " Herbivorous dinosaurs love grazing near prehistoric flora and slowly recover health and hunger nearby!",
+                    new ProcessDiagram(
+                            "Botanical Cultivator",
+                            List.of(SporeDishItem.createStack(flora.id())),
+                            new ItemStack(ModItems.NUTRIENT_PASTE.get()),
+                            List.of(flora.createCultivatedOutput())
+                    )
+            ));
+        }
+
+        // --- Category 5: Dinosaurs (all 16 species dynamically) ---
         List<Entry> dinoEntries = new ArrayList<>();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             Item spawnEgg = ModItems.allSpawnEggs().get(species.id()).get();
@@ -329,16 +420,18 @@ public class FieldJournalScreen extends Screen {
             dinoEntries.add(Entry.species(species, new ItemStack(spawnEgg), new ItemStack(boneChip)));
         }
 
-        addCategory("Fossils & World", "Excavating bones, amber & dig sites",
+        addCategory("Fossils & World", "Excavating bones, plants & amber",
                 new ItemStack(ModItems.DEEPSLATE_FOSSIL_DEPOSIT.get()), worldEntries);
-        addCategory("Revival Machines", "Fossil Bench to Incubator pipeline",
+        addCategory("Revival Machines", "Bench, Lab, Splicer, Incubator & more",
                 new ItemStack(ModItems.FOSSIL_BENCH.get()), machineEntries);
-        addCategory("Genetics & Gear", "Vials, fuel, host eggs & field kits",
+        addCategory("Genetics & Gear", "Vials, Petri dishes, eggs & kits",
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
-        addCategory("Dinosaurs (" + dinoEntries.size() + ")", "Species stats, diet & imprinting",
+        addCategory("Prehistoric Flora (" + floraEntries.size() + ")", "Revived Jurassic trees & ferns",
+                new ItemStack(ModItems.GINKGO_SAPLING.get()), floraEntries);
+        addCategory("Dinosaurs (" + dinoEntries.size() + ")", "Species stats, sleep & imprinting",
                 new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), dinoEntries);
 
-        // Map all fossil deposit block variants to the Fossiliferous Deposits entry for Shift+Right-Click lookup!
+        // Map all fossil deposit block variants & tree blocks for Shift+Right-Click lookup!
         EntryRef fossilRef = itemToEntry.get(ModItems.FOSSILIFEROUS_DIRT.get());
         if (fossilRef != null) {
             itemToEntry.putIfAbsent(ModItems.FOSSILIFEROUS_SAND.get(), fossilRef);
@@ -479,7 +572,7 @@ public class FieldJournalScreen extends Screen {
         String gender = dino.isFemale() ? "Female" : "Male";
         g.text(this.font, "Gender: " + gender + "  DNA: " + dino.getDnaQuality() + "%", rx, y, COL_INK, false);
         y += 11;
-        g.text(this.font, trimToWidth("Morph: " + dino.getColorVariantName(), PAGE_W - 4), rx, y, COL_INK, false);
+        g.text(this.font, trimToWidth("Morph: " + dino.getColorVariantName() + (dino.isDinoSleeping() ? " (Sleeping)" : ""), PAGE_W - 4), rx, y, COL_INK, false);
         y += 11;
 
         var player = Minecraft.getInstance().player;
@@ -499,7 +592,7 @@ public class FieldJournalScreen extends Screen {
         g.text(this.font, "Diet (" + sp.diet().name() + "):", rx, y, COL_INK_MUTED, false);
         y += 10;
         List<ItemStack> foods = sp.diet() == Diet.PLANTS
-                ? List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.APPLE), new ItemStack(Items.SWEET_BERRIES), new ItemStack(Items.CARROT))
+                ? List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.APPLE), new ItemStack(ModItems.PREHISTORIC_FERN.get()), new ItemStack(Items.CARROT))
                 : sp.diet() == Diet.FISH
                 ? List.of(new ItemStack(Items.SALMON), new ItemStack(Items.COD), new ItemStack(Items.TROPICAL_FISH), new ItemStack(Items.BEEF))
                 : List.of(new ItemStack(Items.BEEF), new ItemStack(Items.PORKCHOP), new ItemStack(Items.MUTTON), new ItemStack(Items.CHICKEN));
@@ -534,38 +627,38 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.7.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.8.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
-        appendWrapped(introLines, "Your guide to excavating fossils, extracting DNA, incubating eggs, and raising prehistoric dinosaurs.", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "Your guide to excavating fossils, reviving dinosaurs & prehistoric flora, and building your park.", PAGE_W - 6, COL_INK);
         introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
         appendWrapped(introLines, "Quick Progression:", PAGE_W - 6, COL_ACCENT);
         appendWrapped(introLines, "1. Mine Fossils & Amber or loot Surface Dig Sites.", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer -> Incubator.", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "3. Hand-feed Hatchlings 3x to imprint them!", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "4. Feed Male + Female Adults to breed eggs.", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer (100% DNA) -> Incubator.", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "3. Place Incubated Eggs in-world to hatch (10s)!", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "4. Use Petri Dishes + Botanical Cultivator to revive Jurassic trees & ferns!", PAGE_W - 6, COL_INK);
 
         leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 46, leftScroll);
 
         // Roster progress bar at bottom left (NEVER overlapped!)
         int barX = bx + LEFT_X;
         int barY = by + BOOK_H - 27;
-        g.text(this.font, "Roster: " + SpeciesRegistry.count() + " Dinosaurs", barX, barY - 10, COL_ACCENT, false);
+        g.text(this.font, "Roster: " + SpeciesRegistry.count() + " Dinos + " + PrehistoricFlora.all().size() + " Flora", barX, barY - 10, COL_ACCENT, false);
         g.fill(barX, barY, barX + PAGE_W, barY + 9, 0xFF583820);
         g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 8, 0xFFE8B23A);
 
-        // Right page: Categories list
+        // Right page: Categories list (compact 26px rows so 5 categories fit cleanly!)
         String header = "Categories";
         g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
-        int startY = by + 43;
+        int startY = by + 38;
         for (int i = 0; i < categories.size(); i++) {
             Category cat = categories.get(i);
-            int rowY = startY + i * 31;
+            int rowY = startY + i * 26;
             int rx = bx + RIGHT_X - 2;
             int rw = PAGE_W + 4;
-            int rh = 27;
+            int rh = 24;
             boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= rowY && mouseY < rowY + rh;
             if (hovered) {
                 g.fill(rx, rowY, rx + rw, rowY + rh, COL_HOVER_BG);
@@ -573,9 +666,9 @@ public class FieldJournalScreen extends Screen {
             } else {
                 g.fill(rx, rowY + rh - 1, rx + rw, rowY + rh, 0x33A88B62);
             }
-            drawInteractiveItem(g, cat.icon, rx + 5, rowY + 5, false);
-            g.text(this.font, cat.name, rx + 26, rowY + 4, hovered ? COL_HOVER_TEXT : COL_INK, false);
-            g.text(this.font, trimToWidth(cat.subtitle, PAGE_W - 26), rx + 26, rowY + 14, COL_INK_MUTED, false);
+            drawInteractiveItem(g, cat.icon, rx + 5, rowY + 4, false);
+            g.text(this.font, cat.name, rx + 25, rowY + 3, hovered ? COL_HOVER_TEXT : COL_INK, false);
+            g.text(this.font, trimToWidth(cat.subtitle, PAGE_W - 25), rx + 25, rowY + 13, COL_INK_MUTED, false);
 
             int idx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {

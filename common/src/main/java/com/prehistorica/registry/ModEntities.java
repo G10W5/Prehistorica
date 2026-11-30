@@ -1,6 +1,7 @@
 package com.prehistorica.registry;
 
 import com.prehistorica.Prehistorica;
+import com.prehistorica.entity.DinoEggEntity;
 import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.platform.Platform;
 import com.prehistorica.species.SpeciesDefinition;
@@ -16,12 +17,22 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public final class ModEntities {
+    public static Supplier<EntityType<DinoEggEntity>> DINO_EGG;
     private static final Map<String, Supplier<EntityType<DinoEntity>>> SPECIES_ENTITIES = new LinkedHashMap<>();
 
     private ModEntities() {
     }
 
     public static void register(Platform platform) {
+        ResourceKey<EntityType<?>> eggKey = ResourceKey.create(Registries.ENTITY_TYPE, Prehistorica.id("dino_egg"));
+        DINO_EGG = platform.register(Registries.ENTITY_TYPE, "dino_egg", () ->
+                EntityType.Builder.<DinoEggEntity>of(DinoEggEntity::new, MobCategory.MISC)
+                        .sized(0.55f, 0.72f)
+                        .clientTrackingRange(8)
+                        .updateInterval(2)
+                        .build(eggKey)
+        );
+
         SPECIES_ENTITIES.clear();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             String id = species.id();

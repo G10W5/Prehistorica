@@ -1,7 +1,12 @@
 package com.prehistorica.registry;
 
 import com.prehistorica.Prehistorica;
+import com.prehistorica.flora.PrehistoricHorsetailBlock;
+import com.prehistorica.flora.PrehistoricLeavesBlock;
+import com.prehistorica.flora.PrehistoricPlantBlock;
+import com.prehistorica.flora.PrehistoricSaplingBlock;
 import com.prehistorica.machine.BioSplicerBlock;
+import com.prehistorica.machine.BotanicalCultivatorBlock;
 import com.prehistorica.machine.FeedingTroughBlock;
 import com.prehistorica.machine.FossilBenchBlock;
 import com.prehistorica.machine.GeneticLabBlock;
@@ -10,9 +15,11 @@ import com.prehistorica.platform.Platform;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -29,7 +36,28 @@ public final class ModBlocks {
     public static Supplier<Block> GENETIC_LAB;
     public static Supplier<Block> BIO_SPLICER;
     public static Supplier<Block> INCUBATOR;
+    public static Supplier<Block> BOTANICAL_CULTIVATOR;
     public static Supplier<Block> FEEDING_TROUGH;
+
+    // Prehistoric Flora — Trees & Plants (v0.8.0)
+    public static Supplier<Block> GINKGO_LOG;
+    public static Supplier<Block> GINKGO_PLANKS;
+    public static Supplier<Block> GINKGO_LEAVES;
+    public static Supplier<Block> GINKGO_SAPLING;
+
+    public static Supplier<Block> ARAUCARIA_LOG;
+    public static Supplier<Block> ARAUCARIA_PLANKS;
+    public static Supplier<Block> ARAUCARIA_LEAVES;
+    public static Supplier<Block> ARAUCARIA_SAPLING;
+
+    public static Supplier<Block> CYCAD_LOG;
+    public static Supplier<Block> CYCAD_PLANKS;
+    public static Supplier<Block> CYCAD_LEAVES;
+    public static Supplier<Block> CYCAD_SAPLING;
+
+    public static Supplier<Block> PREHISTORIC_FERN;
+    public static Supplier<Block> HORSETAIL;
+    public static Supplier<Block> CLUBMOSS;
 
     private ModBlocks() {
     }
@@ -57,8 +85,55 @@ public final class ModBlocks {
         INCUBATOR = registerBlock(platform, "incubator", IncubatorBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
                         .lightLevel(state -> state.getValue(IncubatorBlock.LIT) ? 10 : 0));
+        BOTANICAL_CULTIVATOR = registerBlock(platform, "botanical_cultivator", BotanicalCultivatorBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.2f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(state -> state.getValue(BotanicalCultivatorBlock.LIT) ? 11 : 0));
         FEEDING_TROUGH = registerBlock(platform, "feeding_trough", FeedingTroughBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+
+        // Ginkgo Tree (Golden Jurassic fan leaves & honey timber)
+        GINKGO_LOG = registerBlock(platform, "ginkgo_log", RotatedPillarBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(2.0f).sound(SoundType.WOOD).ignitedByLava());
+        GINKGO_PLANKS = registerBlock(platform, "ginkgo_planks", Block::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava());
+        GINKGO_LEAVES = registerBlock(platform, "ginkgo_leaves", PrehistoricLeavesBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.2f).randomTicks().sound(SoundType.GRASS)
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
+                        .ignitedByLava().pushReaction(PushReaction.DESTROY));
+        GINKGO_SAPLING = registerBlock(platform, "ginkgo_sapling", props -> new PrehistoricSaplingBlock("ginkgo", props),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+
+        // Araucaria / Monkey Puzzle Tree (Tall tiered Jurassic conifer & redwood planks)
+        ARAUCARIA_LOG = registerBlock(platform, "araucaria_log", RotatedPillarBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).strength(2.2f).sound(SoundType.WOOD).ignitedByLava());
+        ARAUCARIA_PLANKS = registerBlock(platform, "araucaria_planks", Block::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava());
+        ARAUCARIA_LEAVES = registerBlock(platform, "araucaria_leaves", PrehistoricLeavesBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2f).randomTicks().sound(SoundType.GRASS)
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
+                        .ignitedByLava().pushReaction(PushReaction.DESTROY));
+        ARAUCARIA_SAPLING = registerBlock(platform, "araucaria_sapling", props -> new PrehistoricSaplingBlock("araucaria", props),
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+
+        // Cycad Palm (Armored tropical Mesozoic palm trunk & lush fronds)
+        CYCAD_LOG = registerBlock(platform, "cycad_log", RotatedPillarBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2.0f).sound(SoundType.WOOD).ignitedByLava());
+        CYCAD_PLANKS = registerBlock(platform, "cycad_planks", Block::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava());
+        CYCAD_LEAVES = registerBlock(platform, "cycad_leaves", PrehistoricLeavesBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.2f).randomTicks().sound(SoundType.GRASS)
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
+                        .ignitedByLava().pushReaction(PushReaction.DESTROY));
+        CYCAD_SAPLING = registerBlock(platform, "cycad_sapling", props -> new PrehistoricSaplingBlock("cycad", props),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+
+        // Prehistoric Ground Plants
+        PREHISTORIC_FERN = registerBlock(platform, "prehistoric_fern", PrehistoricPlantBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+        HORSETAIL = registerBlock(platform, "horsetail", PrehistoricHorsetailBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+        CLUBMOSS = registerBlock(platform, "clubmoss", PrehistoricPlantBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     }
 
     private static Supplier<Block> registerBlock(Platform platform, String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {

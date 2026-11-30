@@ -1,9 +1,11 @@
 package com.prehistorica.fabric;
 
 import com.prehistorica.Prehistorica;
+import com.prehistorica.entity.client.DinoEggGeoRenderer;
 import com.prehistorica.entity.client.DinoGeoRenderer;
 import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
+import com.prehistorica.machine.BotanicalCultivatorMenu;
 import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
@@ -22,6 +24,7 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
         Prehistorica.setFieldJournalDinoOpener((hand, dino) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino)));
         Prehistorica.setFieldJournalItemOpener((hand, item) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item)));
 
+        EntityRenderers.register(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
         ModEntities.allSpecies().forEach((speciesId, entityType) ->
                 EntityRenderers.register(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
         );
@@ -34,5 +37,7 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
                 ModMenus.BIO_SPLICER.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
         MenuScreens.<IncubatorMenu, PrehistoricaMachineScreen<IncubatorMenu>>register(
                 ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, true));
+        MenuScreens.<BotanicalCultivatorMenu, PrehistoricaMachineScreen<BotanicalCultivatorMenu>>register(
+                ModMenus.BOTANICAL_CULTIVATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, false));
     }
 }

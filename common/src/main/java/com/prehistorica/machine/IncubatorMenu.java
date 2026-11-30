@@ -10,17 +10,18 @@ import net.minecraft.world.inventory.SimpleContainerData;
 
 public class IncubatorMenu extends PrehistoricaMachineMenu {
     public IncubatorMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new SimpleContainer(2), new SimpleContainerData(4));
+        this(containerId, playerInventory, new SimpleContainer(IncubatorBlockEntity.TOTAL_SLOTS), new SimpleContainerData(4));
     }
 
     public IncubatorMenu(int containerId, Inventory playerInventory, Container container, ContainerData data) {
-        super(ModMenus.INCUBATOR.get(), containerId, playerInventory, container, data, 2);
+        super(ModMenus.INCUBATOR.get(), containerId, playerInventory, container, data, IncubatorBlockEntity.TOTAL_SLOTS);
     }
 
     @Override
     protected void addMachineSlots() {
-        addSlot(new PredicateSlot(container, IncubatorBlockEntity.SLOT_EGG, 80, 17,
+        addSlot(new PredicateSlot(container, IncubatorBlockEntity.SLOT_EGG, 56, 17,
                 stack -> stack.is(ModItems.FERTILIZED_EGG.get())));
-        addSlot(new FuelSlot(container, IncubatorBlockEntity.SLOT_FUEL, 80, 53));
+        addSlot(new FuelSlot(container, IncubatorBlockEntity.SLOT_FUEL, 56, 53));
+        addSlot(new OutputSlot(container, IncubatorBlockEntity.SLOT_OUTPUT, 116, 35));
     }
 }

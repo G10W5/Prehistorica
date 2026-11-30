@@ -49,17 +49,17 @@ public class DnaVialItem extends Item {
         }
         SpeciesDefinition def = SpeciesRegistry.byId(data.speciesId());
         String speciesName = def != null ? def.displayName() : data.speciesId();
-        ChatFormatting qualityColor = data.quality() >= 85 ? ChatFormatting.GREEN
-                : data.isViable() ? ChatFormatting.YELLOW : ChatFormatting.RED;
+        ChatFormatting qualityColor = data.isViable() ? ChatFormatting.GREEN
+                : data.quality() >= 50 ? ChatFormatting.YELLOW : ChatFormatting.RED;
 
         tooltip.accept(Component.literal("Species: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(speciesName).withStyle(ChatFormatting.AQUA)));
         tooltip.accept(Component.literal("Purity: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(data.quality() + "%").withStyle(qualityColor)));
         if (data.isViable()) {
-            tooltip.accept(Component.literal("Viable! Combine with Host Egg + Nutrient Paste").withStyle(ChatFormatting.GREEN));
+            tooltip.accept(Component.literal("100% Pure! Splice with a Host Egg in Bio-Splicer").withStyle(ChatFormatting.GREEN));
         } else {
-            tooltip.accept(Component.literal("Needs >= 50% purity in Bio-Splicer").withStyle(ChatFormatting.GOLD));
+            tooltip.accept(Component.literal("Merge matching vials in Bio-Splicer to reach 100%").withStyle(ChatFormatting.GOLD));
         }
     }
 }

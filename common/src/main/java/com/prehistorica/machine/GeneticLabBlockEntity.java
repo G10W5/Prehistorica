@@ -1,12 +1,15 @@
 package com.prehistorica.machine;
 
+import com.prehistorica.flora.PrehistoricFlora;
 import com.prehistorica.item.DnaVialItem;
+import com.prehistorica.item.SporeDishItem;
 import com.prehistorica.registry.ModBlockEntities;
 import com.prehistorica.registry.ModItems;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -38,19 +41,59 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.is(ModItems.SEDIMENT_SAMPLE.get()) || stack.is(ModItems.AMBER_CHUNK.get())) {
+        if (stack.is(ModItems.SEDIMENT_SAMPLE.get())
+                || stack.is(ModItems.AMBER_CHUNK.get())
+                || stack.is(ModItems.PLANT_FOSSIL.get())) {
             return true;
         }
         return ModItems.speciesForBoneChip(stack.getItem()) != null;
     }
 
+    public static boolean isValidContainer(ItemStack stack) {
+        return stack.is(ModItems.EMPTY_VIAL.get()) || stack.is(ModItems.PETRI_DISH.get());
+    }
+
+    private boolean isPlantExtraction(ItemStack sample, ItemStack container) {
+        return container.is(ModItems.PETRI_DISH.get())
+                && (sample.is(ModItems.PLANT_FOSSIL.get()) || sample.is(ModItems.SEDIMENT_SAMPLE.get()));
+    }
+
+    private boolean isDinoExtraction(ItemStack sample, ItemStack container) {
+        return container.is(ModItems.EMPTY_VIAL.get())
+                && (sample.is(ModItems.SEDIMENT_SAMPLE.get())
+                || sample.is(ModItems.AMBER_CHUNK.get())
+                || ModItems.speciesForBoneChip(sample.getItem()) != null);
+    }
+
+    /**
+     * Weighted DNA purity roll:
+     *   - 82% typical:       10% - 25% (bell-centered around ~17%)
+     *   -  8% rare degraded:  4% -  9%
+     *   - 10% rare pristine: 26% - 35%
+     * Amber chunks grant +4% bonus (clamped 4..35%), Sediment leans -2% (clamped 4..35%).
+     */
+    private static int rollBalancedDnaPurity(RandomSource random, int modifier) {
+        float bucket = random.nextFloat();
+        int base;
+        if (bucket < 0.08f) {
+            base = 4 + random.nextInt(6); // rare low: 4..9%
+        } else if (bucket < 0.90f) {
+            // Triangular bell curve over 10..25% (average 17.5%)
+            base = 10 + random.nextInt(9) + random.nextInt(8);
+        } else {
+            base = 26 + random.nextInt(10); // rare high: 26..35%
+        }
+        return Mth.clamp(base + modifier, 4, 35);
+    }
+
     @Override
     protected boolean canProcess() {
         ItemStack sample = items.get(SLOT_SAMPLE);
-        ItemStack vial = items.get(SLOT_VIAL);
-        return isValidSample(sample)
-                && vial.is(ModItems.EMPTY_VIAL.get())
-                && hasEmptySlotInRange(SLOT_OUT_START, SLOT_OUT_COUNT);
+        ItemStack container = items.get(SLOT_VIAL);
+        if (!hasEmptySlotInRange(SLOT_OUT_START, SLOT_OUT_COUNT)) {
+            return false;
+        }
+        return isDinoExtraction(sample, container) || isPlantExtraction(sample, container);
     }
 
     @Override
@@ -59,31 +102,39 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
             return;
         }
         ItemStack sample = items.get(SLOT_SAMPLE);
-        ItemStack vial = items.get(SLOT_VIAL);
+        ItemStack container = items.get(SLOT_VIAL);
         if (!canProcess()) {
             return;
         }
 
         RandomSource random = level.getRandom();
+        if (isPlantExtraction(sample, container)) {
+            PrehistoricFlora flora = PrehistoricFlora.random(random);
+            sample.shrink(1);
+            container.shrink(1);
+            insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, SporeDishItem.createStack(flora.id()));
+            return;
+        }
+
         String boneSpecies = ModItems.speciesForBoneChip(sample.getItem());
         String speciesId;
         int quality;
 
         if (boneSpecies != null) {
             speciesId = boneSpecies;
-            quality = 35 + random.nextInt(31); // 35..65%
+            quality = rollBalancedDnaPurity(random, 0);
         } else {
             List<SpeciesDefinition> all = new ArrayList<>(SpeciesRegistry.all());
             speciesId = all.get(random.nextInt(all.size())).id();
             if (sample.is(ModItems.AMBER_CHUNK.get())) {
-                quality = 55 + random.nextInt(31); // 55..85%
+                quality = rollBalancedDnaPurity(random, 4);
             } else {
-                quality = 30 + random.nextInt(31); // 30..60%
+                quality = rollBalancedDnaPurity(random, -2);
             }
         }
 
         sample.shrink(1);
-        vial.shrink(1);
+        container.shrink(1);
         insertIntoRange(SLOT_OUT_START, SLOT_OUT_COUNT, DnaVialItem.createStack(speciesId, quality));
     }
 

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,has_plant=false,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator"
+    },
+    "facing=north,has_plant=true,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator_plant"
+    },
+    "facing=north,has_plant=false,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_on"
+    },
+    "facing=north,has_plant=true,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_plant_on"
+    },
+    "facing=east,has_plant=false,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator",
+      "y": 90
+    },
+    "facing=east,has_plant=true,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator_plant",
+      "y": 90
+    },
+    "facing=east,has_plant=false,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_on",
+      "y": 90
+    },
+    "facing=east,has_plant=true,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_plant_on",
+      "y": 90
+    },
+    "facing=south,has_plant=false,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator",
+      "y": 180
+    },
+    "facing=south,has_plant=true,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator_plant",
+      "y": 180
+    },
+    "facing=south,has_plant=false,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_on",
+      "y": 180
+    },
+    "facing=south,has_plant=true,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_plant_on",
+      "y": 180
+    },
+    "facing=west,has_plant=false,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator",
+      "y": 270
+    },
+    "facing=west,has_plant=true,lit=false": {
+      "model": "prehistorica:block/botanical_cultivator_plant",
+      "y": 270
+    },
+    "facing=west,has_plant=false,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_on",
+      "y": 270
+    },
+    "facing=west,has_plant=true,lit=true": {
+      "model": "prehistorica:block/botanical_cultivator_plant_on",
+      "y": 270
+    }
+  }
+}

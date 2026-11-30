@@ -1,14 +1,17 @@
 package com.prehistorica.registry;
 
+import com.mojang.serialization.Codec;
 import com.prehistorica.genetic.DnaData;
 import com.prehistorica.platform.Platform;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 import java.util.function.Supplier;
 
 public final class ModDataComponents {
     public static Supplier<DataComponentType<DnaData>> DNA_DATA;
+    public static Supplier<DataComponentType<String>> PLANT_SPECIES;
 
     private ModDataComponents() {
     }
@@ -18,6 +21,12 @@ public final class ModDataComponents {
                 DataComponentType.<DnaData>builder()
                         .persistent(DnaData.CODEC)
                         .networkSynchronized(DnaData.STREAM_CODEC)
+                        .build()
+        );
+        PLANT_SPECIES = platform.register(Registries.DATA_COMPONENT_TYPE, "plant_species", () ->
+                DataComponentType.<String>builder()
+                        .persistent(Codec.STRING)
+                        .networkSynchronized(ByteBufCodecs.STRING_UTF8)
                         .build()
         );
     }

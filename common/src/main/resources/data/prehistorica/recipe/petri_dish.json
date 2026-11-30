@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    " N "
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "prehistorica:petri_dish",
+    "count": 4
+  }
+}

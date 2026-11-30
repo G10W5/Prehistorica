@@ -46,7 +46,7 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         }
 
         // Fuel bar (amber/green biotech glow)
-        int fuelX = incubatorLayout ? x + 81 : x + 45;
+        int fuelX = incubatorLayout ? x + 57 : x + 45;
         int fuelY = y + 36;
         graphics.fill(fuelX, fuelY, fuelX + 14, fuelY + 14, 0xFF2B2B2B);
         if (this.menu.isLit()) {
@@ -57,15 +57,15 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         // Progress bar
         float progress = this.menu.getWorkProgress();
         if (incubatorLayout) {
-            int barX = x + 106;
-            int barY = y + 22;
-            graphics.fill(barX, barY, barX + 54, barY + 10, 0xFF2B2B2B);
-            int w = Math.round(progress * 52.0f);
+            int barX = x + 78;
+            int barY = y + 38;
+            graphics.fill(barX, barY, barX + 32, barY + 10, 0xFF2B2B2B);
+            int w = Math.round(progress * 30.0f);
             if (w > 0) {
                 graphics.fill(barX + 1, barY + 1, barX + 1 + w, barY + 9, 0xFFE6B422);
             }
             String pct = Math.round(progress * 100.0f) + "%";
-            graphics.text(this.font, pct, barX + 16, barY + 14, 0xFF404040, false);
+            graphics.text(this.font, pct, barX + 5, barY - 12, 0xFF404040, false);
         } else {
             int barX = x + 76;
             int barY = y + 38;
