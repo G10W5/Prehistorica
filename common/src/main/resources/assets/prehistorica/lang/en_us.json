@@ -157,5 +157,9 @@
   "item.prehistorica.petri_dish": "Petri Dish",
   "item.prehistorica.spore_dish": "Ancient Spore Dish",
   "item.prehistorica.incubated_egg": "Incubated Dinosaur Egg",
-  "entity.prehistorica.dino_egg": "Hatching Dinosaur Egg"
+  "entity.prehistorica.dino_egg": "Hatching Dinosaur Egg",
+  "itemGroup.prehistorica.machines": "Prehistorica: World & Machines",
+  "itemGroup.prehistorica.flora": "Prehistorica: Prehistoric Flora",
+  "itemGroup.prehistorica.genetics": "Prehistorica: Genetics & Eggs",
+  "itemGroup.prehistorica.dinosaurs": "Prehistorica: Dinosaurs"
 }

@@ -426,9 +426,9 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.FOSSIL_BENCH.get()), machineEntries);
         addCategory("Genetics & Gear", "Vials, Petri dishes, eggs & kits",
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
-        addCategory("Prehistoric Flora (" + floraEntries.size() + ")", "Revived Jurassic trees & ferns",
+        addCategory("Prehistoric Flora", "Revived Jurassic trees & ferns",
                 new ItemStack(ModItems.GINKGO_SAPLING.get()), floraEntries);
-        addCategory("Dinosaurs (" + dinoEntries.size() + ")", "Species stats, sleep & imprinting",
+        addCategory("Dinosaurs", "Species stats, sleep & imprinting",
                 new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), dinoEntries);
 
         // Map all fossil deposit block variants & tree blocks for Shift+Right-Click lookup!
@@ -627,7 +627,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.8.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.8.1", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -639,16 +639,21 @@ public class FieldJournalScreen extends Screen {
         appendWrapped(introLines, "3. Place Incubated Eggs in-world to hatch (10s)!", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "4. Use Petri Dishes + Botanical Cultivator to revive Jurassic trees & ferns!", PAGE_W - 6, COL_INK);
 
-        leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 46, leftScroll);
+        leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 44, leftScroll);
 
-        // Roster progress bar at bottom left (NEVER overlapped!)
+        // Compact smaller Roster label neatly aligned inside left page margins!
         int barX = bx + LEFT_X;
-        int barY = by + BOOK_H - 27;
-        g.text(this.font, "Roster: " + SpeciesRegistry.count() + " Dinos + " + PrehistoricFlora.all().size() + " Flora", barX, barY - 10, COL_ACCENT, false);
-        g.fill(barX, barY, barX + PAGE_W, barY + 9, 0xFF583820);
-        g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 8, 0xFFE8B23A);
+        int barY = by + BOOK_H - 25;
+        String rosterLabel = "Roster: " + SpeciesRegistry.count() + " Dinosaurs  |  " + PrehistoricFlora.all().size() + " Flora";
+        g.pose().pushMatrix();
+        g.pose().translate(barX, barY - 9);
+        g.pose().scale(0.80f, 0.80f);
+        g.text(this.font, rosterLabel, 0, 0, COL_ACCENT, false);
+        g.pose().popMatrix();
+        g.fill(barX, barY, barX + PAGE_W, barY + 8, 0xFF583820);
+        g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 7, 0xFFE8B23A);
 
-        // Right page: Categories list (compact 26px rows so 5 categories fit cleanly!)
+        // Right page: Categories list (compact 26px rows + smooth left-right marquee on hover!)
         String header = "Categories";
         g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
@@ -667,8 +672,9 @@ public class FieldJournalScreen extends Screen {
                 g.fill(rx, rowY + rh - 1, rx + rw, rowY + rh, 0x33A88B62);
             }
             drawInteractiveItem(g, cat.icon, rx + 5, rowY + 4, false);
-            g.text(this.font, cat.name, rx + 25, rowY + 3, hovered ? COL_HOVER_TEXT : COL_INK, false);
-            g.text(this.font, trimToWidth(cat.subtitle, PAGE_W - 25), rx + 25, rowY + 13, COL_INK_MUTED, false);
+            int textMaxW = PAGE_W - 24;
+            drawMarqueeText(g, cat.name, rx + 25, rowY + 3, textMaxW, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
+            drawMarqueeText(g, cat.subtitle, rx + 25, rowY + 13, textMaxW, COL_INK_MUTED, hovered);
 
             int idx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
@@ -705,7 +711,7 @@ public class FieldJournalScreen extends Screen {
             playPageSound();
         });
 
-        String header = "Entries (" + cat.entries.size() + ")";
+        String header = "Entries";
         g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
         int totalPages = Math.max(1, (cat.entries.size() + ENTRIES_PER_PAGE - 1) / ENTRIES_PER_PAGE);
@@ -725,7 +731,7 @@ public class FieldJournalScreen extends Screen {
                 g.fill(rx, rowY, rx + rw, rowY + rh, COL_HOVER_BG);
             }
             drawInteractiveItem(g, e.icon, rx + 2, rowY, false);
-            g.text(this.font, trimToWidth(e.title, PAGE_W - 22), rx + 21, rowY + 4, hovered ? COL_HOVER_TEXT : COL_INK, false);
+            drawMarqueeText(g, e.title, rx + 21, rowY + 4, PAGE_W - 21, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
 
             int eIdx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
@@ -1028,6 +1034,39 @@ public class FieldJournalScreen extends Screen {
         }
         g.text(this.font, label, x + 3, y + 2, hovered ? COL_HOVER_TEXT : COL_INK_MUTED, false);
         clickZones.add(new ClickZone(x, y, w, h, onClick));
+    }
+
+    private void drawMarqueeText(GuiGraphicsExtractor g, String text, int x, int y, int maxWidth, int color, boolean hovered) {
+        int textW = this.font.width(text);
+        if (textW <= maxWidth) {
+            g.text(this.font, text, x, y, color, false);
+            return;
+        }
+        if (!hovered) {
+            g.text(this.font, trimToWidth(text, maxWidth), x, y, color, false);
+            return;
+        }
+        int overflow = textW - maxWidth + 4;
+        // Smooth ping-pong left <-> right marquee with gentle 0.6s pause at both ends!
+        double speedPxPerSec = 26.0;
+        double moveSec = Math.max(0.8, overflow / speedPxPerSec);
+        double pauseSec = 0.6;
+        double halfCycle = pauseSec + moveSec + pauseSec;
+        double t = ((System.currentTimeMillis() % Math.round(halfCycle * 2000.0)) / 1000.0);
+        double frac;
+        if (t < halfCycle) {
+            frac = Mth.clamp((t - pauseSec) / moveSec, 0.0, 1.0);
+        } else {
+            double t2 = t - halfCycle;
+            frac = 1.0 - Mth.clamp((t2 - pauseSec) / moveSec, 0.0, 1.0);
+        }
+        // Cosine ease-in-out for buttery smooth turning at each end
+        double eased = 0.5 - 0.5 * Math.cos(frac * Math.PI);
+        int offset = (int) Math.round(eased * overflow);
+
+        g.enableScissor(x, y - 1, x + maxWidth, y + 10);
+        g.text(this.font, text, x - offset, y, color, false);
+        g.disableScissor();
     }
 
     private String trimToWidth(String text, int maxWidth) {

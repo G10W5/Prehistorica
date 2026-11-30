@@ -94,6 +94,8 @@ public class DinoEntity extends Animal implements GeoEntity {
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SLEEPING =
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_LANDED =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Number of natural color morphs every species ships with (textures: id.png, id_v1.png .. id_v3.png). */
     public static final int COLOR_VARIANT_COUNT = 4;
@@ -141,6 +143,7 @@ public class DinoEntity extends Animal implements GeoEntity {
     private int hungerTickCounter = 0;
     private int sleepCheckCounter = 0;
     private int floraGrazeCounter = 0;
+    private int flightStateTicks = 320;
 
     public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
         super(type, level);
@@ -215,6 +218,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         builder.define(DATA_ATTACK_TICKS, 0);
         builder.define(DATA_COLOR_VARIANT, 0);
         builder.define(DATA_SLEEPING, false);
+        builder.define(DATA_LANDED, false);
     }
 
     @Override
@@ -235,6 +239,7 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         } else if (loco == Locomotion.FLYING) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(3, new DinoLandAndPerchGoal(this, 1.05));
             this.goalSelector.addGoal(4, new DinoSeekTroughGoal(this, 1.05));
             this.goalSelector.addGoal(5, new DinoSoarGoal(this, 1.1));
             this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
@@ -400,19 +405,48 @@ public class DinoEntity extends Animal implements GeoEntity {
                 }
             }
 
+            // Flying dinosaur soar <-> land/perch cycle (lands periodically to rest, and ALWAYS lands at night to sleep!)
+            if (species.locomotion() == Locomotion.FLYING) {
+                boolean sleepTime = isSleepTime();
+                if (getTarget() != null || getLastHurtByMob() != null) {
+                    if (isDinoLanded()) {
+                        takeOffFlying();
+                    }
+                } else if (isDinoLanded()) {
+                    this.setNoGravity(false);
+                    if (!sleepTime && !isDinoSitting()) {
+                        flightStateTicks--;
+                        if (flightStateTicks <= 0) {
+                            takeOffFlying();
+                        }
+                    }
+                } else {
+                    if (!sleepTime) {
+                        flightStateTicks--;
+                    }
+                }
+            }
+
             // Natural circadian sleeping (diurnal at night, nocturnal ambush hunters midday!)
             if (isDinoSleeping()) {
                 if (getTarget() != null || getLastHurtByMob() != null || getHunger() < 20 || isInLove()) {
                     setDinoSleeping(false);
                 } else {
                     this.getNavigation().stop();
-                    if (this.tickCount % 50 == 0 && this.level() instanceof ServerLevel serverLevel) {
-                        if (getHealth() < getMaxHealth()) {
+                    if (species.locomotion() == Locomotion.FLYING) {
+                        this.setNoGravity(false);
+                    }
+                    if (this.tickCount % 22 == 0 && this.level() instanceof ServerLevel serverLevel) {
+                        if (this.tickCount % 66 == 0 && getHealth() < getMaxHealth()) {
                             heal(0.5f);
                         }
-                        serverLevel.sendParticles(ParticleTypes.CLOUD,
-                                getX(), getY() + Math.max(0.4, getBbHeight() * 0.45), getZ(),
-                                1, 0.12, 0.05, 0.12, 0.008);
+                        double yawRad = Math.toRadians(this.yBodyRot + 90.0);
+                        double fwd = Math.min(1.6, this.getBbWidth() * 0.45);
+                        double zx = getX() + Math.cos(yawRad) * fwd;
+                        double zz = getZ() + Math.sin(yawRad) * fwd;
+                        double zy = getY() + Math.max(0.55, getBbHeight() * 0.65);
+                        serverLevel.sendParticles(com.prehistorica.registry.ModParticles.SLEEP_ZZZ.get(),
+                                zx, zy, zz, 1, 0.14, 0.06, 0.14, 0.01);
                     }
                 }
             }
@@ -452,6 +486,36 @@ public class DinoEntity extends Animal implements GeoEntity {
                 || "carnotaurus".equals(speciesId);
     }
 
+    public boolean isSleepTime() {
+        long timeOfDay = this.level().getOverworldClockTime() % 24000L;
+        if (isNocturnal()) {
+            return timeOfDay >= 3000L && timeOfDay <= 10500L;
+        }
+        return timeOfDay >= 13000L && timeOfDay <= 23000L;
+    }
+
+    public boolean shouldSeekLanding() {
+        return species.locomotion() == Locomotion.FLYING
+                && !isDinoLanded()
+                && getTarget() == null
+                && (isSleepTime() || isDinoSitting() || flightStateTicks <= 0);
+    }
+
+    public void landOnGround() {
+        setDinoLanded(true);
+        this.setNoGravity(false);
+        this.getNavigation().stop();
+        this.flightStateTicks = 320 + this.random.nextInt(260); // Perch 16-29s (or all night!)
+    }
+
+    public void takeOffFlying() {
+        setDinoLanded(false);
+        setDinoSleeping(false);
+        this.setNoGravity(true);
+        this.flightStateTicks = 440 + this.random.nextInt(320); // Soar 22-38s
+        this.setDeltaMovement(this.getDeltaMovement().x, 0.34, this.getDeltaMovement().z);
+    }
+
     private boolean shouldSleepNow() {
         if (getTarget() != null || getLastHurtByMob() != null || getHunger() < 25 || isInLove()) {
             return false;
@@ -460,17 +524,13 @@ public class DinoEntity extends Animal implements GeoEntity {
         if (loco == Locomotion.LAND && (!this.onGround() || this.isInWater())) {
             return false;
         }
-        if (loco == Locomotion.FLYING && !this.onGround()) {
+        if (loco == Locomotion.FLYING && (!this.onGround() || this.isInWater())) {
             return false;
         }
         if (loco == Locomotion.AQUATIC && !this.isInWater()) {
             return false;
         }
-        long timeOfDay = this.level().getOverworldClockTime() % 24000L;
-        if (isNocturnal()) {
-            return timeOfDay >= 3000L && timeOfDay <= 10500L;
-        }
-        return timeOfDay >= 13000L && timeOfDay <= 23000L;
+        return isSleepTime();
     }
 
     private boolean isNearPrehistoricFlora() {
@@ -493,6 +553,9 @@ public class DinoEntity extends Animal implements GeoEntity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (isDinoSleeping()) {
             setDinoSleeping(false);
+        }
+        if (species.locomotion() == Locomotion.FLYING && isDinoLanded()) {
+            takeOffFlying();
         }
         return super.hurtServer(level, source, amount);
     }
@@ -787,6 +850,14 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.entityData.set(DATA_SLEEPING, sleeping);
     }
 
+    public boolean isDinoLanded() {
+        return this.entityData.get(DATA_LANDED);
+    }
+
+    public void setDinoLanded(boolean landed) {
+        this.entityData.set(DATA_LANDED, landed);
+    }
+
     // --- Color morphs (4 natural skins per species) ---
 
     private static final java.util.Map<String, String[]> MORPH_NAMES = java.util.Map.ofEntries(
@@ -836,6 +907,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         output.putString("OwnerUuid", getOwnerUuidString());
         output.putBoolean("DinoSitting", isDinoSitting());
         output.putBoolean("DinoSleeping", isDinoSleeping());
+        output.putBoolean("DinoLanded", isDinoLanded());
         output.putInt("ColorVariant", getColorVariant());
     }
 
@@ -853,6 +925,10 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.entityData.set(DATA_OWNER_UUID, input.getString("OwnerUuid").orElse(""));
         setDinoSitting(input.getBooleanOr("DinoSitting", false));
         setDinoSleeping(input.getBooleanOr("DinoSleeping", false));
+        setDinoLanded(input.getBooleanOr("DinoLanded", false));
+        if (isDinoLanded()) {
+            this.setNoGravity(false);
+        }
         setColorVariant(input.getIntOr("ColorVariant", getColorVariant()));
         refreshDimensions();
     }
@@ -870,6 +946,9 @@ public class DinoEntity extends Animal implements GeoEntity {
             }
             Locomotion loco = this.species.locomotion();
             if (loco == Locomotion.FLYING) {
+                if (this.isDinoLanded() && this.onGround()) {
+                    return state.setAndContinue(this.idleAnim);
+                }
                 if (state.isMoving() || !this.onGround()) {
                     return state.setAndContinue(this.walkAnim);
                 }
@@ -930,6 +1009,112 @@ public class DinoEntity extends Animal implements GeoEntity {
         }
     }
 
+    // --- Flying Dinosaur Land & Ground Perch Goal (descends to ground to rest & sleep!) ---
+
+    private static final class DinoLandAndPerchGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        @Nullable
+        private BlockPos perchPos;
+        private int descendTicks;
+
+        DinoLandAndPerchGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (dino.isDinoSleeping() || dino.getTarget() != null) {
+                return false;
+            }
+            if (dino.isDinoLanded()) {
+                return true; // Hold ground perch calmly until takeoff timer expires!
+            }
+            if (!dino.shouldSeekLanding()) {
+                return false;
+            }
+            this.perchPos = findLandingSpot();
+            return this.perchPos != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (dino.isDinoSleeping() || dino.getTarget() != null) {
+                return false;
+            }
+            if (dino.isDinoLanded()) {
+                return dino.isSleepTime() || dino.isDinoSitting() || dino.flightStateTicks > 0;
+            }
+            return perchPos != null && descendTicks < 180;
+        }
+
+        @Override
+        public void start() {
+            descendTicks = 0;
+            if (!dino.isDinoLanded() && perchPos != null) {
+                dino.getNavigation().moveTo(perchPos.getX() + 0.5, perchPos.getY() + 0.2, perchPos.getZ() + 0.5, speedModifier);
+            }
+        }
+
+        @Override
+        public void tick() {
+            if (dino.isDinoLanded()) {
+                dino.getNavigation().stop();
+                dino.setNoGravity(false);
+                return;
+            }
+            descendTicks++;
+            if (dino.onGround() && !dino.isInWater()) {
+                dino.landOnGround();
+                return;
+            }
+            if (perchPos != null) {
+                double dx = (perchPos.getX() + 0.5) - dino.getX();
+                double dz = (perchPos.getZ() + 0.5) - dino.getZ();
+                double dy = perchPos.getY() - dino.getY();
+                double horizDistSq = dx * dx + dz * dz;
+                if (horizDistSq < 9.0) {
+                    // Directly over landing spot: gently drop with gravity onto the ground!
+                    dino.getNavigation().stop();
+                    dino.setNoGravity(false);
+                    Vec3 vel = dino.getDeltaMovement();
+                    dino.setDeltaMovement(vel.x * 0.75 + dx * 0.04, Math.max(-0.18, Math.min(-0.08, dy * 0.12)), vel.z * 0.75 + dz * 0.04);
+                } else if (descendTicks % 15 == 0) {
+                    dino.getNavigation().moveTo(perchPos.getX() + 0.5, perchPos.getY() + 0.2, perchPos.getZ() + 0.5, speedModifier);
+                }
+            }
+        }
+
+        @Override
+        public void stop() {
+            perchPos = null;
+        }
+
+        @Nullable
+        private BlockPos findLandingSpot() {
+            var rand = dino.getRandom();
+            BlockPos origin = dino.blockPosition();
+            for (int attempt = 0; attempt < 16; attempt++) {
+                int dx = attempt == 0 ? 0 : rand.nextInt(19) - 9;
+                int dz = attempt == 0 ? 0 : rand.nextInt(19) - 9;
+                int tx = origin.getX() + dx;
+                int tz = origin.getZ() + dz;
+                int surfaceY = dino.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+                BlockPos ground = new BlockPos(tx, surfaceY - 1, tz);
+                BlockPos above = new BlockPos(tx, surfaceY, tz);
+                if (dino.level().getBlockState(ground).isSolid()
+                        && dino.level().getFluidState(ground).isEmpty()
+                        && dino.level().getFluidState(above).isEmpty()
+                        && dino.level().isEmptyBlock(above)) {
+                    return above;
+                }
+            }
+            return null;
+        }
+    }
+
     // --- Aerial Soaring Goal (Pteranodon, Quetzalcoatlus) ---
 
     private static final class DinoSoarGoal extends Goal {
@@ -945,7 +1130,7 @@ public class DinoEntity extends Animal implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            if (dino.isDinoSitting() || dino.getTarget() != null) {
+            if (dino.isDinoSitting() || dino.isDinoLanded() || dino.shouldSeekLanding() || dino.getTarget() != null) {
                 return false;
             }
             if (!dino.getNavigation().isDone()) {
@@ -960,7 +1145,7 @@ public class DinoEntity extends Animal implements GeoEntity {
 
         @Override
         public boolean canContinueToUse() {
-            return !dino.getNavigation().isDone() && !dino.isDinoSitting() && dino.getTarget() == null;
+            return !dino.getNavigation().isDone() && !dino.isDinoSitting() && !dino.isDinoLanded() && !dino.shouldSeekLanding() && dino.getTarget() == null;
         }
 
         @Override

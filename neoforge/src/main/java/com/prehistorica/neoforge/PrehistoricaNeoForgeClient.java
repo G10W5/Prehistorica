@@ -3,6 +3,7 @@ package com.prehistorica.neoforge;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.client.DinoEggGeoRenderer;
 import com.prehistorica.entity.client.DinoGeoRenderer;
+import com.prehistorica.entity.client.SleepZzzParticle;
 import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
 import com.prehistorica.machine.BotanicalCultivatorMenu;
@@ -12,6 +13,7 @@ import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
+import com.prehistorica.registry.ModParticles;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,6 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 @EventBusSubscriber(modid = Prehistorica.MOD_ID, value = Dist.CLIENT)
 public final class PrehistoricaNeoForgeClient {
@@ -30,6 +33,11 @@ public final class PrehistoricaNeoForgeClient {
         Prehistorica.setFieldJournalOpener(hand -> Minecraft.getInstance().setScreen(new FieldJournalScreen(hand)));
         Prehistorica.setFieldJournalDinoOpener((hand, dino) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino)));
         Prehistorica.setFieldJournalItemOpener((hand, item) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item)));
+    }
+
+    @SubscribeEvent
+    public static void onRegisterParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
     }
 
     @SubscribeEvent
