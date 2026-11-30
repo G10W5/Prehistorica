@@ -29,13 +29,18 @@ public class FieldJournalItem extends Item {
     }
 
     public static void setOpenVisual(ItemStack stack, boolean open) {
+        setOpenProgress(stack, open ? 0.14f : 0.0f);
+    }
+
+    public static void setOpenProgress(ItemStack stack, float progress) {
         if (stack.isEmpty() || !(stack.getItem() instanceof FieldJournalItem)) {
             return;
         }
-        if (open) {
-            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), List.of(), List.of()));
-        } else {
+        if (progress <= 0.005f) {
             stack.remove(DataComponents.CUSTOM_MODEL_DATA);
+        } else {
+            float clamped = Math.max(0.0f, Math.min(1.0f, progress));
+            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(clamped), List.of(), List.of(), List.of()));
         }
     }
 
@@ -48,7 +53,7 @@ public class FieldJournalItem extends Item {
             var key = BuiltInRegistries.BLOCK.getKey(block);
             if (key != null && Prehistorica.MOD_ID.equals(key.getNamespace())) {
                 if (level.isClientSide()) {
-                    setOpenVisual(context.getItemInHand(), true);
+                    setOpenProgress(context.getItemInHand(), 0.14f);
                     player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
                     Prehistorica.openFieldJournalForItemClient(context.getHand(), block.asItem());
                 }
@@ -62,7 +67,7 @@ public class FieldJournalItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (target instanceof DinoEntity dino) {
             if (player.level().isClientSide()) {
-                setOpenVisual(stack, true);
+                setOpenProgress(stack, 0.14f);
                 player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForDinoClient(hand, dino);
             }
@@ -74,7 +79,7 @@ public class FieldJournalItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
-            setOpenVisual(player.getItemInHand(hand), true);
+            setOpenProgress(player.getItemInHand(hand), 0.14f);
             player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
             Prehistorica.openFieldJournalClient(hand);
         }

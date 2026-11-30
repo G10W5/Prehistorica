@@ -31,18 +31,23 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class FieldJournalScreen extends Screen {
     private static final Identifier BOOK_TEXTURE = Prehistorica.id("textures/gui/field_journal_book.png");
+    private static final Identifier BOOK_COVER_TEXTURE = Prehistorica.id("textures/gui/field_journal_cover.png");
+    private static final Identifier STAT_ICONS_TEXTURE = Prehistorica.id("textures/gui/field_journal_icons.png");
     private static final int BOOK_W = 312;
     private static final int BOOK_H = 204;
+    private static final int COVER_W = 160;
     private static final int LEFT_X = 16;
     private static final int RIGHT_X = 168;
     private static final int PAGE_W = 124;
     private static final int ENTRIES_PER_PAGE = 7;
+    private static final double OPEN_ANIM_MS = 340.0;
 
     // Warm Paleontology Leather & Amber Palette
     private static final int COL_INK = 0xFF3A2414;
@@ -57,10 +62,13 @@ public class FieldJournalScreen extends Screen {
     private static final int COL_SLOT_BG = 0xFFECDFC0;
 
     private final InteractionHand hand;
+    private final long openStartNanos = System.nanoTime();
     private final List<Category> categories = new ArrayList<>();
     private final Map<Item, EntryRef> itemToEntry = new LinkedHashMap<>();
     private final List<ClickZone> clickZones = new ArrayList<>();
     private final List<HoverStack> hoverStacks = new ArrayList<>();
+    private final List<HoverText> hoverTexts = new ArrayList<>();
+    private final Map<String, MarqueeState> marqueeStates = new HashMap<>();
 
     @Nullable
     private DinoEntity inspectedDino = null;
@@ -103,6 +111,7 @@ public class FieldJournalScreen extends Screen {
         leftMaxScroll = 0;
         rightScroll = 0;
         rightMaxScroll = 0;
+        marqueeStates.clear();
     }
 
     private void playPageSound() {
@@ -111,13 +120,7 @@ public class FieldJournalScreen extends Screen {
 
     @Override
     public void removed() {
-        // Snap the 3D held Field Journal book back to CLOSED when closing the screen!
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            FieldJournalItem.setOpenVisual(player.getItemInHand(this.hand), false);
-            FieldJournalItem.setOpenVisual(player.getMainHandItem(), false);
-            FieldJournalItem.setOpenVisual(player.getOffhandItem(), false);
-        }
+        // FieldJournalAnimator smoothly folds the 3D held book back from open -> closed over ~0.28s!
         super.removed();
     }
 
@@ -465,17 +468,26 @@ public class FieldJournalScreen extends Screen {
     }
 
     // =========================================================================
-    // RENDERING (Warm Saddle-Leather Double-Page Layout + Scrollable Text!)
+    // RENDERING (Smooth Book Opening Animation + Warm Leather Double-Page Layout!)
     // =========================================================================
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         clickZones.clear();
         hoverStacks.clear();
+        hoverTexts.clear();
         leftMaxScroll = 0;
         rightMaxScroll = 0;
 
         int bx = (this.width - BOOK_W) / 2;
         int by = (this.height - BOOK_H) / 2;
+
+        double elapsedMs = (System.nanoTime() - openStartNanos) / 1_000_000.0;
+        float rawT = (float) Mth.clamp(elapsedMs / OPEN_ANIM_MS, 0.0, 1.0);
+        if (rawT < 1.0f) {
+            renderOpeningBookAnimation(graphics, bx, by, rawT);
+            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, bx, by, 0.0f, 0.0f, BOOK_W, BOOK_H, 512, 256);
 
@@ -489,14 +501,77 @@ public class FieldJournalScreen extends Screen {
             renderEntrySpread(graphics, bx, by, mouseX, mouseY);
         }
 
+        boolean showedTip = false;
         for (HoverStack hs : hoverStacks) {
             if (mouseX >= hs.x && mouseX < hs.x + 16 && mouseY >= hs.y && mouseY < hs.y + 16 && !hs.stack.isEmpty()) {
                 graphics.setTooltipForNextFrame(this.font, hs.stack, mouseX, mouseY);
+                showedTip = true;
                 break;
+            }
+        }
+        if (!showedTip) {
+            for (HoverText ht : hoverTexts) {
+                if (mouseX >= ht.x && mouseX < ht.x + ht.w && mouseY >= ht.y && mouseY < ht.y + ht.h) {
+                    graphics.setTooltipForNextFrame(this.font, Component.literal(ht.text), mouseX, mouseY);
+                    break;
+                }
             }
         }
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    }
+
+    /**
+     * Smooth two-phase hardcover opening animation:
+     *   Phase 1 (0.00 -> 0.44): Closed saddle-leather cover rises gently and swings open toward the center spine,
+     *                           gradually revealing the warm parchment right page underneath.
+     *   Phase 2 (0.44 -> 1.00): Left cover & left parchment page unfold smoothly outward from the center spine
+     *                           until the full double-page Field Journal spread snaps crisply into place!
+     */
+    private void renderOpeningBookAnimation(GuiGraphicsExtractor g, int bx, int by, float rawT) {
+        int halfW = BOOK_W / 2;
+        float easeGlobal = 1.0f - (float) Math.pow(1.0f - rawT, 3);
+        float yLift = (1.0f - easeGlobal) * 14.0f;
+
+        if (rawT < 0.44f) {
+            float p = rawT / 0.44f;
+            float easeIn = p * p;
+            // Slide horizontally from centered closed cover -> spine aligned right-side open position
+            float closedCenterX = bx + (BOOK_W - COVER_W) * 0.5f;
+            float spineX = Mth.lerp(easeIn, closedCenterX, (float) (bx + halfW));
+
+            // Right page peeking out behind the lifting front cover
+            g.pose().pushMatrix();
+            g.pose().translate(spineX, by + yLift);
+            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, 0, 0, (float) halfW, 0.0f, halfW, BOOK_H, 512, 256);
+            g.pose().popMatrix();
+
+            // Front leather cover swinging around its left spine hinge (scaleX: 1.0 -> 0.02)
+            float coverScaleX = Math.max(0.02f, 1.0f - easeIn);
+            g.pose().pushMatrix();
+            g.pose().translate(spineX, by + yLift);
+            g.pose().scale(coverScaleX, 1.0f);
+            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_COVER_TEXTURE, 0, 0, 0.0f, 0.0f, COVER_W, BOOK_H, COVER_W, BOOK_H);
+            g.pose().popMatrix();
+        } else {
+            float p = (rawT - 0.44f) / 0.56f;
+            float easeOut = 1.0f - (float) Math.pow(1.0f - p, 3);
+            float spineX = bx + halfW;
+
+            // Stationary right half of the open spread
+            g.pose().pushMatrix();
+            g.pose().translate(spineX, by + yLift);
+            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, 0, 0, (float) halfW, 0.0f, halfW, BOOK_H, 512, 256);
+            g.pose().popMatrix();
+
+            // Left half unfolding smoothly outward from the center spine (scaleX: 0.02 -> 1.0)
+            float leftScaleX = Math.max(0.02f, easeOut);
+            g.pose().pushMatrix();
+            g.pose().translate(spineX, by + yLift);
+            g.pose().scale(leftScaleX, 1.0f);
+            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, -halfW, 0, 0.0f, 0.0f, halfW, BOOK_H, 512, 256);
+            g.pose().popMatrix();
+        }
     }
 
     private void renderDinoInspectSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
@@ -544,26 +619,29 @@ public class FieldJournalScreen extends Screen {
         int barW = PAGE_W - 8;
         int y = by + 38;
 
-        // Health bar
+        // Health bar with Red Heart icon
         float hp = Math.max(0.0f, dino.getHealth());
         float maxHp = Math.max(1.0f, dino.getMaxHealth());
-        g.text(this.font, "Health: " + Math.round(hp) + "/" + Math.round(maxHp), rx, y, COL_INK, false);
+        drawStatIcon(g, 0, 0, rx - 1, y - 1);
+        g.text(this.font, Math.round(hp) + "/" + Math.round(maxHp) + " HP", rx + 12, y, COL_INK, false);
         y += 10;
         drawStatBar(g, rx, y, barW, 6, hp / maxHp, 0xFFB8382A);
         y += 10;
 
-        // Hunger bar
+        // Hunger bar with Food icon
         int hunger = dino.getHunger();
-        g.text(this.font, "Food: " + hunger + "%", rx, y, COL_INK, false);
+        drawStatIcon(g, 6, 1, rx - 1, y - 1);
+        g.text(this.font, "Food: " + hunger + "%", rx + 12, y, COL_INK, false);
         y += 10;
         drawStatBar(g, rx, y, barW, 6, hunger / 100.0f, 0xFFC88628);
         y += 10;
 
-        // Growth Stage & Age progress bar
+        // Growth Stage & Age progress bar with Growth icon
         int growthPct = dino.getGrowthProgressPercent();
         String stageName = dino.getGrowthStage().name();
         stageName = stageName.charAt(0) + stageName.substring(1).toLowerCase();
-        g.text(this.font, "Age: " + stageName + " (" + growthPct + "%)", rx, y, COL_INK, false);
+        drawStatIcon(g, 7, 1, rx - 1, y - 1);
+        g.text(this.font, stageName + " (" + growthPct + "%)", rx + 12, y, COL_INK, false);
         y += 10;
         drawStatBar(g, rx, y, barW, 6, growthPct / 100.0f, 0xFF4B8E44);
         y += 11;
@@ -583,13 +661,13 @@ public class FieldJournalScreen extends Screen {
         } else if (dino.getGrowthStage() == com.prehistorica.species.GrowthStage.HATCHLING) {
             bond = "Imprint: " + dino.getImprintCount() + "/3 feeds";
         } else {
-            bond = "Status: Wild (" + sp.temperament().name().toLowerCase() + ")";
+            bond = "Status: Wild (" + formatEnumLabel(sp.temperament().name()) + ")";
         }
         g.text(this.font, trimToWidth(bond, PAGE_W - 4), rx, y, COL_ACCENT, false);
         y += 11;
 
         // Favorite foods row
-        g.text(this.font, "Diet (" + sp.diet().name() + "):", rx, y, COL_INK_MUTED, false);
+        g.text(this.font, "Diet (" + formatEnumLabel(sp.diet().name()) + "):", rx, y, COL_INK_MUTED, false);
         y += 10;
         List<ItemStack> foods = sp.diet() == Diet.PLANTS
                 ? List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.APPLE), new ItemStack(ModItems.PREHISTORIC_FERN.get()), new ItemStack(Items.CARROT))
@@ -627,7 +705,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.8.1", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v0.8.2", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -653,7 +731,7 @@ public class FieldJournalScreen extends Screen {
         g.fill(barX, barY, barX + PAGE_W, barY + 8, 0xFF583820);
         g.fill(barX + 1, barY + 1, barX + PAGE_W - 1, barY + 7, 0xFFE8B23A);
 
-        // Right page: Categories list (compact 26px rows + smooth left-right marquee on hover!)
+        // Right page: Categories list (compact 26px rows + smooth stateful hover marquee!)
         String header = "Categories";
         g.text(this.font, header, bx + RIGHT_X + (PAGE_W - this.font.width(header)) / 2, by + 19, COL_INK, false);
 
@@ -673,8 +751,8 @@ public class FieldJournalScreen extends Screen {
             }
             drawInteractiveItem(g, cat.icon, rx + 5, rowY + 4, false);
             int textMaxW = PAGE_W - 24;
-            drawMarqueeText(g, cat.name, rx + 25, rowY + 3, textMaxW, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
-            drawMarqueeText(g, cat.subtitle, rx + 25, rowY + 13, textMaxW, COL_INK_MUTED, hovered);
+            drawMarqueeText(g, "cat_n_" + i, cat.name, rx + 25, rowY + 3, textMaxW, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
+            drawMarqueeText(g, "cat_s_" + i, cat.subtitle, rx + 25, rowY + 13, textMaxW, COL_INK_MUTED, hovered);
 
             int idx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
@@ -731,7 +809,7 @@ public class FieldJournalScreen extends Screen {
                 g.fill(rx, rowY, rx + rw, rowY + rh, COL_HOVER_BG);
             }
             drawInteractiveItem(g, e.icon, rx + 2, rowY, false);
-            drawMarqueeText(g, e.title, rx + 21, rowY + 4, PAGE_W - 21, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
+            drawMarqueeText(g, "ent_" + activeCategory + "_" + i, e.title, rx + 21, rowY + 4, PAGE_W - 21, hovered ? COL_HOVER_TEXT : COL_INK, hovered);
 
             int eIdx = i;
             clickZones.add(new ClickZone(rx, rowY, rw, rh, () -> {
@@ -748,12 +826,14 @@ public class FieldJournalScreen extends Screen {
             if (categoryPage > 0) {
                 drawNavLink(g, bx + RIGHT_X, by + BOOK_H - 24, "< Prev", mouseX, mouseY, () -> {
                     categoryPage--;
+                    marqueeStates.clear();
                     playPageSound();
                 });
             }
             if (categoryPage < totalPages - 1) {
                 drawNavLink(g, bx + RIGHT_X + PAGE_W - 34, by + BOOK_H - 24, "Next >", mouseX, mouseY, () -> {
                     categoryPage++;
+                    marqueeStates.clear();
                     playPageSound();
                 });
             }
@@ -775,18 +855,16 @@ public class FieldJournalScreen extends Screen {
         g.text(this.font, trimToWidth(cat.name, PAGE_W - 24), iconX + 22, iconY + 4, COL_INK_MUTED, false);
 
         List<StyledLine> descLines = new ArrayList<>();
+        int descTopY = by + 70;
         if (entry.species != null) {
-            SpeciesDefinition sp = entry.species;
-            appendWrapped(descLines, "Habitat: " + sp.locomotion().displayName() + " | Diet: " + sp.diet().name(), PAGE_W - 6, COL_ACCENT);
-            appendWrapped(descLines, "Nature: " + sp.temperament().name(), PAGE_W - 6, COL_INK);
-            appendWrapped(descLines, "HP: " + (int) sp.maxHealth() + "  ATK: " + (int) sp.damage(), PAGE_W - 6, COL_INK);
-            appendWrapped(descLines, "Adult Scale: " + sp.scale() + "x", PAGE_W - 6, COL_INK);
-            descLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 4));
+            // Illustrated parchment Stat Card with crisp pixel-art icons!
+            renderSpeciesStatCard(g, entry.species, bx + LEFT_X - 2, by + 68, PAGE_W + 2);
+            descTopY = by + 114;
             appendWrapped(descLines, entry.description, PAGE_W - 6, COL_INK);
         } else {
             appendWrapped(descLines, entry.description, PAGE_W - 6, COL_INK);
         }
-        leftMaxScroll = drawScrollableLines(g, descLines, bx + LEFT_X, by + 70, PAGE_W, by + BOOK_H - 31, leftScroll);
+        leftMaxScroll = drawScrollableLines(g, descLines, bx + LEFT_X, descTopY, PAGE_W, by + BOOK_H - 31, leftScroll);
 
         drawNavLink(g, bx + LEFT_X, by + BOOK_H - 24, "< Back", mouseX, mouseY, () -> {
             activeEntry = -1;
@@ -1036,36 +1114,137 @@ public class FieldJournalScreen extends Screen {
         clickZones.add(new ClickZone(x, y, w, h, onClick));
     }
 
-    private void drawMarqueeText(GuiGraphicsExtractor g, String text, int x, int y, int maxWidth, int color, boolean hovered) {
+    private void renderSpeciesStatCard(GuiGraphicsExtractor g, SpeciesDefinition sp, int x, int y, int w) {
+        int h = 42;
+        int col2 = x + w / 2 + 2;
+
+        // Warm recessed parchment card frame
+        g.fill(x, y, x + w, y + h, COL_SLOT_BORDER);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFEEE0BF);
+        // Subtle horizontal dividers between the 3 stat rows
+        g.fill(x + 3, y + 14, x + w - 3, y + 15, 0x448C704C);
+        g.fill(x + 3, y + 28, x + w - 3, y + 29, 0x448C704C);
+
+        // Row 1: Red Heart (HP) | Iron Sword (ATK)
+        int r1 = y + 3;
+        drawStatIcon(g, 0, 0, x + 3, r1);
+        g.text(this.font, (int) sp.maxHealth() + " HP", x + 16, r1 + 1, 0xFF8C1E1C, false);
+        hoverTexts.add(new HoverText(x + 2, r1 - 1, w / 2 - 2, 12, "Max Health: " + (int) sp.maxHealth() + " HP"));
+
+        drawStatIcon(g, 1, 0, col2, r1);
+        g.text(this.font, (int) sp.damage() + " ATK", col2 + 13, r1 + 1, COL_INK, false);
+        hoverTexts.add(new HoverText(col2 - 1, r1 - 1, w / 2 - 2, 12, "Attack Damage: " + (int) sp.damage()));
+
+        // Row 2: Habitat Icon | Diet Icon
+        int r2 = y + 17;
+        int habCell = switch (sp.locomotion()) {
+            case LAND -> 3;
+            case AQUATIC -> 4;
+            case FLYING -> 5;
+        };
+        drawStatIcon(g, habCell, 0, x + 3, r2);
+        g.text(this.font, sp.locomotion().displayName(), x + 16, r2 + 1, COL_ACCENT, false);
+        hoverTexts.add(new HoverText(x + 2, r2 - 1, w / 2 - 2, 12, "Habitat: " + sp.locomotion().displayName()));
+
+        int dietCol = sp.diet() == Diet.PLANTS ? 6 : (sp.diet() == Diet.MEAT ? 7 : 0);
+        int dietRow = sp.diet() == Diet.FISH ? 1 : 0;
+        String dietLabel = formatEnumLabel(sp.diet().name());
+        drawStatIcon(g, dietCol, dietRow, col2, r2);
+        g.text(this.font, dietLabel, col2 + 13, r2 + 1, COL_INK, false);
+        hoverTexts.add(new HoverText(col2 - 1, r2 - 1, w / 2 - 2, 12, "Diet: " + dietLabel));
+
+        // Row 3: Temperament / Nature Icon | Adult Scale Icon
+        int r3 = y + 31;
+        int natCol = switch (sp.temperament()) {
+            case DOCILE -> 1;
+            case NEUTRAL -> 2;
+            case SKITTISH -> 3;
+            case TERRITORIAL -> 4;
+            case AGGRESSIVE -> 5;
+        };
+        int natColor = switch (sp.temperament()) {
+            case DOCILE -> 0xFF2D6E36;
+            case NEUTRAL -> 0xFF2F5682;
+            case SKITTISH -> 0xFF8C6214;
+            case TERRITORIAL -> 0xFFA44E14;
+            case AGGRESSIVE -> 0xFF9E1E1E;
+        };
+        String natLabel = formatEnumLabel(sp.temperament().name());
+        drawStatIcon(g, natCol, 1, x + 3, r3);
+        g.text(this.font, trimToWidth(natLabel, w / 2 - 14), x + 16, r3 + 1, natColor, false);
+        hoverTexts.add(new HoverText(x + 2, r3 - 1, w / 2 - 2, 12, "Nature: " + natLabel));
+
+        drawStatIcon(g, 2, 0, col2, r3);
+        g.text(this.font, sp.scale() + "x", col2 + 13, r3 + 1, COL_INK_MUTED, false);
+        hoverTexts.add(new HoverText(col2 - 1, r3 - 1, w / 2 - 2, 12, "Adult Scale: " + sp.scale() + "x"));
+    }
+
+    private void drawStatIcon(GuiGraphicsExtractor g, int cellCol, int cellRow, int x, int y) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(0.625f, 0.625f); // Crisp 10x10 from 16x16 icon cell
+        g.blit(RenderPipelines.GUI_TEXTURED, STAT_ICONS_TEXTURE, 0, 0, cellCol * 16.0f, cellRow * 16.0f, 16, 16, 128, 32);
+        g.pose().popMatrix();
+    }
+
+    private static String formatEnumLabel(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        return raw.charAt(0) + raw.substring(1).toLowerCase();
+    }
+
+    private void drawMarqueeText(GuiGraphicsExtractor g, String key, String text, int x, int y, int maxWidth, int color, boolean hovered) {
         int textW = this.font.width(text);
         if (textW <= maxWidth) {
             g.text(this.font, text, x, y, color, false);
             return;
         }
-        if (!hovered) {
+        int overflow = textW - maxWidth + 4;
+        long now = System.currentTimeMillis();
+        MarqueeState st = marqueeStates.computeIfAbsent(key, k -> new MarqueeState(now));
+        float dt = Math.min(0.1f, Math.max(0.0f, (now - st.lastMs) / 1000.0f));
+        st.lastMs = now;
+
+        if (hovered) {
+            if (!st.wasHovered) {
+                // Fresh hover: always start cleanly going right after a snappy 0.26s delay (never snaps to end!)
+                st.wasHovered = true;
+                st.dir = 1;
+                st.pauseUntilMs = now + 260L;
+            }
+            if (now >= st.pauseUntilMs) {
+                float speedPxPerSec = 34.0f;
+                st.offset += st.dir * speedPxPerSec * dt;
+                if (st.offset >= overflow) {
+                    st.offset = overflow;
+                    st.dir = -1;
+                    st.pauseUntilMs = now + 480L;
+                } else if (st.offset <= 0.0f) {
+                    st.offset = 0.0f;
+                    st.dir = 1;
+                    st.pauseUntilMs = now + 380L;
+                }
+            }
+        } else {
+            // Cursor moved off: immediately stop scrolling and smoothly glide back to 0!
+            st.wasHovered = false;
+            st.dir = 1;
+            st.pauseUntilMs = 0L;
+            if (st.offset > 0.0f) {
+                st.offset = Math.max(0.0f, st.offset - 125.0f * dt);
+            }
+        }
+
+        if (!hovered && st.offset <= 0.5f) {
+            st.offset = 0.0f;
             g.text(this.font, trimToWidth(text, maxWidth), x, y, color, false);
             return;
         }
-        int overflow = textW - maxWidth + 4;
-        // Smooth ping-pong left <-> right marquee with gentle 0.6s pause at both ends!
-        double speedPxPerSec = 26.0;
-        double moveSec = Math.max(0.8, overflow / speedPxPerSec);
-        double pauseSec = 0.6;
-        double halfCycle = pauseSec + moveSec + pauseSec;
-        double t = ((System.currentTimeMillis() % Math.round(halfCycle * 2000.0)) / 1000.0);
-        double frac;
-        if (t < halfCycle) {
-            frac = Mth.clamp((t - pauseSec) / moveSec, 0.0, 1.0);
-        } else {
-            double t2 = t - halfCycle;
-            frac = 1.0 - Mth.clamp((t2 - pauseSec) / moveSec, 0.0, 1.0);
-        }
-        // Cosine ease-in-out for buttery smooth turning at each end
-        double eased = 0.5 - 0.5 * Math.cos(frac * Math.PI);
-        int offset = (int) Math.round(eased * overflow);
 
+        int pxOffset = Math.round(st.offset);
         g.enableScissor(x, y - 1, x + maxWidth, y + 10);
-        g.text(this.font, text, x - offset, y, color, false);
+        g.text(this.font, text, x - pxOffset, y, color, false);
         g.disableScissor();
     }
 
@@ -1122,6 +1301,18 @@ public class FieldJournalScreen extends Screen {
     // =========================================================================
     // INTERNAL DATA RECORDS
     // =========================================================================
+    private static final class MarqueeState {
+        float offset = 0.0f;
+        int dir = 1;
+        long pauseUntilMs = 0L;
+        long lastMs;
+        boolean wasHovered = false;
+
+        MarqueeState(long nowMs) {
+            this.lastMs = nowMs;
+        }
+    }
+
     private record StyledLine(FormattedCharSequence text, int color, int height) {}
 
     private record Category(String name, String subtitle, ItemStack icon, List<Entry> entries) {}
@@ -1131,6 +1322,8 @@ public class FieldJournalScreen extends Screen {
     private record ClickZone(int x, int y, int w, int h, Runnable action) {}
 
     private record HoverStack(int x, int y, ItemStack stack) {}
+
+    private record HoverText(int x, int y, int w, int h, String text) {}
 
     private record CraftingDiagram(String header, ItemStack[] slots, ItemStack output) {}
 

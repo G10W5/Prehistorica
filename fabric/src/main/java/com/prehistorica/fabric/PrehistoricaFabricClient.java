@@ -4,6 +4,7 @@ import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.client.DinoEggGeoRenderer;
 import com.prehistorica.entity.client.DinoGeoRenderer;
 import com.prehistorica.entity.client.SleepZzzParticle;
+import com.prehistorica.item.client.FieldJournalAnimator;
 import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
 import com.prehistorica.machine.BotanicalCultivatorMenu;
@@ -15,6 +16,7 @@ import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
 import com.prehistorica.registry.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -23,9 +25,20 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 public final class PrehistoricaFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        Prehistorica.setFieldJournalOpener(hand -> Minecraft.getInstance().setScreen(new FieldJournalScreen(hand)));
-        Prehistorica.setFieldJournalDinoOpener((hand, dino) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino)));
-        Prehistorica.setFieldJournalItemOpener((hand, item) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item)));
+        Prehistorica.setFieldJournalOpener(hand -> {
+            FieldJournalAnimator.triggerOpen();
+            Minecraft.getInstance().setScreen(new FieldJournalScreen(hand));
+        });
+        Prehistorica.setFieldJournalDinoOpener((hand, dino) -> {
+            FieldJournalAnimator.triggerOpen();
+            Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino));
+        });
+        Prehistorica.setFieldJournalItemOpener((hand, item) -> {
+            FieldJournalAnimator.triggerOpen();
+            Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
+        });
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> FieldJournalAnimator.clientTick());
 
         ParticleProviderRegistry.getInstance().register(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
 

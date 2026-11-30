@@ -4,11 +4,14 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="prehistorica"
-version="0.8.1"
+version="0.8.2"
 displayName="Prehistorica"
 description="""
 Dinosaur revival and park-building for Minecraft 26.x
 """
+
+[[mixins]]
+config="prehistorica.mixins.json"
 
 [[dependencies.prehistorica]]
 modId="minecraft"

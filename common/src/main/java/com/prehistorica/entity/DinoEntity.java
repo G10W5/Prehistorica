@@ -18,6 +18,7 @@ import com.prehistorica.species.SpeciesRegistry;
 import com.prehistorica.species.Temperament;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -55,11 +56,16 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
@@ -233,7 +239,10 @@ public class DinoEntity extends Animal implements GeoEntity {
         Locomotion loco = species.locomotion();
         if (loco == Locomotion.LAND) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
-            this.goalSelector.addGoal(5, new DinoSeekTroughGoal(this, 1.0));
+            this.goalSelector.addGoal(4, new DinoSeekTroughGoal(this, 1.0));
+            if (species.diet().eatsPlants()) {
+                this.goalSelector.addGoal(5, new DinoHerbivoreForageGoal(this, 1.0));
+            }
             this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.85));
             this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0f));
             this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -275,8 +284,14 @@ public class DinoEntity extends Animal implements GeoEntity {
                                 && getGrowthStage() != GrowthStage.HATCHLING
                                 && !isOwnedBy(p)
                                 && (loco != Locomotion.AQUATIC || p.isInWater())));
-                this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
+                // Universal hungry predation: any hungry carnivore/piscivore hunts other dino species & vanilla animals!
+                this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Animal.class, 8, true, false,
                         (target, level) -> shouldHuntPrey(target) && (loco != Locomotion.AQUATIC || target.isInWater())));
+                // Piscivores & aquatic hunters also actively hunt vanilla fish & squid when hungry!
+                if (species.diet() == Diet.FISH || loco == Locomotion.AQUATIC || "spinosaurus".equals(speciesId)) {
+                    this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, WaterAnimal.class, 8, true, false,
+                            (target, level) -> shouldHuntPrey(target)));
+                }
             }
         }
     }
@@ -340,17 +355,25 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     private boolean shouldHuntPrey(LivingEntity target) {
-        if (target == this || getGrowthStage() == GrowthStage.HATCHLING || getHunger() > 75) {
+        int hunger = getHunger();
+        if (target == this || !target.isAlive() || getGrowthStage() == GrowthStage.HATCHLING || hunger >= 75) {
             return false;
         }
         if (target instanceof DinoEntity other) {
+            // Never cannibalize your own species
             if (other.speciesId().equals(this.speciesId)) {
                 return false;
             }
-            if (this.isImprinted() && other.isImprinted() && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
+            // Imprinted packmates stay peaceful while moderately hungry, but starvation (< 45) overrides domestication!
+            if (hunger >= 45 && this.isImprinted() && other.isImprinted()
+                    && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
                 return false;
             }
-            return other.species().scale() <= this.species().scale();
+            // Starving predators (< 35) will challenge anything; hungry predators hunt up to 1.45x their own scale!
+            if (hunger < 35) {
+                return true;
+            }
+            return other.species().scale() <= this.species().scale() * 1.45f;
         }
         return true;
     }
@@ -570,8 +593,22 @@ public class DinoEntity extends Animal implements GeoEntity {
         boolean hit = super.doHurtTarget(level, target);
         if (hit && species.diet().eatsMeat()) {
             restoreHunger(12);
+            if (target instanceof LivingEntity victim && !victim.isAlive()) {
+                // Successful hunt: feast on prey and calm down!
+                restoreHunger(40);
+                heal(6.0f);
+                playSound(SoundEvents.GENERIC_EAT.value(), 1.0f, 0.9f);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                        getX(), getY() + getBbHeight() * 0.65, getZ(), 6, 0.4, 0.3, 0.4, 0.02);
+            }
         }
         return hit;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        // Rarer, more atmospheric dinosaur calls (~20-35s between calls instead of vanilla's 4s!)
+        return 340;
     }
 
     @Nullable
@@ -1550,6 +1587,176 @@ public class DinoEntity extends Animal implements GeoEntity {
                 recalcTicks = 10;
                 dino.getNavigation().moveTo(owner, speedModifier);
             }
+        }
+    }
+
+    // --- Herbivore Natural Foraging Goal (Berry Bushes, Mature Crops w/ Auto-Replant, Grass/Ferns & Grazing!) ---
+
+    private static final class DinoHerbivoreForageGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        @Nullable
+        private BlockPos foragePos;
+        private int scanCooldown;
+        private int moveTicks;
+
+        DinoHerbivoreForageGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (dino.isDinoSitting() || dino.isDinoSleeping() || dino.getTarget() != null || dino.getHunger() >= 82) {
+                return false;
+            }
+            if (scanCooldown > 0) {
+                scanCooldown--;
+                return false;
+            }
+            scanCooldown = 45 + dino.getRandom().nextInt(35);
+            this.foragePos = findBestForageBlock();
+            return this.foragePos != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (foragePos == null || dino.isDinoSitting() || dino.isDinoSleeping() || dino.getTarget() != null || dino.getHunger() >= 95) {
+                return false;
+            }
+            if (moveTicks > 160) {
+                return false;
+            }
+            return scoreForageBlock(foragePos, dino.level().getBlockState(foragePos)) > 0;
+        }
+
+        @Override
+        public void start() {
+            moveTicks = 0;
+            if (foragePos != null) {
+                dino.getNavigation().moveTo(foragePos.getX() + 0.5, foragePos.getY(), foragePos.getZ() + 0.5, speedModifier);
+            }
+        }
+
+        @Override
+        public void stop() {
+            foragePos = null;
+            dino.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (foragePos == null) {
+                return;
+            }
+            moveTicks++;
+            double tx = foragePos.getX() + 0.5;
+            double ty = foragePos.getY() + 0.35;
+            double tz = foragePos.getZ() + 0.5;
+            dino.getLookControl().setLookAt(tx, ty, tz, 15.0f, dino.getMaxHeadXRot());
+
+            double reach = Math.max(2.4, dino.getBbWidth() * 0.85 + 1.4);
+            if (dino.distanceToSqr(tx, ty, tz) <= reach * reach) {
+                eatBlock(foragePos);
+                foragePos = null;
+                dino.getNavigation().stop();
+            } else if (moveTicks % 20 == 0) {
+                dino.getNavigation().moveTo(tx, foragePos.getY(), tz, speedModifier);
+            }
+        }
+
+        private void eatBlock(BlockPos pos) {
+            Level level = dino.level();
+            BlockState state = level.getBlockState(pos);
+            Block block = state.getBlock();
+            boolean ate = false;
+
+            if (block instanceof SweetBerryBushBlock && state.getValue(SweetBerryBushBlock.AGE) >= 2) {
+                // Harvest berries cleanly while keeping the bush alive to regrow!
+                level.setBlock(pos, state.setValue(SweetBerryBushBlock.AGE, 1), 3);
+                dino.restoreHunger(18);
+                dino.heal(2.0f);
+                dino.playSound(SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, 1.0f, 1.0f);
+                dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
+                ate = true;
+            } else if (block instanceof CropBlock crop && crop.isMaxAge(state)) {
+                // Harvest mature crop AND auto-replant at age 0!
+                level.setBlock(pos, crop.getStateForAge(0), 3);
+                dino.restoreHunger(22);
+                dino.heal(2.0f);
+                dino.playSound(SoundEvents.CROP_BREAK, 0.9f, 1.0f);
+                dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
+                ate = true;
+            } else if (block == Blocks.SHORT_GRASS || block == Blocks.TALL_GRASS
+                    || block == Blocks.FERN || block == Blocks.LARGE_FERN) {
+                // Graze vanilla wild grass & ferns (never destroys revived Prehistoric Flora!)
+                level.destroyBlock(pos, false);
+                dino.restoreHunger(12);
+                dino.heal(1.0f);
+                dino.playSound(SoundEvents.GRASS_BREAK, 0.8f, 1.0f);
+                dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
+                ate = true;
+            } else if (block == Blocks.GRASS_BLOCK && level.isEmptyBlock(pos.above())) {
+                // Direct sheep-style turf grazing fallback when no tall grass/berries/crops are nearby
+                level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3);
+                dino.restoreHunger(10);
+                dino.heal(1.0f);
+                dino.playSound(SoundEvents.GRASS_BREAK, 0.8f, 0.95f);
+                dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
+                ate = true;
+            }
+
+            if (ate && level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        10, 0.25, 0.2, 0.25, 0.05);
+                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                        dino.getX(), dino.getY() + dino.getBbHeight() * 0.65, dino.getZ(),
+                        3, 0.3, 0.2, 0.3, 0.02);
+            }
+        }
+
+        @Nullable
+        private BlockPos findBestForageBlock() {
+            BlockPos origin = dino.blockPosition();
+            Level level = dino.level();
+            BlockPos bestPos = null;
+            double bestScore = 0.0;
+            int radius = 10;
+
+            for (BlockPos check : BlockPos.betweenClosed(origin.offset(-radius, -2, -radius), origin.offset(radius, 2, radius))) {
+                BlockState st = level.getBlockState(check);
+                int basePriority = scoreForageBlock(check, st);
+                if (basePriority <= 0) {
+                    continue;
+                }
+                double distSq = check.distSqr(origin);
+                double score = basePriority * 100.0 - distSq;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestPos = check.immutable();
+                }
+            }
+            return bestPos;
+        }
+
+        private int scoreForageBlock(BlockPos pos, BlockState state) {
+            Block block = state.getBlock();
+            if (block instanceof SweetBerryBushBlock && state.getValue(SweetBerryBushBlock.AGE) >= 2) {
+                return 4; // Favorite: ripe berry bushes
+            }
+            if (block instanceof CropBlock crop && crop.isMaxAge(state)) {
+                return 4; // Favorite: mature crops (auto-replanted!)
+            }
+            if (block == Blocks.SHORT_GRASS || block == Blocks.TALL_GRASS
+                    || block == Blocks.FERN || block == Blocks.LARGE_FERN) {
+                return 2; // Wild grass & ferns
+            }
+            if (block == Blocks.GRASS_BLOCK && dino.getHunger() < 65 && dino.level().isEmptyBlock(pos.above())) {
+                return 1; // Turf grazing fallback when hungrier
+            }
+            return 0;
         }
     }
 }

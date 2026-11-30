@@ -1,0 +1,183 @@
+package com.prehistorica.registry;
+
+import com.prehistorica.flora.PrehistoricFlora;
+import com.prehistorica.item.DnaVialItem;
+import com.prehistorica.item.FertilizedEggItem;
+import com.prehistorica.item.IncubatedEggItem;
+import com.prehistorica.item.SporeDishItem;
+import com.prehistorica.species.SpeciesDefinition;
+import com.prehistorica.species.SpeciesRegistry;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * Organizes the single unified Prehistorica Creative Tab into cleanly separated
+ * visual sections with full-width in-grid section headers!
+ *
+ * Notice that {@link #populateAllItems(Consumer)} emits ONLY real items (zero fake
+ * placeholder items) so the vanilla Creative Search tab and recipe viewers stay spotless.
+ * On the client, {@link #buildSectionedGrid()} pads rows and inserts empty 9-slot header
+ * rows rendered as styled banners by {@code CreativeModeInventoryScreenMixin}.
+ */
+public final class PrehistoricaCreativeSections {
+    public record SectionHeader(String title, ItemStack icon, int accentColor) {}
+
+    private record SectionDef(String title, ItemStack icon, int accentColor, List<ItemStack> items) {}
+
+    private static final Map<Integer, SectionHeader> ROW_HEADERS = new HashMap<>();
+
+    private PrehistoricaCreativeSections() {
+    }
+
+    public static boolean isPrehistoricaTab(@Nullable CreativeModeTab tab) {
+        return tab != null
+                && ModCreativeTabs.PREHISTORICA_TAB != null
+                && tab == ModCreativeTabs.PREHISTORICA_TAB.get();
+    }
+
+    private static List<SectionDef> buildSections() {
+        List<SectionDef> sections = new ArrayList<>();
+
+        // 1. Machinery & Park
+        List<ItemStack> machines = new ArrayList<>();
+        machines.add(new ItemStack(ModItems.FIELD_JOURNAL.get()));
+        machines.add(new ItemStack(ModItems.FOSSIL_BENCH.get()));
+        machines.add(new ItemStack(ModItems.GENETIC_LAB.get()));
+        machines.add(new ItemStack(ModItems.BIO_SPLICER.get()));
+        machines.add(new ItemStack(ModItems.INCUBATOR.get()));
+        machines.add(new ItemStack(ModItems.BOTANICAL_CULTIVATOR.get()));
+        machines.add(new ItemStack(ModItems.FEEDING_TROUGH.get()));
+        sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.FOSSIL_BENCH.get()), 0xFFD49838, machines));
+
+        // 2. Fossils & Lab Gear
+        List<ItemStack> fossils = new ArrayList<>();
+        fossils.add(new ItemStack(ModItems.FOSSILIFEROUS_DIRT.get()));
+        fossils.add(new ItemStack(ModItems.FOSSILIFEROUS_SAND.get()));
+        fossils.add(new ItemStack(ModItems.FOSSILIFEROUS_GRAVEL.get()));
+        fossils.add(new ItemStack(ModItems.DEEPSLATE_FOSSIL_DEPOSIT.get()));
+        fossils.add(new ItemStack(ModItems.AMBER_ORE.get()));
+        fossils.add(new ItemStack(ModItems.AMBER_BLOCK.get()));
+        fossils.add(new ItemStack(ModItems.FOSSIL_BONES.get()));
+        fossils.add(new ItemStack(ModItems.PLANT_FOSSIL.get()));
+        fossils.add(new ItemStack(ModItems.SEDIMENT_SAMPLE.get()));
+        fossils.add(new ItemStack(ModItems.AMBER_CHUNK.get()));
+        fossils.add(new ItemStack(ModItems.EMPTY_VIAL.get()));
+        fossils.add(new ItemStack(ModItems.PETRI_DISH.get()));
+        fossils.add(new ItemStack(ModItems.HOST_EGG.get()));
+        fossils.add(new ItemStack(ModItems.NUTRIENT_PASTE.get()));
+        fossils.add(new ItemStack(ModItems.BIOTECH_FUEL.get()));
+        fossils.add(new ItemStack(ModItems.VET_KIT.get()));
+        sections.add(new SectionDef("Fossils & Lab Gear", new ItemStack(ModItems.AMBER_CHUNK.get()), 0xFFC29B64, fossils));
+
+        // 3. Prehistoric Flora
+        List<ItemStack> flora = new ArrayList<>();
+        flora.add(new ItemStack(ModItems.GINKGO_LOG.get()));
+        flora.add(new ItemStack(ModItems.GINKGO_PLANKS.get()));
+        flora.add(new ItemStack(ModItems.GINKGO_LEAVES.get()));
+        flora.add(new ItemStack(ModItems.GINKGO_SAPLING.get()));
+        flora.add(new ItemStack(ModItems.ARAUCARIA_LOG.get()));
+        flora.add(new ItemStack(ModItems.ARAUCARIA_PLANKS.get()));
+        flora.add(new ItemStack(ModItems.ARAUCARIA_LEAVES.get()));
+        flora.add(new ItemStack(ModItems.ARAUCARIA_SAPLING.get()));
+        flora.add(new ItemStack(ModItems.CYCAD_LOG.get()));
+        flora.add(new ItemStack(ModItems.CYCAD_PLANKS.get()));
+        flora.add(new ItemStack(ModItems.CYCAD_LEAVES.get()));
+        flora.add(new ItemStack(ModItems.CYCAD_SAPLING.get()));
+        flora.add(new ItemStack(ModItems.PREHISTORIC_FERN.get()));
+        flora.add(new ItemStack(ModItems.HORSETAIL.get()));
+        flora.add(new ItemStack(ModItems.CLUBMOSS.get()));
+        for (PrehistoricFlora pf : PrehistoricFlora.all()) {
+            flora.add(SporeDishItem.createStack(pf.id()));
+        }
+        sections.add(new SectionDef("Prehistoric Flora", new ItemStack(ModItems.GINKGO_SAPLING.get()), 0xFF62B454, flora));
+
+        // 4. Dinosaurs (Spawn Eggs — right up front for easy access!)
+        List<ItemStack> dinos = new ArrayList<>();
+        for (SpeciesDefinition species : SpeciesRegistry.all()) {
+            var egg = ModItems.allSpawnEggs().get(species.id());
+            if (egg != null) {
+                dinos.add(new ItemStack(egg.get()));
+            }
+        }
+        sections.add(new SectionDef("Dinosaurs", new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), 0xFFD45A46, dinos));
+
+        // 5. Genetics & Eggs (Bone Chips, 100% DNA Vials, Fertilized Eggs, 3D Incubated Eggs)
+        List<ItemStack> genetics = new ArrayList<>();
+        for (SpeciesDefinition species : SpeciesRegistry.all()) {
+            var chip = ModItems.boneChip(species.id());
+            if (chip != null) {
+                genetics.add(new ItemStack(chip.get()));
+            }
+        }
+        for (SpeciesDefinition species : SpeciesRegistry.all()) {
+            genetics.add(DnaVialItem.createStack(species.id(), 100));
+        }
+        for (SpeciesDefinition species : SpeciesRegistry.all()) {
+            genetics.add(FertilizedEggItem.createStack(species.id(), 100));
+        }
+        for (SpeciesDefinition species : SpeciesRegistry.all()) {
+            genetics.add(IncubatedEggItem.createStack(species.id(), 100));
+        }
+        sections.add(new SectionDef("Genetics & Eggs", DnaVialItem.createStack("velociraptor", 100), 0xFF42B8C6, genetics));
+
+        return sections;
+    }
+
+    /** Populates the vanilla CreativeModeTab registry list (real items only, no empties). */
+    public static void populateAllItems(Consumer<ItemStack> add) {
+        for (SectionDef sec : buildSections()) {
+            for (ItemStack stack : sec.items()) {
+                if (!stack.isEmpty()) {
+                    add.accept(stack);
+                }
+            }
+        }
+    }
+
+    /**
+     * Builds the 9-column-aligned client grid with full-width header rows recorded in {@link #ROW_HEADERS}.
+     */
+    public static List<ItemStack> buildSectionedGrid() {
+        ROW_HEADERS.clear();
+        List<ItemStack> grid = new ArrayList<>();
+        for (SectionDef sec : buildSections()) {
+            // Ensure each header starts cleanly on column 0
+            int rem = grid.size() % 9;
+            if (rem != 0) {
+                for (int i = rem; i < 9; i++) {
+                    grid.add(ItemStack.EMPTY);
+                }
+            }
+            int headerRow = grid.size() / 9;
+            ROW_HEADERS.put(headerRow, new SectionHeader(sec.title(), sec.icon(), sec.accentColor()));
+            // Reserve 9 empty slots for the styled full-width banner row
+            for (int c = 0; c < 9; c++) {
+                grid.add(ItemStack.EMPTY);
+            }
+            // Add section items
+            for (ItemStack stack : sec.items()) {
+                grid.add(stack);
+            }
+            // Pad trailing row so the next section header starts on a fresh row
+            int remAfter = grid.size() % 9;
+            if (remAfter != 0) {
+                for (int i = remAfter; i < 9; i++) {
+                    grid.add(ItemStack.EMPTY);
+                }
+            }
+        }
+        return grid;
+    }
+
+    @Nullable
+    public static SectionHeader headerForRow(int row) {
+        return ROW_HEADERS.get(row);
+    }
+}

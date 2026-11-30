@@ -4,6 +4,7 @@ import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.client.DinoEggGeoRenderer;
 import com.prehistorica.entity.client.DinoGeoRenderer;
 import com.prehistorica.entity.client.SleepZzzParticle;
+import com.prehistorica.item.client.FieldJournalAnimator;
 import com.prehistorica.item.client.FieldJournalScreen;
 import com.prehistorica.machine.BioSplicerMenu;
 import com.prehistorica.machine.BotanicalCultivatorMenu;
@@ -19,6 +20,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -30,9 +32,23 @@ public final class PrehistoricaNeoForgeClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        Prehistorica.setFieldJournalOpener(hand -> Minecraft.getInstance().setScreen(new FieldJournalScreen(hand)));
-        Prehistorica.setFieldJournalDinoOpener((hand, dino) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino)));
-        Prehistorica.setFieldJournalItemOpener((hand, item) -> Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item)));
+        Prehistorica.setFieldJournalOpener(hand -> {
+            FieldJournalAnimator.triggerOpen();
+            Minecraft.getInstance().setScreen(new FieldJournalScreen(hand));
+        });
+        Prehistorica.setFieldJournalDinoOpener((hand, dino) -> {
+            FieldJournalAnimator.triggerOpen();
+            Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino));
+        });
+        Prehistorica.setFieldJournalItemOpener((hand, item) -> {
+            FieldJournalAnimator.triggerOpen();
+            Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
+        });
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        FieldJournalAnimator.clientTick();
     }
 
     @SubscribeEvent

@@ -9,5 +9,6 @@ def pinFor(String key) {
 dependencies {
     minecraft "com.mojang:minecraft:${mc_version}"
     compileOnly "com.geckolib:geckolib-common-${mc_version}:${pinFor('geckolib')}"
+    compileOnly 'net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7'
     api 'com.google.code.gson:gson:2.10.1'
 }

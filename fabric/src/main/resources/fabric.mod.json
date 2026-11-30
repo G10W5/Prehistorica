@@ -11,6 +11,9 @@
     "main": ["com.prehistorica.fabric.PrehistoricaFabric"],
     "client": ["com.prehistorica.fabric.PrehistoricaFabricClient"]
   },
+  "mixins": [
+    "prehistorica.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "${mcRange}",
