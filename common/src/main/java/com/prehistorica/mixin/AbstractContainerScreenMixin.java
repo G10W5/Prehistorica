@@ -1,5 +1,6 @@
 package com.prehistorica.mixin;
 
+import com.prehistorica.registry.PrehistoricaCreativeTabAccess;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;

@@ -1,6 +1,7 @@
 package com.prehistorica.mixin;
 
 import com.prehistorica.registry.PrehistoricaCreativeSections;
+import com.prehistorica.registry.PrehistoricaCreativeTabAccess;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -43,13 +44,16 @@ public abstract class CreativeModeInventoryScreenMixin
 
     @Unique
     private int prehistorica$getTopRow() {
+        if (this.menu == null) {
+            return 0;
+        }
         int rowCount = Mth.positiveCeilDiv(this.menu.items.size(), 9) - 5;
         return Math.max((int) ((double) (this.scrollOffs * (float) rowCount) + 0.5D), 0);
     }
 
     @Unique
     private void prehistorica$applySectionedLayout() {
-        if (!PrehistoricaCreativeSections.isPrehistoricaTab(selectedTab)) {
+        if (this.menu == null || !PrehistoricaCreativeSections.isPrehistoricaTab(selectedTab)) {
             return;
         }
         this.menu.items.clear();
