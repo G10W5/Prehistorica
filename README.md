@@ -9,9 +9,9 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.1.2--26.3-52a535?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-e09f3e?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 [![GeckoLib](https://img.shields.io/badge/Requires-GeckoLib%205.5.3%2B-3a86ff?style=for-the-badge)](https://modrinth.com/mod/geckolib)
-[![Latest Release](https://img.shields.io/badge/Release-v0.9.1-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases/tag/v0.9.1)
+[![Latest Release](https://img.shields.io/badge/Release-v0.9.5-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases/tag/v0.9.5)
 
-[Download Latest Universal JAR (Fabric + NeoForge)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-0.9.1-fabric-neoforge.jar) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
+[Download Latest Universal JAR (Fabric + NeoForge)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-0.9.5-fabric-neoforge.jar) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
 
 </div>
 
