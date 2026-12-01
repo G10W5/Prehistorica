@@ -43,6 +43,7 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
         ParticleProviderRegistry.getInstance().register(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
 
         EntityRenderers.register(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
+        EntityRenderers.register(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
         ModEntities.allSpecies().forEach((speciesId, entityType) ->
                 EntityRenderers.register(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
         );

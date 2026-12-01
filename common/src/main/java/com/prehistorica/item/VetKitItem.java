@@ -26,6 +26,8 @@ public class VetKitItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (target instanceof DinoEntity dino) {
             if (!player.level().isClientSide()) {
+                boolean wasSedated = dino.isSedated();
+                dino.clearSedation();
                 dino.heal(dino.getMaxHealth() * 0.5f);
                 dino.restoreHunger(30);
                 dino.setTarget(null);
@@ -36,7 +38,10 @@ public class VetKitItem extends Item {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                player.sendOverlayMessage(Component.literal("Treated " + dino.species().displayName() + " with Vet Kit!").withStyle(ChatFormatting.GREEN));
+                String msg = wasSedated
+                        ? "Revived & treated " + dino.species().displayName() + " with Vet Kit!"
+                        : "Treated " + dino.species().displayName() + " with Vet Kit!";
+                player.sendOverlayMessage(Component.literal(msg).withStyle(ChatFormatting.GREEN));
             }
             return InteractionResult.SUCCESS;
         }

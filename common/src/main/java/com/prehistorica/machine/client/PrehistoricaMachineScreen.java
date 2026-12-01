@@ -8,75 +8,78 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.util.List;
 
 /**
- * Playful, custom-illustrated GUI screen for all 5 Prehistorica paleontology & biotech machines.
- * Each machine uses its own bespoke 256x256 theme atlas containing:
- *   - (0, 0)     176x166 illustrated panel with baked themed slot wells, header ribbon & doodles
- *   - (176, 0)   16x14   lit fuel gauge sprite (clipped bottom-to-top)
+ * Custom-illustrated GUI screen for all 5 Prehistorica paleontology & biotech machines:
+ *   - Fossil Bench: weathered oak & slate craftsman workbench
+ *   - Genetic Lab, Bio-Splicer, Incubator, Botanical Cultivator: modern brushed-steel lab consoles with OLED readouts
+ *
+ * Each machine uses its own 256x256 texture atlas containing:
+ *   - (0, 0)     176x166 main machine panel with baked recessed slots & OLED panels
+ *   - (176, 0)   16x14   lit fuel / power gauge sprite (clipped bottom-to-top)
  *   - (176, 16)  28/32x18 active progress gauge sprite (clipped left-to-right)
  *   - (176, 40)  16x16   ghost hint #0 (primary input)
- *   - (194, 40)  16x16   ghost hint #1 (secondary input or output star)
+ *   - (194, 40)  16x16   ghost hint #1 (secondary input or output hint)
  *   - (212, 40)  16x16   ghost hint #2 (fuel)
  */
 public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extends AbstractContainerScreen<T> {
     public enum MachineTheme {
         FOSSIL_BENCH(
                 "textures/gui/machine_fossil_bench.png",
-                false,
+                false, false,
                 44, 36,
                 72, 35, 28,
-                0xFFFFF8E8, 0xFF5C3A1E, 0xFFFFD859,
+                0xFFF5EBDC, 0xFF423A30, 0xFFE6A432,
                 0, -1, 1, -1,
                 "Brushing fossil matrix...",
                 "Insert Coal, Wood, or Bio-Fuel"
         ),
         GENETIC_LAB(
                 "textures/gui/machine_genetic_lab.png",
-                false,
+                true, false,
                 44, 36,
                 74, 35, 28,
-                0xFFF0FFFC, 0xFF1F5457, 0xFF52F5D8,
+                0xFFF0F4F8, 0xFF3A4048, 0xFF2ED1BA,
                 0, 1, 2, -1,
                 "Extracting prehistoric DNA...",
                 "Insert Coal, Blaze, or Bio-Fuel"
         ),
         BIO_SPLICER(
                 "textures/gui/machine_bio_splicer.png",
-                false,
+                true, false,
                 44, 36,
                 74, 35, 28,
-                0xFFFAF5FF, 0xFF3E266B, 0xFFFF82C6,
+                0xFFF0F4F8, 0xFF3A4048, 0xFF4DA6FF,
                 0, 1, 2, -1,
                 "Splicing genome sequence...",
                 "Insert Coal, Blaze, or Bio-Fuel"
         ),
         INCUBATOR(
                 "textures/gui/machine_incubator.png",
-                true,
+                true, true,
                 56, 36,
                 78, 35, 32,
-                0xFFFFFBF0, 0xFF6E3818, 0xFFFFC94D,
+                0xFFF4EFE8, 0xFF423D37, 0xFFE89B35,
                 0, -1, 1, 2,
                 "Warming embryo gently...",
                 "Insert Coal, Blaze, or Heat Fuel"
         ),
         BOTANICAL_CULTIVATOR(
                 "textures/gui/machine_cultivator.png",
-                false,
+                true, false,
                 44, 36,
                 72, 35, 28,
-                0xFFF4FFF0, 0xFF28542B, 0xFF8EF570,
+                0xFFF0F5F1, 0xFF39423B, 0xFF4CC76A,
                 0, -1, 1, -1,
                 "Sprouting ancient flora...",
                 "Insert Bone Meal or Organic Fuel"
         );
 
         final Identifier texture;
+        final boolean techConsole;
         final boolean incubatorLayout;
         final int fuelX;
         final int fuelY;
@@ -85,7 +88,7 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         final int progWidth;
         final int titleColor;
         final int invLabelColor;
-        final int sparkleColor;
+        final int accentColor;
         final int ghostSlot0;
         final int ghostSlot1;
         final int ghostFuelSlot;
@@ -95,14 +98,16 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
 
         MachineTheme(
                 String texturePath,
+                boolean techConsole,
                 boolean incubatorLayout,
                 int fuelX, int fuelY,
                 int progX, int progY, int progWidth,
-                int titleColor, int invLabelColor, int sparkleColor,
+                int titleColor, int invLabelColor, int accentColor,
                 int ghostSlot0, int ghostSlot1, int ghostFuelSlot, int ghostOutputSlot,
                 String workingHint, String fuelHint
         ) {
             this.texture = Prehistorica.id(texturePath);
+            this.techConsole = techConsole;
             this.incubatorLayout = incubatorLayout;
             this.fuelX = fuelX;
             this.fuelY = fuelY;
@@ -111,7 +116,7 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
             this.progWidth = progWidth;
             this.titleColor = titleColor;
             this.invLabelColor = invLabelColor;
-            this.sparkleColor = sparkleColor;
+            this.accentColor = accentColor;
             this.ghostSlot0 = ghostSlot0;
             this.ghostSlot1 = ghostSlot1;
             this.ghostFuelSlot = ghostFuelSlot;
@@ -136,17 +141,18 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Draw the bespoke illustrated machine panel (includes baked themed slot wells & doodles)
+        // 1. Draw the bespoke machine panel (includes baked recessed slot wells & OLED bezels)
         graphics.blit(RenderPipelines.GUI_TEXTURED, theme.texture, x, y, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
 
-        // 2. Draw helpful faint ghost icons inside empty input/fuel slots
+        // 2. Draw subtle ghost icons inside empty input/fuel slots
         drawGhostHint(graphics, x, y, theme.ghostSlot0, 176, 40);
         drawGhostHint(graphics, x, y, theme.ghostSlot1, 194, 40);
         drawGhostHint(graphics, x, y, theme.ghostFuelSlot, 212, 40);
         drawGhostHint(graphics, x, y, theme.ghostOutputSlot, 194, 40);
 
-        // 3. Animated bottom-to-top Fuel Gauge
-        if (this.menu.isLit()) {
+        // 3. Animated bottom-to-top Fuel / Power Gauge
+        boolean isLit = this.menu.isLit();
+        if (isLit) {
             float burn = this.menu.getBurnProgress();
             int h = Math.max(2, Math.round(burn * 14.0f));
             graphics.blit(
@@ -179,37 +185,41 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
                     256,
                     256
             );
-
-            // Playful twinkling pixel sparkles floating gently above the active gauge!
-            long ms = System.currentTimeMillis();
-            float phase = (ms % 1400L) / 1400.0f;
-            int sx1 = x + theme.progX + Math.min(theme.progWidth - 3, Math.max(2, w - 2));
-            int sy1 = y + theme.progY - 2 - Mth.floor(Mth.sin(phase * Mth.TWO_PI) * 2.0f);
-            graphics.fill(sx1, sy1, sx1 + 2, sy1 + 2, theme.sparkleColor);
-
-            float phase2 = ((ms + 700L) % 1400L) / 1400.0f;
-            int sx2 = x + theme.progX + Math.max(2, w / 2);
-            int sy2 = y + theme.progY + 17 + Mth.floor(Mth.cos(phase2 * Mth.TWO_PI) * 1.5f);
-            graphics.fill(sx2, sy2, sx2 + 2, sy2 + 1, theme.sparkleColor);
         }
 
-        // 5. Incubator extra playful details: live thermometer glow + cute percentage pill
+        // 5. Modern Tech Console Hardware Status LEDs in the dark header bar (LED2 = Powered, LED3 = Active pulse)
+        if (theme.techConsole) {
+            if (isLit) {
+                graphics.fill(x + 157, y + 7, x + 160, y + 10, theme.accentColor);
+            }
+            if (progress > 0.0f) {
+                boolean pulseOn = ((System.currentTimeMillis() / 450L) % 2L) == 0L;
+                if (pulseOn) {
+                    graphics.fill(x + 162, y + 7, x + 165, y + 10, theme.accentColor);
+                }
+            }
+        }
+
+        // 6. Incubator OLED Thermometer + Digital Percentage Readout
         if (theme.incubatorLayout) {
-            if (this.menu.isLit()) {
-                // Pulsing warm mercury rise inside the right-hand thermometer (x=152, y=36..44)
-                int pulse = (int) ((System.currentTimeMillis() / 220L) % 3L);
-                int mercH = Math.min(7, 3 + Math.round(this.menu.getBurnProgress() * 3.0f) + (pulse == 1 ? 1 : 0));
-                graphics.fill(x + 152, y + 43 - mercH, x + 154, y + 43, 0xFFFF5A36);
-                graphics.fill(x + 152, y + 43 - mercH, x + 153, y + 44 - mercH, 0xFFFFD86B);
+            if (isLit) {
+                // Live mercury column inside the right-hand OLED thermometer (x=152..154, y=30..45)
+                int pulse = (int) ((System.currentTimeMillis() / 280L) % 3L);
+                int mercH = Math.min(13, 4 + Math.round(this.menu.getBurnProgress() * 8.0f) + (pulse == 1 ? 1 : 0));
+                graphics.fill(x + 152, y + 45 - mercH, x + 154, y + 45, 0xFFE65A30);
+                graphics.fill(x + 152, y + 45 - mercH, x + 154, y + 46 - mercH, 0xFFFFCA59);
             }
             int pct = Math.round(progress * 100.0f);
             String label = pct + "%";
             int textW = this.font.width(label);
             int pillX = x + theme.progX + (theme.progWidth - textW) / 2;
             int pillY = y + 22;
-            graphics.fill(pillX - 3, pillY - 1, pillX + textW + 3, pillY + 9, 0xFFEDD4A4);
-            graphics.fill(pillX - 2, pillY, pillX + textW + 2, pillY + 8, 0xFFFFF8E8);
-            graphics.text(this.font, label, pillX, pillY, progress > 0.0f ? 0xFFC24D19 : 0xFF8C6239, false);
+            // Recessed dark OLED percentage display matching the console bezel
+            graphics.fill(pillX - 3, pillY - 2, pillX + textW + 3, pillY + 9, 0xFF484642);
+            graphics.fill(pillX - 2, pillY + 8, pillX + textW + 3, pillY + 9, 0xFFEAE6E0);
+            graphics.fill(pillX + textW + 2, pillY - 1, pillX + textW + 3, pillY + 9, 0xFFEAE6E0);
+            graphics.fill(pillX - 2, pillY - 1, pillX + textW + 2, pillY + 8, 0xFF1B1917);
+            graphics.text(this.font, label, pillX, pillY, progress > 0.0f ? 0xFFF2A83B : 0xFF7D7469, false);
         }
     }
 
@@ -225,11 +235,11 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // Crisp white/cream title cleanly positioned inside the colorful header ribbon (y=5)
+        // Crisp title positioned cleanly inside the top header plaque
         int titleX = 23;
         graphics.text(this.font, this.title, titleX, 5, theme.titleColor, true);
 
-        // Warm matching "Inventory" label neatly tucked above the player inventory slots
+        // Clean matching "Inventory" label above the player inventory slots
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, theme.invLabelColor, false);
     }
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "APA",
+    " S "
+  ],
+  "key": {
+    "A": "minecraft:arrow",
+    "P": "prehistorica:nutrient_paste",
+    "S": "minecraft:spider_eye"
+  },
+  "result": {
+    "id": "prehistorica:tranq_arrow",
+    "count": 4
+  }
+}

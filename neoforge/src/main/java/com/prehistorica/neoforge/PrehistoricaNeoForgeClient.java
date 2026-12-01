@@ -59,6 +59,7 @@ public final class PrehistoricaNeoForgeClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
         ModEntities.allSpecies().forEach((speciesId, entityType) ->
                 event.registerEntityRenderer(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
         );

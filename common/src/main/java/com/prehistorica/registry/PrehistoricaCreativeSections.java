@@ -66,6 +66,7 @@ public final class PrehistoricaCreativeSections {
         machines.add(new ItemStack(ModItems.STRAW_NEST.get()));
         machines.add(new ItemStack(ModItems.PARK_WARNING_SIGN.get()));
         machines.add(new ItemStack(ModItems.DINO_WHISTLE.get()));
+        machines.add(new ItemStack(ModItems.TRANQ_ARROW.get()));
         sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.ELECTRIC_FENCE.get()), 0xFFD49838, machines));
 
         // 2. Fossils & Lab Gear

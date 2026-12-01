@@ -102,6 +102,8 @@ public class DinoEntity extends Animal implements GeoEntity {
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_LANDED =
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_SEDATED_TICKS =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
 
     /** Number of natural color morphs every species ships with (textures: id.png, id_v1.png .. id_v3.png). */
     public static final int COLOR_VARIANT_COUNT = 4;
@@ -152,6 +154,7 @@ public class DinoEntity extends Animal implements GeoEntity {
     private int floraGrazeCounter = 0;
     private int flightStateTicks = 320;
     private int flopCooldown = 0;
+    private int tranqBuildup = 0;
     private boolean wildSpawned = false;
 
     public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
@@ -249,6 +252,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         builder.define(DATA_COLOR_VARIANT, 0);
         builder.define(DATA_SLEEPING, false);
         builder.define(DATA_LANDED, false);
+        builder.define(DATA_SEDATED_TICKS, 0);
     }
 
     @Override
@@ -559,9 +563,30 @@ public class DinoEntity extends Animal implements GeoEntity {
                 }
             }
 
-            // Natural circadian sleeping (diurnal at night, nocturnal ambush hunters midday!)
+            // Sedation countdown & tranquilizer buildup decay
+            int sedated = getSedatedTicks();
+            if (sedated > 0) {
+                sedated--;
+                this.entityData.set(DATA_SEDATED_TICKS, sedated);
+                this.setTarget(null);
+                this.setLastHurtByMob(null);
+                if (!isDinoSleeping()) {
+                    setDinoSleeping(true);
+                }
+                if (species.locomotion() == Locomotion.FLYING) {
+                    setDinoLanded(true);
+                    this.setNoGravity(false);
+                }
+                if (sedated == 0) {
+                    setDinoSleeping(false);
+                }
+            } else if (tranqBuildup > 0 && this.tickCount % 100 == 0) {
+                tranqBuildup = Math.max(0, tranqBuildup - 2);
+            }
+
+            // Natural circadian sleeping & tranquilizer sedation (diurnal at night, nocturnal ambush hunters midday!)
             if (isDinoSleeping()) {
-                if (getTarget() != null || getLastHurtByMob() != null || getHunger() < 20 || isInLove()) {
+                if (!isSedated() && (getTarget() != null || getLastHurtByMob() != null || getHunger() < 20 || isInLove())) {
                     setDinoSleeping(false);
                 } else {
                     this.getNavigation().stop();
@@ -569,7 +594,7 @@ public class DinoEntity extends Animal implements GeoEntity {
                         this.setNoGravity(false);
                     }
                     if (this.tickCount % 22 == 0 && this.level() instanceof ServerLevel serverLevel) {
-                        if (this.tickCount % 66 == 0 && getHealth() < getMaxHealth()) {
+                        if (!isSedated() && this.tickCount % 66 == 0 && getHealth() < getMaxHealth()) {
                             heal(0.5f);
                         }
                         double yawRad = Math.toRadians(this.yBodyRot + 90.0);
@@ -579,18 +604,24 @@ public class DinoEntity extends Animal implements GeoEntity {
                         double zy = getY() + Math.max(0.55, getBbHeight() * 0.65);
                         serverLevel.sendParticles(com.prehistorica.registry.ModParticles.SLEEP_ZZZ.get(),
                                 zx, zy, zz, 1, 0.14, 0.06, 0.14, 0.01);
+                        if (isSedated()) {
+                            serverLevel.sendParticles(ParticleTypes.GLOW,
+                                    zx, zy - 0.1, zz, 2, 0.25, 0.12, 0.25, 0.02);
+                        }
                     }
                 }
             }
             sleepCheckCounter++;
             if (sleepCheckCounter >= 40) {
                 sleepCheckCounter = 0;
-                boolean wantsSleep = shouldSleepNow();
-                if (wantsSleep && !isDinoSleeping() && this.random.nextInt(3) == 0) {
-                    setDinoSleeping(true);
-                    this.getNavigation().stop();
-                } else if (!wantsSleep && isDinoSleeping()) {
-                    setDinoSleeping(false);
+                if (!isSedated()) {
+                    boolean wantsSleep = shouldSleepNow();
+                    if (wantsSleep && !isDinoSleeping() && this.random.nextInt(3) == 0) {
+                        setDinoSleeping(true);
+                        this.getNavigation().stop();
+                    } else if (!wantsSleep && isDinoSleeping()) {
+                        setDinoSleeping(false);
+                    }
                 }
             }
 
@@ -609,6 +640,71 @@ public class DinoEntity extends Animal implements GeoEntity {
                     }
                 }
             }
+        }
+    }
+
+    public int getSedatedTicks() {
+        return this.entityData.get(DATA_SEDATED_TICKS);
+    }
+
+    public boolean isSedated() {
+        return getSedatedTicks() > 0;
+    }
+
+    public int getSedatedSecondsRemaining() {
+        return (getSedatedTicks() + 19) / 20;
+    }
+
+    public void clearSedation() {
+        this.tranqBuildup = 0;
+        if (isSedated()) {
+            this.entityData.set(DATA_SEDATED_TICKS, 0);
+            setDinoSleeping(false);
+        }
+    }
+
+    public void applyTranquilizer(@Nullable Player shooter) {
+        if (this.level().isClientSide()) {
+            return;
+        }
+        if (isSedated()) {
+            this.entityData.set(DATA_SEDATED_TICKS, 1200);
+            if (shooter != null) {
+                shooter.sendOverlayMessage(Component.literal(species.displayName() + " sedation refreshed (60s)")
+                        .withStyle(ChatFormatting.AQUA));
+            }
+            return;
+        }
+        int dartsNeeded;
+        if (getGrowthStage() == GrowthStage.HATCHLING) {
+            dartsNeeded = 1;
+        } else if (getMaxHealth() <= 24.0f) {
+            dartsNeeded = 2;
+        } else if (getMaxHealth() <= 45.0f) {
+            dartsNeeded = 3;
+        } else {
+            dartsNeeded = 4;
+        }
+        int step = (100 + dartsNeeded - 1) / dartsNeeded;
+        tranqBuildup = Math.min(100, tranqBuildup + step);
+        if (tranqBuildup >= 100) {
+            tranqBuildup = 0;
+            this.entityData.set(DATA_SEDATED_TICKS, 1200); // 60 seconds safely asleep!
+            this.setTarget(null);
+            this.setLastHurtByMob(null);
+            this.getNavigation().stop();
+            setDinoSleeping(true);
+            if (species.locomotion() == Locomotion.FLYING) {
+                setDinoLanded(true);
+                this.setNoGravity(false);
+            }
+            if (shooter != null) {
+                shooter.sendOverlayMessage(Component.literal(species.displayName() + " tranquilized! (60s)")
+                        .withStyle(ChatFormatting.AQUA));
+            }
+        } else if (shooter != null) {
+            shooter.sendOverlayMessage(Component.literal(species.displayName() + " sedation: " + tranqBuildup + "%")
+                    .withStyle(ChatFormatting.AQUA));
         }
     }
 
@@ -683,11 +779,14 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (isDinoSleeping()) {
-            setDinoSleeping(false);
-        }
-        if (species.locomotion() == Locomotion.FLYING && isDinoLanded()) {
-            takeOffFlying();
+        boolean isTranq = source.getDirectEntity() instanceof TranqArrowEntity;
+        if (!isTranq) {
+            if (isDinoSleeping() && !isSedated()) {
+                setDinoSleeping(false);
+            }
+            if (species.locomotion() == Locomotion.FLYING && isDinoLanded() && !isSedated()) {
+                takeOffFlying();
+            }
         }
         return super.hurtServer(level, source, amount);
     }
@@ -1067,6 +1166,8 @@ public class DinoEntity extends Animal implements GeoEntity {
         output.putInt("ColorVariant", getColorVariant());
         output.putBoolean("WildSpawned", this.wildSpawned);
         output.putInt("StarvationTicks", this.starvationTickCounter);
+        output.putInt("SedatedTicks", getSedatedTicks());
+        output.putInt("TranqBuildup", this.tranqBuildup);
     }
 
     @Override
@@ -1090,6 +1191,8 @@ public class DinoEntity extends Animal implements GeoEntity {
         setColorVariant(input.getIntOr("ColorVariant", getColorVariant()));
         this.wildSpawned = input.getBooleanOr("WildSpawned", false);
         this.starvationTickCounter = Math.max(0, input.getIntOr("StarvationTicks", 0));
+        this.entityData.set(DATA_SEDATED_TICKS, Math.max(0, input.getIntOr("SedatedTicks", 0)));
+        this.tranqBuildup = Mth.clamp(input.getIntOr("TranqBuildup", 0), 0, 99);
         refreshDimensions();
     }
 

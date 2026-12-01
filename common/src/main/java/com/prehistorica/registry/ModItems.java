@@ -82,6 +82,7 @@ public final class ModItems {
     public static Supplier<Item> NUTRIENT_PASTE;
     public static Supplier<Item> BIOTECH_FUEL;
     public static Supplier<Item> VET_KIT;
+    public static Supplier<Item> TRANQ_ARROW;
 
     private static final Map<String, Supplier<Item>> BONE_CHIPS = new LinkedHashMap<>();
     private static final Map<String, Supplier<Item>> SPAWN_EGGS = new LinkedHashMap<>();
@@ -145,6 +146,7 @@ public final class ModItems {
         NUTRIENT_PASTE = registerItem(platform, "nutrient_paste", Item::new, new Item.Properties());
         BIOTECH_FUEL = registerItem(platform, "biotech_fuel", Item::new, new Item.Properties());
         VET_KIT = registerItem(platform, "vet_kit", VetKitItem::new, new Item.Properties().stacksTo(16));
+        TRANQ_ARROW = registerItem(platform, "tranq_arrow", com.prehistorica.item.TranqArrowItem::new, new Item.Properties());
 
         BONE_CHIPS.clear();
         SPAWN_EGGS.clear();

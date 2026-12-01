@@ -3,6 +3,7 @@ package com.prehistorica.registry;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEggEntity;
 import com.prehistorica.entity.DinoEntity;
+import com.prehistorica.entity.TranqArrowEntity;
 import com.prehistorica.platform.Platform;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
@@ -18,6 +19,7 @@ import java.util.function.Supplier;
 
 public final class ModEntities {
     public static Supplier<EntityType<DinoEggEntity>> DINO_EGG;
+    public static Supplier<EntityType<TranqArrowEntity>> TRANQ_ARROW;
     private static final Map<String, Supplier<EntityType<DinoEntity>>> SPECIES_ENTITIES = new LinkedHashMap<>();
 
     private ModEntities() {
@@ -31,6 +33,16 @@ public final class ModEntities {
                         .clientTrackingRange(8)
                         .updateInterval(2)
                         .build(eggKey)
+        );
+
+        ResourceKey<EntityType<?>> tranqKey = ResourceKey.create(Registries.ENTITY_TYPE, Prehistorica.id("tranq_arrow"));
+        TRANQ_ARROW = platform.register(Registries.ENTITY_TYPE, "tranq_arrow", () ->
+                EntityType.Builder.<TranqArrowEntity>of(TranqArrowEntity::new, MobCategory.MISC)
+                        .sized(0.5f, 0.5f)
+                        .eyeHeight(0.13f)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build(tranqKey)
         );
 
         SPECIES_ENTITIES.clear();

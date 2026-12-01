@@ -9,9 +9,9 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.1.2--26.3-52a535?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-e09f3e?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 [![GeckoLib](https://img.shields.io/badge/Requires-GeckoLib%205.5.3%2B-3a86ff?style=for-the-badge)](https://modrinth.com/mod/geckolib)
-[![Latest Release](https://img.shields.io/badge/Release-v0.9.5-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases/tag/v0.9.5)
+[![Latest Release](https://img.shields.io/badge/Release-v1.0.0-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases/tag/v1.0.0)
 
-[Download Latest Universal JAR (Fabric + NeoForge)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-0.9.5-fabric-neoforge.jar) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
+[Download Latest Universal JAR (Fabric + NeoForge)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.0.0-fabric-neoforge.jar) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
 
 </div>
 
@@ -21,13 +21,13 @@
 
 **Prehistorica** is a multi-loader paleontology, genetics, paleobotany, and park-building mod for **Minecraft 26.1.2 – 26.3** built from a single shared codebase for **Fabric** and **NeoForge** (merged into one universal `.jar` via Forgix).
 
-Mine ancient fossils and rare amber underground, extract DNA in custom-illustrated biotech machines, splice genomes to 100% purity, hatch 3D cracking eggs in your world, raise hatchlings into adults, cultivate extinct flora, and secure your enclosures with electrified fences and viewing galleries.
+Mine seamless fossil deposits and rare amber underground, extract DNA in modern brushed-steel biotech lab consoles, splice genomes to 100% purity, hatch 3D cracking eggs in your world, raise hatchlings into adults, cultivate extinct flora, and secure your enclosures with electrified fences, viewing galleries, and tranquilizer darts.
 
 ---
 
 ## Core Features
 
-### 25 Revivable Prehistoric Species (100 Natural Color Morphs)
+### Revivable Prehistoric Species (100 Natural Color Morphs)
 Every creature features a custom **GeckoLib 5** 3D model, **4 natural color morphs**, full `idle` / `walk` / `attack` / `sleep` animations, 3 growth stages (**Hatchling → Juvenile → Adult**), imprinting, breeding, circadian sleep cycles (with floating `Z` particles), hunger & foraging/predation AI, and species-tuned audio.
 
 | Category | Species |
@@ -46,8 +46,8 @@ Revive prehistoric flora from **Fossilized Plant Imprints** and **Sediment Sampl
 - **Prehistoric Foliage**: **Giant Tree Fern**, **Prehistoric Horsetail** (grows along water edges like Sugar Cane), **Ancient Clubmoss**
 - Herbivores near prehistoric flora peacefully graze and heal!
 
-### 5 Custom-Illustrated Biotech Machines
-Each machine features its own playful, handcrafted GUI theme, animated thematic gauges, empty-slot ghost hints, and hover tooltips:
+### 5 Custom Biotech Machines & Paleontology Workbench
+Each station has its own tailored GUI matching its 3D workstation — a weathered oak & slate **Fossil Bench** plus four modern brushed-steel lab consoles with dark OLED telemetry panels, live status LEDs, empty-slot ghost hints, and hover tooltips:
 1. **Fossil Bench** — Cleans raw **Fossil Bones** into species-specific Bone Chips, Sediment Samples, and Plant Imprints.
 2. **Genetic Lab** — Extracts Dinosaur DNA into **Empty Vials** (or Ancient Spores into **Petri Dishes**). Fresh vials average 10–25% purity (rare 4% min / 35% max); rare **Amber Chunks** grant a purity bonus.
 3. **Bio-Splicer** — Merges matching DNA Vials additively up to **100% purity**, then splices a 100% Pure DNA Vial with a **Host Egg** (crafted from White, Brown, or Blue Chicken Eggs) to create a **Fertilized Dinosaur Egg**.
@@ -55,6 +55,8 @@ Each machine features its own playful, handcrafted GUI theme, animated thematic 
 5. **Botanical Cultivator** — Grows **Ancient Spore Dishes** into prehistoric saplings and ferns using organic fuel.
 
 ### Park Builder Kit & Illustrated Field Journal
+- **Tranquilizer Arrow** — Fires from any Bow or Crossbow to safely sedate escaped dinosaurs for 60 seconds (1–4 darts by size), clearing aggro without heavy damage.
+- **Veterinary Kit** — Heals injured dinosaurs and instantly revives sedated creatures.
 - **Electric Park Fence** — Tall 1.5-block containment wall that conducts Redstone 15 blocks horizontally & vertically, glowing with amber-cyan coils that shock and knock back both dinosaurs and players.
 - **Reinforced Viewing Glass** — Blast-proof steel-framed observation glass.
 - **Amber Enclosure Lamp** — Industrial steel floodlight with a glowing amber core (Light Level 15).

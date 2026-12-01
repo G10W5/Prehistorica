@@ -455,6 +455,15 @@ public class FieldJournalScreen extends Screen {
                         Items.GOLD_INGOT, ModItems.AMBER_CHUNK.get(), Items.GOLD_INGOT,
                         null, Items.BONE, null)
         ));
+        parkEntries.add(Entry.crafted(
+                "Tranquilizer Arrow",
+                new ItemStack(ModItems.TRANQ_ARROW.get()),
+                "Non-lethal sedative dart fired from any Bow or Crossbow! Knock out escaped dinosaurs safely for 60 seconds (1-4 darts depending on species size) to repair fences or heal them with a Vet Kit.",
+                shaped3x3(new ItemStack(ModItems.TRANQ_ARROW.get(), 4),
+                        null, Items.ARROW, null,
+                        Items.ARROW, ModItems.NUTRIENT_PASTE.get(), Items.ARROW,
+                        null, Items.SPIDER_EYE, null)
+        ));
 
         // --- Category 5: Prehistoric Flora (Paleobotany!) ---
         List<Entry> floraEntries = new ArrayList<>();
@@ -709,7 +718,10 @@ public class FieldJournalScreen extends Screen {
         String gender = dino.isFemale() ? "Female" : "Male";
         g.text(this.font, "Gender: " + gender + "  DNA: " + dino.getDnaQuality() + "%", rx, y, COL_INK, false);
         y += 11;
-        g.text(this.font, trimToWidth("Morph: " + dino.getColorVariantName() + (dino.isDinoSleeping() ? " (Sleeping)" : ""), PAGE_W - 4), rx, y, COL_INK, false);
+        String sleepState = dino.isSedated()
+                ? " (Sedated " + dino.getSedatedSecondsRemaining() + "s)"
+                : (dino.isDinoSleeping() ? " (Sleeping)" : "");
+        g.text(this.font, trimToWidth("Morph: " + dino.getColorVariantName() + sleepState, PAGE_W - 4), rx, y, COL_INK, false);
         y += 11;
 
         var player = Minecraft.getInstance().player;
@@ -764,7 +776,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v0.9.5", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v1.0.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();

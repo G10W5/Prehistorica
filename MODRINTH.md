@@ -2,7 +2,7 @@
 
 ![Prehistorica](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_hero.png)
 
-**Dig fossils. Splice DNA. Hatch 25 prehistoric creatures & build your park.**  
+**Dig fossils. Splice DNA. Hatch prehistoric creatures & build your park.**  
 *One universal JAR for **Fabric & NeoForge** (`MC 26.1.2 – 26.3`) · Requires **GeckoLib 5.5.3+***
 
 ---
@@ -33,15 +33,15 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ---
 
-![25 Creatures & Flora](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_creatures.png)
+![Creatures & Flora](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_creatures.png)
 
-![All 25 Prehistoric Creatures](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/creatures.png)
+![Prehistoric Creatures](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/creatures.png)
 
 ![Prehistoric Wood & Flora](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/flora.png)
 
 ![Field Journal & Sleeping Dinosaurs](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/journal_sleep.png)
 
-**25 species · 100 color morphs · 6 extinct plants** — with growth stages, imprinting, breeding, sleeping, foraging, hunting, and an in-game **Field Journal**.
+**Dinosaurs, pterosaurs, marine reptiles, ancient fish & extinct plants** — each with 4 natural color morphs, growth stages, imprinting, breeding, circadian sleep cycles, foraging, hunting, and an in-game **Field Journal**.
 
 <details>
 <summary><strong>Full Species & Flora List</strong></summary>
@@ -60,7 +60,9 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Prehistorica Dinosaur Park](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park.png)
 
-Contain your exhibits with **Electric Park Fences**, **Reinforced Glass**, **Amber Lamps**, **Straw Nests**, **Warning Signs**, and the **Ranger Whistle**.
+![Park Tools, Eggs & Tranquilizer Arrow](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park_tools.png)
+
+Contain your exhibits with **Electric Park Fences**, **Reinforced Glass**, **Amber Lamps**, **Straw Nests**, **Warning Signs**, **Tranquilizer Arrows**, **Vet Kits**, and the **Ranger Whistle**.
 
 ---
 
