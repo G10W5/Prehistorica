@@ -107,7 +107,6 @@ build/forgix/prehistorica-<version>-fabric-neoforge.jar
 | `fabric/` | Fabric entrypoint, client registration & Fabric Loom build |
 | `neoforge/` | NeoForge entrypoint, client registration & ModDevGradle build |
 | `releases/` | Ready-to-play Forgix universal `.jar` releases |
-| `DESIGN.md` | Original architecture & progression design specification |
 
 ---
 
