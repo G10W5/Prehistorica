@@ -8,22 +8,18 @@
         {
           "type": "minecraft:item",
           "name": "prehistorica:park_gate_filler",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "prehistorica:park_gate_filler",
-              "properties": {
-                "part": "base"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "prehistorica:park_gate_filler",
+            "state": {
+              "part": "base"
             }
-          ]
+          }
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }

@@ -8,22 +8,18 @@
         {
           "type": "minecraft:item",
           "name": "prehistorica:park_security_gate",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "prehistorica:park_security_gate",
-              "properties": {
-                "part": "lower"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "prehistorica:park_security_gate",
+            "state": {
+              "part": "lower"
             }
-          ]
+          }
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }
