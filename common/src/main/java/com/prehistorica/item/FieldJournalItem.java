@@ -54,7 +54,7 @@ public class FieldJournalItem extends Item {
             if (key != null && Prehistorica.MOD_ID.equals(key.getNamespace())) {
                 if (level.isClientSide()) {
                     setOpenProgress(context.getItemInHand(), 0.14f);
-                    player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                    player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                     Prehistorica.openFieldJournalForItemClient(context.getHand(), block.asItem());
                 }
                 return InteractionResult.SUCCESS;
@@ -68,7 +68,7 @@ public class FieldJournalItem extends Item {
         if (target instanceof DinoEntity dino) {
             if (player.level().isClientSide()) {
                 setOpenProgress(stack, 0.14f);
-                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForDinoClient(hand, dino);
             }
             return InteractionResult.SUCCESS;
@@ -80,7 +80,7 @@ public class FieldJournalItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
             setOpenProgress(player.getItemInHand(hand), 0.14f);
-            player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+            player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
             Prehistorica.openFieldJournalClient(hand);
         }
         return InteractionResult.SUCCESS;

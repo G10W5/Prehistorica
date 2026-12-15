@@ -50,29 +50,33 @@ Prehistorica `v1.1.0` replaces fixed block fences with a modular **Pole + Cable 
 
 ### Electric Wire Spool (`16 Uses`)
 - **Recipe:** `4 Copper Ingots + 4 Redstone Dust + 1 Iron Ingot` → **1 Electric Wire Spool**
-- Right-click any **Pole, Solar Generator, Coal Generator, or Power Breaker Box** to anchor a live **translucent preview wire**, then right-click a second node within **14 blocks** *(supports diagonals & terrain slopes!)* to connect.
-- Automatically spans the matching multi-strand barrier between poles (**5 strands** for 3-tall poles, **7** for 4-tall, **9** for 5-tall, **11** for 6-tall) — consuming a **flat 1 durability use per node-to-node connection** regardless of pole height!
-- **Shift + Right-click in air** clears an active anchor; **Shears** on any pole/node cleanly disconnect all wires.
+- Right-click any **Pole, Solar Generator, Coal Generator, or Power Breaker Box** to anchor a live **single translucent preview cable** *(automatically clears if you switch to another item)*, then right-click a second node within **14 blocks** *(diagonals & slopes supported!)* to connect — consuming a **flat 1 durability use per connection**.
+- **Wall Occlusion & Placement Guard:** Wires cannot be routed through solid blocks or walls, and solid blocks cannot be placed inside an active wire corridor.
+- **Visual Power Distinction:** Energized perimeter fence spans pulse glowing **cyan** electric currents (`5` to `11` strands by pole height), while generator-to-breaker/relay **feeder lines** render clean matte dark steel without distracting glow.
+- **Removing Wires:** **Shift + Right-click any pole or node** while holding the **Wire Spool** (or use **Shears**) to cleanly remove its connections; **Shift + Right-click in air** clears an active anchor.
 
-### Hybrid Solar & Coal Generators + Power Breaker Box
-Wire generators into a **Power Breaker Box**, then wire the Breaker out to your **Electric Fence Poles**:
+### Wooden & Metal Power Relay Poles
+- **Wooden Power Pole** (`3 Copper Ingots + 2 Any Logs` → **4**) & **Metal Power Pole** (`3 Copper Ingots + 4 Iron Ingots` → **4**)
+- Overhead utility relay poles (`4–8` blocks tall!) for distributing clean long-distance grid power across an entire park from a single generator room.
+
+### Hybrid Solar & Coal Generators + Slim Wall Power Breaker Box
+Wire generators into a **Power Breaker Box**, relay power through **Wooden/Metal Power Poles**, and connect out to your **Electric Fence Poles**:
 - **Solar Generator** (`3 Glass + 2 Lapis + 1 Amber Chunk + 2 Iron Ingots + 1 Redstone` → **1**): Harvests clean grid power during clear daylight.
-- **Coal Generator** (`5 Iron Ingots + 1 Furnace + 2 Copper Ingots + 1 Redstone` → **1**): Hopper-compatible backup fuel generator burning **Coal**, **Charcoal**, or **Biotech Fuel**.
+- **Coal Generator** (`5 Iron Ingots + 1 Furnace + 2 Copper Ingots + 1 Redstone` → **1**): Features a custom **brushed-steel OLED console GUI** showing live burn progress, active/standby Solar mode, connected fence load, and remaining burn timer (also Hopper-compatible; accepts **Coal**, **Charcoal**, **Coal Blocks**, and **Biotech Fuel**).
 - **Automatic Day/Night Energy Switching:** Whenever daylight **Solar** power (or Redstone) covers a connected grid — OR when the **Power Breaker Box** is switched **OFF** — any connected **Coal Generator** automatically enters zero-fuel **STANDBY** mode (`0` fuel burned!) and seamlessly fires back up at nightfall or during thunderstorms!
-- **Power Breaker Box** (`2 Copper Ingots + 1 Lever + 5 Iron Ingots + 1 Redstone` → **1**): Main distribution switch. Right-click to toggle grid power ON/OFF for safe maintenance; **Shift + Right-click** (empty hand) to inspect live Solar/Coal status and pole count.
+- **Power Breaker Box** (`2 Copper Ingots + 1 Lever + 5 Iron Ingots + 1 Redstone` → **1**): Slim **`4.5px` wall-mounted** main distribution cabinet (places only on sturdy vertical walls). Right-click to toggle grid power ON/OFF for safe maintenance; **Shift + Right-click** (empty hand) to inspect live Solar/Coal status and pole count.
 
-### Park Security Gate (`3 Blocks Tall`)
-- **Recipe:** `4 Iron Bars + 1 Yellow Dye + 4 Iron Ingots` → **2 Park Security Gates**
-- Automatically places **3 blocks tall** with heavy steel grille bars and hazard trim, flush-aligned with Electric Fence Poles.
-- Place two gates side-by-side to **auto-pair into a 2-wide × 3-tall double gate**! Right-clicking or powering with Redstone opens/closes all segments of both leaves together.
+### Park Security Gate & Gate Filler (`3 Blocks Tall`)
+- **Park Security Gate** (`4 Iron Bars + 1 Yellow Dye + 4 Iron Ingots` → **2**): Zero-z-fighting `3-block-tall` armored gate that auto-pairs side-by-side into a **2-wide × 3-tall double gate** with synchronized click and Redstone toggling.
+- **Park Gate Filler** (`4 Iron Ingots + 2 Iron Bars + 2 Yellow Dye` → **4**): Full-width structural steel pillar (`3–6` blocks tall!) that snaps flush beside **Park Security Gates** so fence wires connect cleanly with zero gap.
 
 ### Reinforced Viewing Glass
 - **Recipe:** `4 Iron Ingots + 4 Glass + 1 Amber Chunk` → **8 Reinforced Viewing Glass**
 - Blast-proof, steel-framed observation glass for safe close-up viewing galleries.
 
-### Amber Enclosure Lamp (Standalone or Pole-Top)
+### Amber Enclosure Lamp (Ground, Pole-Top & Wall-Mounted)
 - **Recipe:** `2 Iron Ingots + 2 Amber Chunks + 1 Torch` → **2 Amber Enclosure Lamps**
-- Industrial steel floodlight with a glowing amber core (**Light Level 15**). Right-click directly onto an **Electric Fence Pole** to snap it into a seamless **pole-top floodlight**!
+- Industrial steel floodlight with a glowing amber core (**Light Level 15**). Stand it on the ground, snap it directly atop an **Electric Fence** or **Power Relay Pole**, or bolt it cleanly onto **vertical walls**!
 
 ### Prehistoric Straw Nest
 - **Recipe:** `4 Wheat + 1 Hay Bale + 3 Sticks` → **2 Straw Nests**

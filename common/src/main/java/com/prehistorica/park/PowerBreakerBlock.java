@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -52,7 +51,6 @@ import java.util.List;
  *   - Shift+Right-click (empty hand) inspects full live Grid & Hybrid Solar/Coal telemetry
  */
 public class PowerBreakerBlock extends BaseEntityBlock {
-    public static final MapCodec<PowerBreakerBlock> CODEC = simpleCodec(PowerBreakerBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
     public static final EnumProperty<GridSource> POWER_SOURCE = EnumProperty.create("power_source", GridSource.class);
@@ -68,11 +66,6 @@ public class PowerBreakerBlock extends BaseEntityBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(ENABLED, true)
                 .setValue(POWER_SOURCE, GridSource.OFF));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

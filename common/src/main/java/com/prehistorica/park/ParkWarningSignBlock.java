@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,18 +15,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Rotatable 3D Jurassic black-and-amber enclosure hazard warning sign.
  */
 public class ParkWarningSignBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<ParkWarningSignBlock> CODEC = simpleCodec(ParkWarningSignBlock::new);
     private static final VoxelShape SHAPE_NS = Block.box(1.5, 0.0, 6.0, 14.5, 15.0, 10.0);
     private static final VoxelShape SHAPE_EW = Block.box(6.0, 0.0, 1.5, 10.0, 15.0, 14.5);
 
     public ParkWarningSignBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

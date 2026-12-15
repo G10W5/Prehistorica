@@ -35,7 +35,7 @@ public class PowerRelayPoleBlockEntity extends AbstractPowerNodeBlockEntity {
     }
 
     public void setPoleHeight(int height) {
-        int clamped = Mth.clamp(height, 1, PowerRelayPoleBlock.ABS_MAX_HEIGHT);
+        int clamped = Math.clamp(height, 1, PowerRelayPoleBlock.ABS_MAX_HEIGHT);
         if (this.poleHeight != clamped) {
             this.poleHeight = clamped;
             syncToClients();
@@ -51,6 +51,6 @@ public class PowerRelayPoleBlockEntity extends AbstractPowerNodeBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        poleHeight = Mth.clamp(input.getIntOr("PoleHeight", PowerRelayPoleBlock.DEFAULT_HEIGHT), 1, PowerRelayPoleBlock.ABS_MAX_HEIGHT);
+        poleHeight = Math.clamp(input.getIntOr("PoleHeight", PowerRelayPoleBlock.DEFAULT_HEIGHT), 1, PowerRelayPoleBlock.ABS_MAX_HEIGHT);
     }
 }

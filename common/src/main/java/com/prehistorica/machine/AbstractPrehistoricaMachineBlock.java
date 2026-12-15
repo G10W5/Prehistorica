@@ -73,7 +73,7 @@ public abstract class AbstractPrehistoricaMachineBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && stack.getItem() instanceof FieldJournalItem) {
             if (level.isClientSide()) {
                 FieldJournalItem.setOpenVisual(stack, true);
-                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForItemClient(hand, this.asItem());
             }
             return InteractionResult.SUCCESS;

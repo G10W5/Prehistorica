@@ -78,7 +78,7 @@ Every creature progresses through **3 stages**: **Hatchling → Juvenile → Adu
 
 ### Diets, Hunger & Living Ecosystems
 - **Plants (Herbivores):** Wheat, Carrots, Apples, Leaves, Sweet Berries, Melons, Prehistoric Flora, and Nutrient Paste. Wild/enclosure herbivores actively graze on grass, harvest sweet berries, harvest & auto-replant mature crops, and **heal near revived prehistoric flora**.
-- **Meat (Carnivores):** Raw/Cooked Beef, Pork, Chicken, Mutton, Rabbit, and Nutrient Paste. Hungry carnivores will hunt smaller creatures and livestock.
+- **Meat (Carnivores):** Raw/Cooked Beef, Pork, Chicken, Mutton, Rabbit, and Nutrient Paste. **Aggressive** and **Territorial** species actively hunt and aggro onto neighboring non-allied dinosaurs and vanilla wildlife/mobs; every kill triggers a feast (`+45` hunger, `+6 HP`) and celebratory particles.
 - **Fish (Piscivores):** Cod, Salmon, Tropical Fish, Kelp (aquatics), and Nutrient Paste.
 - **Feeding Trough:** Place a **[Feeding Trough](Park-Building-and-Tools#feeding-trough)** *(2 blocks wide like a bed/double chest, holding `128` Plants + `128` Meat/Fish)* inside any enclosure to keep nearby creatures automatically fed.
 - **Smart Electric Fence Avoidance:** Land and flying dinosaurs actively detect wired **Electric Fence Poles** via their AI (`DinoAvoidElectricFenceGoal`), steering back inside enclosures instead of mindlessly charging energized strands.

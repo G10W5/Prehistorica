@@ -14,7 +14,7 @@
 - **[GameRules & Commands](GameRules-and-Commands)**
 
 ---
-**Latest Release:** [`v1.0.0`](https://github.com/G10W5/Prehistorica/releases/tag/v1.0.0)  
-**Minecraft:** `26.1.2 – 26.3`  
+**Latest Release:** [`v1.1.0`](https://github.com/G10W5/Prehistorica/releases/tag/v1.1.0)  
+**Minecraft:** `26.4` & `26.1.2 – 26.3`  
 **Loaders:** Fabric & NeoForge  
-**Requires:** [GeckoLib 5.5.3+](https://modrinth.com/mod/geckolib)
+**Requires:** [GeckoLib 5.6+ / 5.5.3+](https://modrinth.com/mod/geckolib)

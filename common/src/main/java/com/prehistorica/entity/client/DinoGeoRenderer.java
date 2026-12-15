@@ -45,7 +45,7 @@ public class DinoGeoRenderer<R extends LivingEntityRenderState & GeoRenderState>
             Float scale = renderPassInfo.getGeckolibData(VISUAL_SCALE);
             float factor = scale != null ? scale : 1.0f;
             poseStack.translate(0.0f, 0.22f * factor, 0.0f);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(90.0f));
+            poseStack.rotateDegrees(Axis.ZP, 90.0f);
         }
     }
 }

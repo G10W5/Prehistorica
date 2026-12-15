@@ -50,7 +50,7 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
     }
 
     public void setPoleHeight(int height) {
-        int clamped = Mth.clamp(height, 1, ElectricFencePoleBlock.MAX_HEIGHT);
+        int clamped = Math.clamp(height, 1, ElectricFencePoleBlock.MAX_HEIGHT);
         if (this.poleHeight != clamped) {
             this.poleHeight = clamped;
             syncToClients();
@@ -152,7 +152,7 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
 
                     if (pole.gridPowered) {
                         boolean isPlayer = living instanceof Player;
-                        if (living.invulnerableTime <= 10) {
+                        if (living.getInvulnerableTime() <= 10) {
                             if (isPlayer) {
                                 living.hurtServer(serverLevel, serverLevel.damageSources().lightningBolt(), 2.0f);
                             } else if (living.getHealth() > 2.0f) {
@@ -165,7 +165,7 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
                         }
                         double repelSpeed = isPlayer ? 0.65 : 0.60;
                         living.setDeltaMovement(hit.normalX() * repelSpeed, Math.max(0.28, living.getDeltaMovement().y), hit.normalZ() * repelSpeed);
-                        living.hurtMarked = true;
+                        living.needsSync = true;
                         if (living instanceof DinoEntity dino) {
                             dino.onElectricFenceShock(hit.normalX(), hit.normalZ());
                         }
@@ -175,7 +175,7 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
                         double dot = vel.x * hit.normalX() + vel.z * hit.normalZ();
                         if (dot < 0) {
                             living.setDeltaMovement(vel.x - dot * hit.normalX(), vel.y, vel.z - dot * hit.normalZ());
-                            living.hurtMarked = true;
+                            living.needsSync = true;
                         }
                     }
                 }
@@ -202,6 +202,6 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        poleHeight = Mth.clamp(input.getIntOr("PoleHeight", ElectricFencePoleBlock.DEFAULT_HEIGHT), 1, ElectricFencePoleBlock.MAX_HEIGHT);
+        poleHeight = Math.clamp(input.getIntOr("PoleHeight", ElectricFencePoleBlock.DEFAULT_HEIGHT), 1, ElectricFencePoleBlock.MAX_HEIGHT);
     }
 }

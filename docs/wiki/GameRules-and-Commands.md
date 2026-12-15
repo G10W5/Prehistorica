@@ -52,8 +52,8 @@ By default, Prehistorica is a fossil-revival mod (`prehistorica:natural_dino_spa
 **Q: Why won't my Mosasaurus / Plesiosaurus egg hatch?**  
 Aquatic species eggs must be placed **directly in water** to hatch. Land and flying species hatch on solid ground or inside a **Prehistoric Straw Nest** (2x speed).
 
-**Q: How do I power my Electric Park Fence?**  
-Power any single fence block with a Lever, Redstone Torch, or Redstone Block — the charge automatically propagates up to **15 blocks** horizontally and vertically through connected Electric Park Fence blocks.
+**Q: How do I power my Electric Fence Poles?**  
+Craft **Electric Fence Poles** + an **Electric Wire Spool**, connect poles together (up to 14 blocks diagonally/sloped), then wire them through a wall-mounted **Power Breaker Box** (and optional **Wooden/Metal Power Relay Poles**) into a **Solar Generator** and/or **Coal Generator** — or apply a direct Redstone signal! **Shift + Right-click** any node with a Wire Spool (or Shears) to remove connections.
 
 **Q: Does this work on both Fabric and NeoForge?**  
-Yes! The single `prehistorica-1.0.0-fabric-neoforge.jar` works on both Fabric (with Fabric API + GeckoLib 5.5.3+) and NeoForge (with GeckoLib 5.5.3+) on Minecraft `26.1.2 – 26.3`.
+Yes! The universal `prehistorica-1.1.0-fabric-neoforge.jar` runs on both Fabric (with Fabric API + GeckoLib `5.6-alpha-1+`) and NeoForge (with GeckoLib `5.6-alpha-1+`) on **Minecraft `26.4`**, and `prehistorica-1.1.0-mc26.1.2-26.3-fabric-neoforge.jar` supports **Minecraft `26.1.2 – 26.3`** with GeckoLib `5.5.3+`.

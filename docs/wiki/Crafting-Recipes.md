@@ -1,6 +1,6 @@
 # Crafting Recipes
 
-Complete reference of all **30 crafting recipes** in Prehistorica `v1.1.0`.
+Complete reference of all **33 crafting recipes** in Prehistorica `v1.1.0`.
 
 ---
 
@@ -35,7 +35,10 @@ Complete reference of all **30 crafting recipes** in Prehistorica `v1.1.0`.
 |---|---|---|---|
 | **Electric Fence Pole** | Shaped | ` I ` / `YIR` / `III` (`I`=Iron Ingot, `Y`=Yellow Dye, `R`=Redstone Dust) | 4 |
 | **Electric Wire Spool** | Shaped | `CRC` / `RIR` / `CRC` (`C`=Copper Ingot, `R`=Redstone Dust, `I`=Iron Ingot) | 1 |
+| **Wooden Power Pole** | Shaped | `CCC` / ` P ` / ` P ` (`C`=Copper Ingot, `P`=Any Logs) | 4 |
+| **Metal Power Pole** | Shaped | `CCC` / ` I ` / `III` (`C`=Copper Ingot, `I`=Iron Ingot) | 4 |
 | **Park Security Gate** | Shaped | `BYB` / `IBI` / `IBI` (`B`=Iron Bars, `Y`=Yellow Dye, `I`=Iron Ingot) | 2 |
+| **Park Gate Filler** | Shaped | `IBI` / `YIY` / `IBI` (`I`=Iron Ingot, `B`=Iron Bars, `Y`=Yellow Dye) | 4 |
 | **Solar Generator** | Shaped | `GGG` / `LAL` / `IRI` (`G`=Glass, `L`=Lapis Lazuli, `A`=Amber Chunk, `I`=Iron Ingot, `R`=Redstone Dust) | 1 |
 | **Coal Generator** | Shaped | `III` / `IFI` / `CRC` (`I`=Iron Ingot, `F`=Furnace, `C`=Copper Ingot, `R`=Redstone Dust) | 1 |
 | **Power Breaker Box** | Shaped | `CLC` / `IRI` / `III` (`C`=Copper Ingot, `L`=Lever, `I`=Iron Ingot, `R`=Redstone Dust) | 1 |

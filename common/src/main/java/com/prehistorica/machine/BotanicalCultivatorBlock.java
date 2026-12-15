@@ -1,6 +1,5 @@
 package com.prehistorica.machine;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +20,6 @@ import org.jetbrains.annotations.Nullable;
  * displaying a visible 3D sprouting specimen inside its illuminated glass dome!
  */
 public class BotanicalCultivatorBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<BotanicalCultivatorBlock> CODEC = simpleCodec(BotanicalCultivatorBlock::new);
     public static final BooleanProperty HAS_PLANT = BooleanProperty.create("has_plant");
 
     public BotanicalCultivatorBlock(Properties properties) {
@@ -30,11 +28,6 @@ public class BotanicalCultivatorBlock extends AbstractPrehistoricaMachineBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LIT, false)
                 .setValue(HAS_PLANT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

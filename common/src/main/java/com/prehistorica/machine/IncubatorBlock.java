@@ -1,6 +1,5 @@
 package com.prehistorica.machine;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jetbrains.annotations.Nullable;
 
 public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<IncubatorBlock> CODEC = simpleCodec(IncubatorBlock::new);
     public static final BooleanProperty HAS_EGG = BooleanProperty.create("has_egg");
 
     public IncubatorBlock(Properties properties) {
@@ -26,11 +24,6 @@ public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LIT, false)
                 .setValue(HAS_EGG, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

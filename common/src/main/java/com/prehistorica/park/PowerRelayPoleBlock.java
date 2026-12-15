@@ -1,8 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -51,11 +48,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Overhead relay wires do NOT glow/shock and let keepers & dinosaurs pass freely underneath.
  */
 public class PowerRelayPoleBlock extends BaseEntityBlock {
-    public static final MapCodec<PowerRelayPoleBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.INT.fieldOf("max_height").forGetter(b -> b.maxHeight),
-            Codec.BOOL.fieldOf("metal").forGetter(b -> b.metal),
-            propertiesCodec()
-    ).apply(instance, PowerRelayPoleBlock::new));
 
     public static final int DEFAULT_HEIGHT = 4;
     public static final int ABS_MAX_HEIGHT = 8;
@@ -87,11 +79,6 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(PART, PolePart.BASE)
                 .setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -246,7 +233,7 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && stack.getItem() instanceof FieldJournalItem) {
             if (level.isClientSide()) {
                 FieldJournalItem.setOpenVisual(stack, true);
-                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForItemClient(hand, this.asItem());
             }
             return InteractionResult.SUCCESS;
@@ -282,7 +269,7 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
                         ParkPowerGrid.recompute(sl, basePos);
                     }
                 }
-                level.playSound(null, newTop, metal ? SoundEvents.METAL_PLACE : SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.9f, 1.1f);
+                level.playSound(null, newTop, metal ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.CHISELED_BOOKSHELF_INSERT, SoundSource.BLOCKS, 0.9f, 1.1f);
                 player.sendOverlayMessage(Component.literal("Power pole extended to " + (height + 1) + " blocks tall"));
             }
             return InteractionResult.SUCCESS;
@@ -300,7 +287,7 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    level.playSound(null, lampPos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                    level.playSound(null, lampPos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
                 }
                 return InteractionResult.SUCCESS;
             }

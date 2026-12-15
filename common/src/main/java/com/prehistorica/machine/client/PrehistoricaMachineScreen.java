@@ -5,7 +5,7 @@ import com.prehistorica.machine.PrehistoricaMachineMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -136,13 +136,13 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int x = this.leftPos;
         int y = this.topPos;
 
         // 1. Draw the bespoke machine panel (includes baked recessed slot wells & OLED bezels)
-        graphics.blit(RenderPipelines.GUI_TEXTURED, theme.texture, x, y, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, theme.texture, x, y, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
 
         // 2. Draw subtle ghost icons inside empty input/fuel slots
         drawGhostHint(graphics, x, y, theme.ghostSlot0, 176, 40);
@@ -156,7 +156,7 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
             float burn = this.menu.getBurnProgress();
             int h = Math.max(2, Math.round(burn * 14.0f));
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     theme.texture,
                     x + theme.fuelX,
                     y + theme.fuelY + (14 - h),
@@ -174,7 +174,7 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         if (progress > 0.0f) {
             int w = Math.max(1, Math.round(progress * theme.progWidth));
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     theme.texture,
                     x + theme.progX,
                     y + theme.progY,
@@ -229,12 +229,12 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         }
         var slot = this.menu.slots.get(slotIdx);
         if (!slot.hasItem()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, theme.texture, baseX + slot.x, baseY + slot.y, (float) u, (float) v, 16, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, theme.texture, baseX + slot.x, baseY + slot.y, (float) u, (float) v, 16, 16, 256, 256);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // Crisp title positioned cleanly inside the top header plaque
         int titleX = 23;
         graphics.text(this.font, this.title, titleX, 5, theme.titleColor, true);
@@ -244,12 +244,14 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        if (!this.menu.getCarried().isEmpty() || this.hoveredSlot != null) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        if (!this.menu.getCarried().isEmpty() || this.getHoveredSlot() != null) {
             return;
         }
 
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
 

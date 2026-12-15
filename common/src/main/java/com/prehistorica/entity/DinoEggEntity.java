@@ -73,7 +73,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
 
     public void configureEgg(String speciesId, int dnaQuality, String placerUuid) {
         this.entityData.set(DATA_SPECIES_ID, speciesId == null ? "gallimimus" : speciesId);
-        this.entityData.set(DATA_DNA_QUALITY, Mth.clamp(dnaQuality, 1, 100));
+        this.entityData.set(DATA_DNA_QUALITY, Math.clamp(dnaQuality, 1, 100));
         this.entityData.set(DATA_HATCH_TICKS, 0);
         this.entityData.set(DATA_CRACK_STAGE, 0);
         this.entityData.set(DATA_PLACER_UUID, placerUuid == null ? "" : placerUuid);
@@ -92,7 +92,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
     }
 
     public int getCrackStage() {
-        return Mth.clamp(this.entityData.get(DATA_CRACK_STAGE), 0, 3);
+        return Math.clamp((int) this.entityData.get(DATA_CRACK_STAGE), 0, 3);
     }
 
     @Override
@@ -221,7 +221,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
             if (!this.level().isClientSide()) {
                 ItemStack eggItem = IncubatedEggItem.createStack(getSpeciesId(), getDnaQuality());
                 if (!player.getInventory().add(eggItem)) {
-                    player.drop(eggItem, false);
+                    player.drop(eggItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
                 this.level().playSound(null, this.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 1.1f);
                 this.discard();
@@ -237,7 +237,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         if (source.getEntity() instanceof Player player) {
             ItemStack eggItem = IncubatedEggItem.createStack(getSpeciesId(), getDnaQuality());
             if (!player.getAbilities().instabuild && !player.getInventory().add(eggItem)) {
-                player.drop(eggItem, false);
+                player.drop(eggItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
             serverLevel.playSound(null, this.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 1.0f);
             this.discard();
@@ -258,9 +258,9 @@ public class DinoEggEntity extends Entity implements GeoEntity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.entityData.set(DATA_SPECIES_ID, input.getString("SpeciesId").orElse("gallimimus"));
-        this.entityData.set(DATA_DNA_QUALITY, Mth.clamp(input.getIntOr("DnaQuality", 100), 1, 100));
+        this.entityData.set(DATA_DNA_QUALITY, Math.clamp(input.getIntOr("DnaQuality", 100), 1, 100));
         this.entityData.set(DATA_HATCH_TICKS, Math.max(0, input.getIntOr("HatchTicks", 0)));
-        this.entityData.set(DATA_CRACK_STAGE, Mth.clamp(input.getIntOr("CrackStage", 0), 0, 3));
+        this.entityData.set(DATA_CRACK_STAGE, Math.clamp(input.getIntOr("CrackStage", 0), 0, 3));
         this.entityData.set(DATA_PLACER_UUID, input.getString("PlacerUuid").orElse(""));
     }
 

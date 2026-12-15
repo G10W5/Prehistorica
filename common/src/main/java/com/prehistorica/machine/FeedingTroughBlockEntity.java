@@ -196,7 +196,7 @@ public class FeedingTroughBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        plantFood = Mth.clamp(input.getIntOr("PlantFood", 0), 0, MAX_PER_TYPE);
-        meatFood = Mth.clamp(input.getIntOr("MeatFood", 0), 0, MAX_PER_TYPE);
+        plantFood = Math.clamp(input.getIntOr("PlantFood", 0), 0, MAX_PER_TYPE);
+        meatFood = Math.clamp(input.getIntOr("MeatFood", 0), 0, MAX_PER_TYPE);
     }
 }

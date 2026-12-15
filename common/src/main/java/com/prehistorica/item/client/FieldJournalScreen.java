@@ -15,9 +15,9 @@ import com.prehistorica.species.SpeciesRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -115,7 +115,7 @@ public class FieldJournalScreen extends Screen {
     }
 
     private void playPageSound() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f));
     }
 
     @Override
@@ -407,7 +407,7 @@ public class FieldJournalScreen extends Screen {
                 "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Connect poles with an Electric Wire Spool (diagonals & slopes OK) for a 3D multi-strand containment barrier that smart dinosaurs actively avoid!",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get(), 4),
                         null, Items.IRON_INGOT, null,
-                        Items.YELLOW_DYE, Items.IRON_INGOT, Items.REDSTONE,
+                        Items.DYE.yellow(), Items.IRON_INGOT, Items.REDSTONE,
                         Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
@@ -424,7 +424,7 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.PARK_SECURITY_GATE.get()),
                 "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Right-click or power with Redstone to open and close both leaves together cleanly.",
                 shaped3x3(new ItemStack(ModItems.PARK_SECURITY_GATE.get(), 2),
-                        Items.IRON_BARS, Items.YELLOW_DYE, Items.IRON_BARS,
+                        Items.IRON_BARS, Items.DYE.yellow(), Items.IRON_BARS,
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
@@ -434,7 +434,7 @@ public class FieldJournalScreen extends Screen {
                 "Full-width structural steel pillar that snaps flush alongside Park Security Gates so electric fence wires meet gates with zero gap! Extendable to 6 blocks tall with top Amber Lamp support.",
                 shaped3x3(new ItemStack(ModItems.PARK_GATE_FILLER.get(), 4),
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
-                        Items.YELLOW_DYE, Items.IRON_INGOT, Items.YELLOW_DYE,
+                        Items.DYE.yellow(), Items.IRON_INGOT, Items.DYE.yellow(),
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
@@ -514,7 +514,7 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.PARK_WARNING_SIGN.get()),
                 "High-visibility black-and-amber Jurassic hazard plaque! Mount freestanding or beside Electric Park Fences to mark dangerous exhibits.",
                 shaped3x3(new ItemStack(ModItems.PARK_WARNING_SIGN.get(), 2),
-                        Items.IRON_INGOT, Items.YELLOW_DYE, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.DYE.yellow(), Items.IRON_INGOT,
                         Items.IRON_INGOT, ModItems.FOSSIL_BONES.get(), Items.IRON_INGOT,
                         null, Items.IRON_INGOT, null)
         ));
@@ -611,7 +611,9 @@ public class FieldJournalScreen extends Screen {
     // RENDERING (Smooth Book Opening Animation + Warm Leather Double-Page Layout!)
     // =========================================================================
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         clickZones.clear();
         hoverStacks.clear();
         hoverTexts.clear();
@@ -622,14 +624,14 @@ public class FieldJournalScreen extends Screen {
         int by = (this.height - BOOK_H) / 2;
 
         double elapsedMs = (System.nanoTime() - openStartNanos) / 1_000_000.0;
-        float rawT = (float) Mth.clamp(elapsedMs / OPEN_ANIM_MS, 0.0, 1.0);
+        float rawT = (float) Math.clamp(elapsedMs / OPEN_ANIM_MS, 0.0, 1.0);
         if (rawT < 1.0f) {
             renderOpeningBookAnimation(graphics, bx, by, rawT);
-            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            super.extractRenderState(graphics);
             return;
         }
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, bx, by, 0.0f, 0.0f, BOOK_W, BOOK_H, 512, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, bx, by, 0.0f, 0.0f, BOOK_W, BOOK_H, 512, 256);
 
         if (inspectedDino != null) {
             renderDinoInspectSpread(graphics, bx, by, mouseX, mouseY);
@@ -658,7 +660,7 @@ public class FieldJournalScreen extends Screen {
             }
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     /**
@@ -683,7 +685,7 @@ public class FieldJournalScreen extends Screen {
             // Right page peeking out behind the lifting front cover
             g.pose().pushMatrix();
             g.pose().translate(spineX, by + yLift);
-            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, 0, 0, (float) halfW, 0.0f, halfW, BOOK_H, 512, 256);
+            g.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, 0, 0, (float) halfW, 0.0f, halfW, BOOK_H, 512, 256);
             g.pose().popMatrix();
 
             // Front leather cover swinging around its left spine hinge (scaleX: 1.0 -> 0.02)
@@ -691,7 +693,7 @@ public class FieldJournalScreen extends Screen {
             g.pose().pushMatrix();
             g.pose().translate(spineX, by + yLift);
             g.pose().scale(coverScaleX, 1.0f);
-            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_COVER_TEXTURE, 0, 0, 0.0f, 0.0f, COVER_W, BOOK_H, COVER_W, BOOK_H);
+            g.blit(GuiPipeline.TEXTURED, BOOK_COVER_TEXTURE, 0, 0, 0.0f, 0.0f, COVER_W, BOOK_H, COVER_W, BOOK_H);
             g.pose().popMatrix();
         } else {
             float p = (rawT - 0.44f) / 0.56f;
@@ -701,7 +703,7 @@ public class FieldJournalScreen extends Screen {
             // Stationary right half of the open spread
             g.pose().pushMatrix();
             g.pose().translate(spineX, by + yLift);
-            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, 0, 0, (float) halfW, 0.0f, halfW, BOOK_H, 512, 256);
+            g.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, 0, 0, (float) halfW, 0.0f, halfW, BOOK_H, 512, 256);
             g.pose().popMatrix();
 
             // Left half unfolding smoothly outward from the center spine (scaleX: 0.02 -> 1.0)
@@ -709,7 +711,7 @@ public class FieldJournalScreen extends Screen {
             g.pose().pushMatrix();
             g.pose().translate(spineX, by + yLift);
             g.pose().scale(leftScaleX, 1.0f);
-            g.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, -halfW, 0, 0.0f, 0.0f, halfW, BOOK_H, 512, 256);
+            g.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, -halfW, 0, 0.0f, 0.0f, halfW, BOOK_H, 512, 256);
             g.pose().popMatrix();
         }
     }
@@ -737,10 +739,10 @@ public class FieldJournalScreen extends Screen {
 
         // Auto-scale so Hatchlings AND giant 12-block Mosasaurus/Brachiosaurus frame nicely inside the viewport
         float maxExtent = Math.max(1.1f, Math.max(dino.getBbWidth() * 1.35f, dino.getBbHeight() * 1.15f));
-        int renderScale = Mth.clamp(Math.round(52.0f / maxExtent), 9, 34);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        int renderScale = Math.clamp(Math.round(52.0f / maxExtent), 9, 34);
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 g, vx1 + 2, vy1 + 2, vx2 - 2, vy2 - 2,
-                renderScale, 0.08f, (float) mouseX, (float) mouseY, dino
+                (float) renderScale, 0.08f, dino
         );
 
         drawNavLink(g, bx + LEFT_X, by + BOOK_H - 24, "< Index", mouseX, mouseY, () -> {
@@ -839,7 +841,7 @@ public class FieldJournalScreen extends Screen {
     private void drawStatBar(GuiGraphicsExtractor g, int x, int y, int w, int h, float ratio, int fillColor) {
         g.fill(x, y, x + w, y + h, COL_SLOT_BORDER);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFDFD1B0);
-        int fillW = Math.round(Mth.clamp(ratio, 0.0f, 1.0f) * (w - 2));
+        int fillW = Math.round(Math.clamp(ratio, 0.0f, 1.0f) * (w - 2));
         if (fillW > 0) {
             g.fill(x + 1, y + 1, x + 1 + fillW, y + h - 1, fillColor);
         }
@@ -1332,7 +1334,7 @@ public class FieldJournalScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(0.625f, 0.625f); // Crisp 10x10 from 16x16 icon cell
-        g.blit(RenderPipelines.GUI_TEXTURED, STAT_ICONS_TEXTURE, 0, 0, cellCol * 16.0f, cellRow * 16.0f, 16, 16, 128, 32);
+        g.blit(GuiPipeline.TEXTURED, STAT_ICONS_TEXTURE, 0, 0, cellCol * 16.0f, cellRow * 16.0f, 16, 16, 128, 32);
         g.pose().popMatrix();
     }
 

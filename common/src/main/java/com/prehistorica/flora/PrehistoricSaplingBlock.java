@@ -1,8 +1,5 @@
 package com.prehistorica.flora;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.prehistorica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +9,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.VegetationBlock;
@@ -29,10 +27,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *   - "cycad":     Stout armored tropical palm trunk crowned with arching radiating fronds
  */
 public class PrehistoricSaplingBlock extends VegetationBlock implements BonemealableBlock {
-    public static final MapCodec<PrehistoricSaplingBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.STRING.fieldOf("tree_kind").forGetter(b -> b.treeKind),
-            propertiesCodec()
-    ).apply(instance, PrehistoricSaplingBlock::new));
 
     public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
@@ -43,11 +37,6 @@ public class PrehistoricSaplingBlock extends VegetationBlock implements Bonemeal
         super(properties);
         this.treeKind = treeKind;
         this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends VegetationBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -73,17 +62,17 @@ public class PrehistoricSaplingBlock extends VegetationBlock implements Bonemeal
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         return random.nextFloat() < 0.45f;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         advanceTree(level, pos, state, random);
     }
 

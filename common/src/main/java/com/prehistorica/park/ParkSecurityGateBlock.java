@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.FieldJournalItem;
 import net.minecraft.core.BlockPos;
@@ -45,7 +44,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Right-click or Redstone toggles all 3 segments + paired gate leaf together cleanly
  */
 public class ParkSecurityGateBlock extends Block {
-    public static final MapCodec<ParkSecurityGateBlock> CODEC = simpleCodec(ParkSecurityGateBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<GatePart> PART = EnumProperty.create("part", GatePart.class);
     public static final EnumProperty<DoorHingeSide> HINGE = BlockStateProperties.DOOR_HINGE;
@@ -85,11 +83,6 @@ public class ParkSecurityGateBlock extends Block {
                 .setValue(HINGE, DoorHingeSide.LEFT)
                 .setValue(OPEN, false)
                 .setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -272,7 +265,7 @@ public class ParkSecurityGateBlock extends Block {
         if (player.isShiftKeyDown() && stack.getItem() instanceof FieldJournalItem) {
             if (level.isClientSide()) {
                 FieldJournalItem.setOpenVisual(stack, true);
-                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForItemClient(hand, this.asItem());
             }
             return InteractionResult.SUCCESS;

@@ -1,8 +1,8 @@
 package com.prehistorica.registry;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 import com.prehistorica.platform.Platform;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -41,7 +41,7 @@ public final class ModGameRules {
         return platform.register(Registries.GAME_RULE, path, () -> new GameRule<>(
                 category,
                 GameRuleType.BOOL,
-                BoolArgumentType.bool(),
+                BooleanArgument.INSTANCE,
                 GameRuleTypeVisitor::visitBoolean,
                 Codec.BOOL,
                 value -> value ? 1 : 0,

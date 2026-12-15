@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -53,7 +52,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Connect poles (including diagonals & slopes) with the Electric Wire Spool
  */
 public class ElectricFencePoleBlock extends BaseEntityBlock {
-    public static final MapCodec<ElectricFencePoleBlock> CODEC = simpleCodec(ElectricFencePoleBlock::new);
     public static final int DEFAULT_HEIGHT = 3;
     public static final int MAX_HEIGHT = 6;
 
@@ -88,11 +86,6 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(PART, PolePart.BASE)
                 .setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -249,7 +242,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && stack.getItem() instanceof FieldJournalItem) {
             if (level.isClientSide()) {
                 FieldJournalItem.setOpenVisual(stack, true);
-                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForItemClient(hand, this.asItem());
             }
             return InteractionResult.SUCCESS;
@@ -286,7 +279,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
                         ParkPowerGrid.recompute(sl, basePos);
                     }
                 }
-                level.playSound(null, newTop, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.9f, 1.1f);
+                level.playSound(null, newTop, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.9f, 1.1f);
                 player.sendOverlayMessage(Component.literal("Pole extended to " + (height + 1) + " blocks tall"));
             }
             return InteractionResult.SUCCESS;
@@ -305,7 +298,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    level.playSound(null, lampPos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                    level.playSound(null, lampPos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
                 }
                 return InteractionResult.SUCCESS;
             }

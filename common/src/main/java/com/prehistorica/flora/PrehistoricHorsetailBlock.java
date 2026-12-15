@@ -1,6 +1,5 @@
 package com.prehistorica.flora;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -25,17 +25,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * and it grows naturally up to 4 blocks tall along riverbanks & enclosure ponds.
  */
 public class PrehistoricHorsetailBlock extends Block implements BonemealableBlock {
-    public static final MapCodec<PrehistoricHorsetailBlock> CODEC = simpleCodec(PrehistoricHorsetailBlock::new);
     public static final int MAX_HEIGHT = 4;
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
     public PrehistoricHorsetailBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -118,7 +112,7 @@ public class PrehistoricHorsetailBlock extends Block implements BonemealableBloc
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
         BlockPos top = pos;
         while (level.getBlockState(top.above()).is(this)) {
             top = top.above();
@@ -127,12 +121,12 @@ public class PrehistoricHorsetailBlock extends Block implements BonemealableBloc
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         BlockPos top = pos;
         while (level.getBlockState(top.above()).is(this)) {
             top = top.above();

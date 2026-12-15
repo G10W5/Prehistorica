@@ -244,7 +244,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         setFemale(this.random.nextBoolean());
         setColorVariant(this.random.nextInt(COLOR_VARIANT_COUNT));
         setHunger(100);
-        setDnaQuality(Mth.clamp(dnaQuality, 1, 100));
+        setDnaQuality(Math.clamp(dnaQuality, 1, 100));
         setHealth(getMaxHealth());
         refreshDimensions();
     }
@@ -401,11 +401,11 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
         if (this.species != null && this.species.locomotion() == Locomotion.FLYING) {
             return;
         }
-        super.checkFallDamage(y, onGround, state, pos);
+        super.checkFallDamage(onGround, state, pos);
     }
 
     @Override
@@ -1080,8 +1080,8 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public boolean isBaby() {
-        return getGrowthStage() == GrowthStage.HATCHLING;
+    public boolean canAgeUp() {
+        return false;
     }
 
     @Override
@@ -1098,10 +1098,10 @@ public class DinoEntity extends Animal implements GeoEntity {
             return 1.0f;
         }
         if (stage == GrowthStage.HATCHLING) {
-            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
+            float t = Math.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
             return Mth.lerp(t, GrowthStage.HATCHLING.scaleMultiplier(), GrowthStage.JUVENILE.scaleMultiplier());
         }
-        float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
+        float t = Math.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
         return Mth.lerp(t, GrowthStage.JUVENILE.scaleMultiplier(), GrowthStage.ADULT.scaleMultiplier());
     }
 
@@ -1125,6 +1125,15 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     public void setGrowthStage(GrowthStage stage) {
         this.entityData.set(DATA_GROWTH_STAGE, stage.ordinal());
+        if (!this.level().isClientSide()) {
+            if (stage == GrowthStage.HATCHLING) {
+                if (this.getAge() >= 0) {
+                    this.setAge(-24000);
+                }
+            } else if (this.getAge() < 0) {
+                this.setAge(0);
+            }
+        }
     }
 
     public int getGrowthTicks() {
@@ -1148,7 +1157,7 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     public void setHunger(int hunger) {
-        this.entityData.set(DATA_HUNGER, Mth.clamp(hunger, 0, 100));
+        this.entityData.set(DATA_HUNGER, Math.clamp(hunger, 0, 100));
     }
 
     public void restoreHunger(int amount) {
@@ -1160,7 +1169,7 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     public void setDnaQuality(int quality) {
-        this.entityData.set(DATA_DNA_QUALITY, Mth.clamp(quality, 1, 100));
+        this.entityData.set(DATA_DNA_QUALITY, Math.clamp(quality, 1, 100));
     }
 
     public int getImprintCount() {
@@ -1176,7 +1185,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         int elapsed = stage == GrowthStage.HATCHLING
                 ? getGrowthTicks()
                 : species.hatchlingTicks() + getGrowthTicks();
-        return Mth.clamp(Math.round((elapsed * 100.0f) / total), 0, 99);
+        return Math.clamp(Math.round((elapsed * 100.0f) / total), 0, 99);
     }
 
     public String getOwnerUuidString() {
@@ -1259,11 +1268,11 @@ public class DinoEntity extends Animal implements GeoEntity {
     );
 
     public int getColorVariant() {
-        return Mth.clamp(this.entityData.get(DATA_COLOR_VARIANT), 0, COLOR_VARIANT_COUNT - 1);
+        return Math.clamp((int) this.entityData.get(DATA_COLOR_VARIANT), 0, COLOR_VARIANT_COUNT - 1);
     }
 
     public void setColorVariant(int variant) {
-        this.entityData.set(DATA_COLOR_VARIANT, Mth.clamp(variant, 0, COLOR_VARIANT_COUNT - 1));
+        this.entityData.set(DATA_COLOR_VARIANT, Math.clamp(variant, 0, COLOR_VARIANT_COUNT - 1));
     }
 
     public String getColorVariantName() {
@@ -1316,7 +1325,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.wildSpawned = input.getBooleanOr("WildSpawned", false);
         this.starvationTickCounter = Math.max(0, input.getIntOr("StarvationTicks", 0));
         this.entityData.set(DATA_SEDATED_TICKS, Math.max(0, input.getIntOr("SedatedTicks", 0)));
-        this.tranqBuildup = Mth.clamp(input.getIntOr("TranqBuildup", 0), 0, 99);
+        this.tranqBuildup = Math.clamp(input.getIntOr("TranqBuildup", 0), 0, 99);
         refreshDimensions();
     }
 
@@ -1666,15 +1675,15 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (this.dino.isInWater()) {
                 float baseSpeed = (float) (this.speedModifier * this.dino.getAttributeValue(Attributes.MOVEMENT_SPEED));
                 // Slow forward glide slightly during sharper turns so it pivots smoothly without orbiting!
-                float turnFactor = Mth.clamp(1.0f - (yawDiff - 18.0f) / 110.0f, 0.25f, 1.0f);
-                float swimSpeed = Mth.clamp(baseSpeed * 0.22f * turnFactor, 0.025f, 0.14f);
+                float turnFactor = Math.clamp(1.0f - (yawDiff - 18.0f) / 110.0f, 0.25f, 1.0f);
+                float swimSpeed = Math.clamp(baseSpeed * 0.22f * turnFactor, 0.025f, 0.14f);
                 this.dino.setSpeed(swimSpeed);
                 this.dino.setZza(horizDist > 0.65 ? 1.0f : 0.2f);
-                this.dino.setYya(Mth.clamp((float) (dy * 0.35), -0.45f, 0.45f));
+                this.dino.setYya(Math.clamp((float) (dy * 0.35), -0.45f, 0.45f));
                 this.dino.setXxa(0.0f);
                 // Keep pitch subtle and graceful (never ±85° vertical nose-dives!)
                 float targetPitch = horizDist > 0.5
-                        ? Mth.clamp((float) (-(Mth.atan2(dy, horizDist) * (180.0 / Math.PI))), -18.0f, 18.0f)
+                        ? Math.clamp((float) (-(Mth.atan2(dy, horizDist) * (180.0 / Math.PI))), -18.0f, 18.0f)
                         : 0.0f;
                 this.dino.setXRot(this.rotlerp(this.dino.getXRot(), targetPitch, 2.5f));
             } else {
@@ -2039,7 +2048,7 @@ public class DinoEntity extends Animal implements GeoEntity {
                 level.setBlock(pos, crop.getStateForAge(0), 3);
                 dino.restoreHunger(22);
                 dino.heal(2.0f);
-                dino.playSound(SoundEvents.CROP_BREAK, 0.9f, 1.0f);
+                dino.playSound(SoundEvents.CROP_BREAK.value(), 0.9f, 1.0f);
                 dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
                 ate = true;
             } else if (block == Blocks.SHORT_GRASS || block == Blocks.TALL_GRASS
@@ -2048,7 +2057,7 @@ public class DinoEntity extends Animal implements GeoEntity {
                 level.destroyBlock(pos, false);
                 dino.restoreHunger(12);
                 dino.heal(1.0f);
-                dino.playSound(SoundEvents.GRASS_BREAK, 0.8f, 1.0f);
+                dino.playSound(SoundEvents.CROP_BREAK.value(), 0.8f, 1.0f);
                 dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
                 ate = true;
             } else if (block == Blocks.GRASS_BLOCK && level.isEmptyBlock(pos.above())) {
@@ -2056,7 +2065,7 @@ public class DinoEntity extends Animal implements GeoEntity {
                 level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3);
                 dino.restoreHunger(10);
                 dino.heal(1.0f);
-                dino.playSound(SoundEvents.GRASS_BREAK, 0.8f, 0.95f);
+                dino.playSound(SoundEvents.CROP_BREAK.value(), 0.8f, 0.95f);
                 dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
                 ate = true;
             }

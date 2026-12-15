@@ -1,6 +1,5 @@
 package com.prehistorica.machine;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.item.FieldJournalItem;
@@ -46,7 +45,6 @@ import org.jetbrains.annotations.Nullable;
  * in the direction of facing.getClockWise() and mirrors content state & interactions to the master block.
  */
 public class FeedingTroughBlock extends BaseEntityBlock {
-    public static final MapCodec<FeedingTroughBlock> CODEC = simpleCodec(FeedingTroughBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<TroughContent> CONTENT = EnumProperty.create("content", TroughContent.class);
     public static final EnumProperty<TroughPart> PART = EnumProperty.create("part", TroughPart.class);
@@ -108,11 +106,6 @@ public class FeedingTroughBlock extends BaseEntityBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(CONTENT, TroughContent.EMPTY)
                 .setValue(PART, TroughPart.LEFT));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -248,7 +241,7 @@ public class FeedingTroughBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && stack.getItem() instanceof FieldJournalItem) {
             if (level.isClientSide()) {
                 FieldJournalItem.setOpenVisual(stack, true);
-                player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BOOK_PAGE_TURN.value(), 1.0f, 1.0f);
                 Prehistorica.openFieldJournalForItemClient(hand, this.asItem());
             }
             return InteractionResult.SUCCESS;
@@ -268,7 +261,7 @@ public class FeedingTroughBlock extends BaseEntityBlock {
                     level.playSound(null, pos, SoundEvents.COMPOSTER_FILL_SUCCESS, SoundSource.BLOCKS, 0.9f, 1.05f);
                     player.sendOverlayMessage(trough.statusMessage());
                 } else {
-                    level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6f, 0.8f);
+                    level.playSound(null, pos, SoundEvents.CHISELED_BOOKSHELF_INSERT, SoundSource.BLOCKS, 0.6f, 0.8f);
                     player.sendOverlayMessage(Component.literal("Feeding Trough is full for that food type! (" + trough.statusSummary() + ")"));
                 }
             }

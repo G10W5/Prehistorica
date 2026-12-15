@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -27,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Automatically aligns its FACING axis with any adjacent ParkSecurityGateBlock on placement.
  */
 public class ParkGateFillerBlock extends ElectricFencePoleBlock {
-    public static final MapCodec<ParkGateFillerBlock> CODEC = simpleCodec(ParkGateFillerBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private static final VoxelShape SHAPE_EW = Shapes.or(
@@ -45,11 +43,6 @@ public class ParkGateFillerBlock extends ElectricFencePoleBlock {
                 .setValue(PART, PolePart.BASE)
                 .setValue(POWERED, false)
                 .setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

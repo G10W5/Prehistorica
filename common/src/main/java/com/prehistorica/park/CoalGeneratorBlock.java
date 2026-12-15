@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -44,7 +43,6 @@ import org.jetbrains.annotations.Nullable;
  * and seamlessly fires up at night or during thunderstorms!
  */
 public class CoalGeneratorBlock extends BaseEntityBlock {
-    public static final MapCodec<CoalGeneratorBlock> CODEC = simpleCodec(CoalGeneratorBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<GeneratorStatus> STATUS = EnumProperty.create("status", GeneratorStatus.class);
 
@@ -70,11 +68,6 @@ public class CoalGeneratorBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(STATUS, GeneratorStatus.OFF));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

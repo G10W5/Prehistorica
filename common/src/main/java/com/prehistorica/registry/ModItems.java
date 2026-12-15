@@ -17,7 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.PlaceOnWaterBlockItem;
+import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Collections;
@@ -156,7 +156,7 @@ public final class ModItems {
         TALL_TREE_FERN = registerBlockItem(platform, "tall_tree_fern", ModBlocks.TALL_TREE_FERN);
         WILLIAMSONIA = registerBlockItem(platform, "williamsonia", ModBlocks.WILLIAMSONIA);
         ARCHAEFRUCTUS = platform.register(Registries.ITEM, "archaefructus", () ->
-                new PlaceOnWaterBlockItem(ModBlocks.ARCHAEFRUCTUS.get(),
+                new PlaceOnFluidBlockItem(ModBlocks.ARCHAEFRUCTUS.get(),
                         new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Prehistorica.id("archaefructus"))).useBlockDescriptionPrefix()));
         ZAMITES = registerBlockItem(platform, "zamites", ModBlocks.ZAMITES);
         COOKSONIA_CARPET = registerBlockItem(platform, "cooksonia_carpet", ModBlocks.COOKSONIA_CARPET);

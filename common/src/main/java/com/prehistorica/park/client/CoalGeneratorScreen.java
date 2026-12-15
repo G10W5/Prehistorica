@@ -6,7 +6,7 @@ import com.prehistorica.park.CoalGeneratorMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,17 +27,17 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int x = this.leftPos;
         int y = this.topPos;
 
         // 1. Main console chassis + recessed OLED readout monitor + fuel slot
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0.0f, 0.0f, this.imageWidth, this.imageHeight, 256, 256);
 
         // 2. Ghost coal silhouette inside empty fuel slot
         if (!this.menu.slots.get(0).hasItem()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 28, y + 43, 176.0f, 40.0f, 16, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 28, y + 43, 176.0f, 40.0f, 16, 16, 256, 256);
         }
 
         // 3. Animated bottom-to-top combustion flame gauge at (28, 24)
@@ -46,7 +46,7 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
             float prog = this.menu.getBurnProgress();
             int h = Math.max(2, Math.round(prog * 14.0f));
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     TEXTURE,
                     x + 28,
                     y + 24 + (14 - h),
@@ -111,17 +111,19 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, 23, 5, 0xFFF4EFE8, true);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFF423D37, false);
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        if (!this.menu.getCarried().isEmpty() || this.hoveredSlot != null) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        if (!this.menu.getCarried().isEmpty() || this.getHoveredSlot() != null) {
             return;
         }
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
         if (relX >= 28 && relX < 44 && relY >= 23 && relY < 39) {

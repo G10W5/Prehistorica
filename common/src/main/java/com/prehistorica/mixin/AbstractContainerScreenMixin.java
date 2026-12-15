@@ -1,35 +1,33 @@
 package com.prehistorica.mixin;
 
 import com.prehistorica.registry.PrehistoricaCreativeTabAccess;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
-import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AbstractContainerScreen.class)
+@Mixin(SlotWidget.class)
 public abstract class AbstractContainerScreenMixin {
 
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
+    @Final
+    private Slot slot;
 
-    @Inject(method = "extractSlotHighlightBack", at = @At("HEAD"), cancellable = true)
-    private void prehistorica$suppressHeaderHoverBack(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if ((Object) this instanceof PrehistoricaCreativeTabAccess access
-                && access.prehistorica$isHeaderSlot(this.hoveredSlot)) {
-            ci.cancel();
-        }
-    }
+    @Shadow
+    @Final
+    protected Minecraft minecraft;
 
-    @Inject(method = "extractSlotHighlightFront", at = @At("HEAD"), cancellable = true)
-    private void prehistorica$suppressHeaderHoverFront(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if ((Object) this instanceof PrehistoricaCreativeTabAccess access
-                && access.prehistorica$isHeaderSlot(this.hoveredSlot)) {
+    @Inject(method = "extractSlotHighlight", at = @At("HEAD"), cancellable = true)
+    private void prehistorica$suppressHeaderHover(GuiGraphicsExtractor graphics, Identifier sprite, CallbackInfo ci) {
+        if (this.minecraft != null && this.minecraft.gui.screen() instanceof PrehistoricaCreativeTabAccess access
+                && access.prehistorica$isHeaderSlot(this.slot)) {
             ci.cancel();
         }
     }

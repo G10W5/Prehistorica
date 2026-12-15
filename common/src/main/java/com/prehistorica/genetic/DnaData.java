@@ -23,7 +23,7 @@ public record DnaData(String speciesId, int quality) {
     );
 
     public DnaData {
-        quality = Mth.clamp(quality, 1, 100);
+        quality = Math.clamp(quality, 1, 100);
     }
 
     public boolean isViable() {
@@ -32,13 +32,13 @@ public record DnaData(String speciesId, int quality) {
 
     /** Additive sequence merging: combining two matching DNA vials adds their purities up to 100%. */
     public static DnaData splice(DnaData first, DnaData second) {
-        int combined = Mth.clamp(first.quality + second.quality, 1, 100);
+        int combined = Math.clamp(first.quality + second.quality, 1, 100);
         return new DnaData(first.speciesId, combined);
     }
 
     public static int inheritQuality(int parentA, int parentB, RandomSource random) {
         int avg = (parentA + parentB) / 2;
         int delta = random.nextInt(11) - 5; // -5..+5
-        return Mth.clamp(avg + delta, 1, 100);
+        return Math.clamp(avg + delta, 1, 100);
     }
 }

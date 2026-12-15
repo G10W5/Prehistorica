@@ -20,14 +20,31 @@ import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
 import com.prehistorica.registry.ModParticles;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+import java.util.Objects;
 
 @EventBusSubscriber(modid = Prehistorica.MOD_ID, value = Dist.CLIENT)
 public final class PrehistoricaNeoForgeClient {
@@ -38,15 +55,15 @@ public final class PrehistoricaNeoForgeClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         Prehistorica.setFieldJournalOpener(hand -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(new FieldJournalScreen(hand));
+            Minecraft.getInstance().gui.setScreen(new FieldJournalScreen(hand));
         });
         Prehistorica.setFieldJournalDinoOpener((hand, dino) -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino));
+            Minecraft.getInstance().gui.setScreen(FieldJournalScreen.forDino(hand, dino));
         });
         Prehistorica.setFieldJournalItemOpener((hand, item) -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
+            Minecraft.getInstance().gui.setScreen(FieldJournalScreen.forItem(hand, item));
         });
     }
 
@@ -56,36 +73,69 @@ public final class PrehistoricaNeoForgeClient {
     }
 
     @SubscribeEvent
-    public static void onRegisterParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
+    public static void onRegisterClient(RegisterEvent event) {
+        event.register(ClientRegistries.PARTICLE_PROVIDER, helper -> {
+            var type = ModParticles.SLEEP_ZZZ.get();
+            helper.register(
+                    Objects.requireNonNull(BuiltInRegistries.PARTICLE_TYPE.getKey(type)),
+                    ParticleResources.instantiateSpriteParticleRegistration(type, SleepZzzParticle.Provider::new)
+            );
+        });
+
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
+            registerBlockEntityRenderer(helper, ModBlockEntities.ELECTRIC_FENCE_POLE.get(), PowerNodeBlockEntityRenderer::new);
+            registerBlockEntityRenderer(helper, ModBlockEntities.POWER_RELAY_POLE.get(), PowerNodeBlockEntityRenderer::new);
+            registerBlockEntityRenderer(helper, ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
+            registerBlockEntityRenderer(helper, ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
+            registerBlockEntityRenderer(helper, ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
+        });
+
+        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
+            registerEntityRenderer(helper, ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
+            registerEntityRenderer(helper, ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
+            ModEntities.allSpecies().forEach((speciesId, entityType) ->
+                    registerEntityRenderer(helper, entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
+            );
+        });
+
+        event.register(ClientRegistries.MENU_SCREEN, helper -> {
+            registerScreen(helper, ModMenus.FOSSIL_BENCH.get(),
+                    (FossilBenchMenu menu, Inventory inv, Component title) ->
+                            new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.FOSSIL_BENCH));
+            registerScreen(helper, ModMenus.GENETIC_LAB.get(),
+                    (GeneticLabMenu menu, Inventory inv, Component title) ->
+                            new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.GENETIC_LAB));
+            registerScreen(helper, ModMenus.BIO_SPLICER.get(),
+                    (BioSplicerMenu menu, Inventory inv, Component title) ->
+                            new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BIO_SPLICER));
+            registerScreen(helper, ModMenus.INCUBATOR.get(),
+                    (IncubatorMenu menu, Inventory inv, Component title) ->
+                            new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.INCUBATOR));
+            registerScreen(helper, ModMenus.BOTANICAL_CULTIVATOR.get(),
+                    (BotanicalCultivatorMenu menu, Inventory inv, Component title) ->
+                            new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BOTANICAL_CULTIVATOR));
+            registerScreen(helper, ModMenus.COAL_GENERATOR.get(), CoalGeneratorScreen::new);
+        });
     }
 
-    @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_FENCE_POLE.get(), PowerNodeBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.POWER_RELAY_POLE.get(), PowerNodeBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
-        event.registerEntityRenderer(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
-        event.registerEntityRenderer(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
-        ModEntities.allSpecies().forEach((speciesId, entityType) ->
-                event.registerEntityRenderer(entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
-        );
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(
+            RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>> helper,
+            BlockEntityType<? extends T> type,
+            BlockEntityRendererProvider<T, S> provider) {
+        helper.register(Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), provider);
     }
 
-    @SubscribeEvent
-    public static void onRegisterScreens(RegisterMenuScreensEvent event) {
-        event.<FossilBenchMenu, PrehistoricaMachineScreen<FossilBenchMenu>>register(
-                ModMenus.FOSSIL_BENCH.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.FOSSIL_BENCH));
-        event.<GeneticLabMenu, PrehistoricaMachineScreen<GeneticLabMenu>>register(
-                ModMenus.GENETIC_LAB.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.GENETIC_LAB));
-        event.<BioSplicerMenu, PrehistoricaMachineScreen<BioSplicerMenu>>register(
-                ModMenus.BIO_SPLICER.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BIO_SPLICER));
-        event.<IncubatorMenu, PrehistoricaMachineScreen<IncubatorMenu>>register(
-                ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.INCUBATOR));
-        event.<BotanicalCultivatorMenu, PrehistoricaMachineScreen<BotanicalCultivatorMenu>>register(
-                ModMenus.BOTANICAL_CULTIVATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BOTANICAL_CULTIVATOR));
-        event.register(ModMenus.COAL_GENERATOR.get(), CoalGeneratorScreen::new);
+    private static <T extends Entity> void registerEntityRenderer(
+            RegisterEvent.RegisterHelper<EntityRendererProvider<?>> helper,
+            EntityType<? extends T> type,
+            EntityRendererProvider<T> provider) {
+        helper.register(Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)), provider);
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerScreen(
+            RegisterEvent.RegisterHelper<MenuScreens.ScreenConstructor<?, ?>> helper,
+            MenuType<? extends M> type,
+            MenuScreens.ScreenConstructor<M, U> constructor) {
+        helper.register(Objects.requireNonNull(BuiltInRegistries.MENU.getKey(type)), constructor);
     }
 }

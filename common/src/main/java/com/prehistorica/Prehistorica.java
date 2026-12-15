@@ -73,7 +73,7 @@ public final class Prehistorica {
             player.addTag(JOURNAL_GIVEN_TAG);
             ItemStack journal = new ItemStack(ModItems.FIELD_JOURNAL.get());
             if (!player.getInventory().add(journal)) {
-                player.drop(journal, false);
+                player.drop(journal, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
             player.sendSystemMessage(Component.literal("[Prehistorica] ")
                     .withStyle(ChatFormatting.GOLD)

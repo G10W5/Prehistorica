@@ -64,11 +64,11 @@ public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
     private void addPlayerInventorySlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -150,7 +150,11 @@ public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
         private final Predicate<ItemStack> filter;
 
         public PredicateSlot(Container container, int slot, int x, int y, Predicate<ItemStack> filter) {
-            super(container, slot, x, y);
+            this(container, slot, x, y, filter, Slot.Section.INPUT);
+        }
+
+        public PredicateSlot(Container container, int slot, int x, int y, Predicate<ItemStack> filter, Slot.Section section) {
+            super(container, slot, x, y, section);
             this.filter = filter;
         }
 
@@ -162,7 +166,7 @@ public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
 
     protected static final class OutputSlot extends Slot {
         public OutputSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.RESULT);
         }
 
         @Override
@@ -173,7 +177,7 @@ public abstract class PrehistoricaMachineMenu extends AbstractContainerMenu {
 
     protected static final class FuelSlot extends Slot {
         public FuelSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.FUEL);
         }
 
         @Override

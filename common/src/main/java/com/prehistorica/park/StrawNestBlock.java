@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -14,17 +13,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * and doubles its hatching speed (5 seconds instead of 10)!
  */
 public class StrawNestBlock extends Block {
-    public static final MapCodec<StrawNestBlock> CODEC = simpleCodec(StrawNestBlock::new);
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 6.0, 15.0);
     private static final VoxelShape COLLISION = Block.box(2.0, 0.0, 2.0, 14.0, 2.5, 14.0);
 
     public StrawNestBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

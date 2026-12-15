@@ -5,6 +5,7 @@ import com.prehistorica.registry.PrehistoricaCreativeTabAccess;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
@@ -58,7 +59,7 @@ public abstract class CreativeModeInventoryScreenMixin
         }
         this.menu.items.clear();
         this.menu.items.addAll(PrehistoricaCreativeSections.buildSectionedGrid());
-        this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0f, 1.0f);
+        this.scrollOffs = Math.clamp(this.scrollOffs, 0.0f, 1.0f);
         this.menu.scrollTo(this.scrollOffs);
     }
 
@@ -76,14 +77,14 @@ public abstract class CreativeModeInventoryScreenMixin
     }
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-    private void prehistorica$onSlotClicked(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
-        if (prehistorica$isHeaderSlot(slot)) {
+    private void prehistorica$onSlotClicked(SlotWidget slotWidget, int slotId, int button, ContainerInput input, CallbackInfo ci) {
+        if (slotWidget != null && prehistorica$isHeaderSlot(slotWidget.slot())) {
             ci.cancel();
         }
     }
 
     @Inject(method = "extractLabels", at = @At("TAIL"))
-    private void prehistorica$renderSectionHeaders(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void prehistorica$renderSectionHeaders(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!PrehistoricaCreativeSections.isPrehistoricaTab(selectedTab)) {
             return;
         }

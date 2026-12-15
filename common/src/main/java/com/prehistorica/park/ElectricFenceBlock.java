@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +41,6 @@ import org.jetbrains.annotations.Nullable;
  *     (non-lethal so it never kills your prized dinosaurs!).
  */
 public class ElectricFenceBlock extends CrossCollisionBlock {
-    public static final MapCodec<ElectricFenceBlock> CODEC = simpleCodec(ElectricFenceBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final IntegerProperty CHARGE = IntegerProperty.create("charge", 0, 15);
 
@@ -56,11 +54,6 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
                 .setValue(WATERLOGGED, false)
                 .setValue(POWERED, false)
                 .setValue(CHARGE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends CrossCollisionBlock> codec() {
-        return CODEC;
     }
 
     public boolean connectsTo(BlockState state, boolean isSideSolid, Direction direction) {
@@ -176,7 +169,7 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             boolean isPlayer = living instanceof Player;
             // Trigger immediately on contact when not in post-hit invulnerability frames
-            if (living.invulnerableTime > 10) {
+            if (living.getInvulnerableTime() > 10) {
                 return;
             }
             if (!isPlayer && living.getHealth() <= 2.0f && (living.tickCount % 10 != 0)) {
@@ -202,7 +195,7 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
             }
             Vec3 push = horiz.normalize().scale(isPlayer ? 0.75 : 0.62);
             living.setDeltaMovement(push.x, Math.max(0.32, living.getDeltaMovement().y), push.z);
-            living.hurtMarked = true;
+            living.needsSync = true;
 
             serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                     pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5,

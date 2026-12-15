@@ -2,15 +2,15 @@
 
 ## Installation
 
-Prehistorica ships as a **single universal `.jar`** that runs natively on both **Fabric** and **NeoForge** for **Minecraft `26.1.2 – 26.3`**.
+Prehistorica ships as a **single universal `.jar`** that runs natively on both **Fabric** and **NeoForge** for **Minecraft `26.4`** (with a companion `v1.1.0` JAR for **Minecraft `26.1.2 – 26.3`**).
 
 ### Requirements
-- **Minecraft:** `26.1.2`, `26.2`, or `26.3`
-- **Required on both loaders:** [GeckoLib `5.5.3+`](https://modrinth.com/mod/geckolib)
+- **Minecraft:** `26.4` *(or `26.1.2` – `26.3` via `prehistorica-1.1.0-mc26.1.2-26.3-fabric-neoforge.jar`)*
+- **Required on both loaders:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6-alpha-1+` on `26.4` / `5.5.3+` on `26.1.2–26.3`
 - **Required on Fabric only:** [Fabric API](https://modrinth.com/mod/fabric-api)
 
 ### Steps
-1. Download `prehistorica-1.1.0-fabric-neoforge.jar` from [Releases](https://github.com/G10W5/Prehistorica/releases/tag/v1.1.0).
+1. Download `prehistorica-1.1.0-fabric-neoforge.jar` (for `26.4`) or `prehistorica-1.1.0-mc26.1.2-26.3-fabric-neoforge.jar` (for `26.1.2–26.3`) from [Releases](https://github.com/G10W5/Prehistorica/releases/tag/v1.1.0).
 2. Drop it into your Minecraft `mods/` folder alongside **GeckoLib** (and **Fabric API** if using Fabric).
 3. Launch the game and load into any world.
 

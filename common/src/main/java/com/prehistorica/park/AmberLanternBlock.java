@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -25,7 +24,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Supports ground standing, snapping atop Electric/Relay Poles, or mounting cleanly onto vertical walls!
  */
 public class AmberLanternBlock extends Block {
-    public static final MapCodec<AmberLanternBlock> CODEC = simpleCodec(AmberLanternBlock::new);
 
     public enum LampMount implements StringRepresentable {
         FLOOR("floor"),
@@ -59,11 +57,6 @@ public class AmberLanternBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(MOUNT, LampMount.FLOOR)
                 .setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
