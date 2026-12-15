@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    " P ",
+    " P "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "P": "#minecraft:logs"
+  },
+  "result": {
+    "id": "prehistorica:wooden_power_pole",
+    "count": 4
+  }
+}

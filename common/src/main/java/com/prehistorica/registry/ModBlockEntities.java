@@ -9,6 +9,7 @@ import com.prehistorica.machine.IncubatorBlockEntity;
 import com.prehistorica.park.CoalGeneratorBlockEntity;
 import com.prehistorica.park.ElectricFencePoleBlockEntity;
 import com.prehistorica.park.PowerBreakerBlockEntity;
+import com.prehistorica.park.PowerRelayPoleBlockEntity;
 import com.prehistorica.park.SolarGeneratorBlockEntity;
 import com.prehistorica.platform.Platform;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,7 @@ public final class ModBlockEntities {
     public static Supplier<BlockEntityType<BotanicalCultivatorBlockEntity>> BOTANICAL_CULTIVATOR;
     public static Supplier<BlockEntityType<FeedingTroughBlockEntity>> FEEDING_TROUGH;
     public static Supplier<BlockEntityType<ElectricFencePoleBlockEntity>> ELECTRIC_FENCE_POLE;
+    public static Supplier<BlockEntityType<PowerRelayPoleBlockEntity>> POWER_RELAY_POLE;
     public static Supplier<BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR;
     public static Supplier<BlockEntityType<SolarGeneratorBlockEntity>> SOLAR_GENERATOR;
     public static Supplier<BlockEntityType<PowerBreakerBlockEntity>> POWER_BREAKER;
@@ -45,7 +47,11 @@ public final class ModBlockEntities {
         FEEDING_TROUGH = platform.register(Registries.BLOCK_ENTITY_TYPE, "feeding_trough",
                 () -> platform.createBlockEntityType(FeedingTroughBlockEntity::new, ModBlocks.FEEDING_TROUGH.get()));
         ELECTRIC_FENCE_POLE = platform.register(Registries.BLOCK_ENTITY_TYPE, "electric_fence_pole",
-                () -> platform.createBlockEntityType(ElectricFencePoleBlockEntity::new, ModBlocks.ELECTRIC_FENCE_POLE.get()));
+                () -> platform.createBlockEntityType(ElectricFencePoleBlockEntity::new,
+                        ModBlocks.ELECTRIC_FENCE_POLE.get(), ModBlocks.PARK_GATE_FILLER.get()));
+        POWER_RELAY_POLE = platform.register(Registries.BLOCK_ENTITY_TYPE, "power_relay_pole",
+                () -> platform.createBlockEntityType(PowerRelayPoleBlockEntity::new,
+                        ModBlocks.WOODEN_POWER_POLE.get(), ModBlocks.METAL_POWER_POLE.get()));
         COAL_GENERATOR = platform.register(Registries.BLOCK_ENTITY_TYPE, "coal_generator",
                 () -> platform.createBlockEntityType(CoalGeneratorBlockEntity::new, ModBlocks.COAL_GENERATOR.get()));
         SOLAR_GENERATOR = platform.register(Registries.BLOCK_ENTITY_TYPE, "solar_generator",

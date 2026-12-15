@@ -162,12 +162,16 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         return this.defaultBlockState().setValue(PART, PolePart.BASE).setValue(POWERED, false);
     }
 
+    protected BlockState segmentState(BlockState referenceState, PolePart part, boolean powered) {
+        return referenceState.setValue(PART, part).setValue(POWERED, powered);
+    }
+
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide() && state.getValue(PART) == PolePart.BASE) {
-            level.setBlock(pos.above(1), this.defaultBlockState().setValue(PART, PolePart.MIDDLE).setValue(POWERED, false), Block.UPDATE_ALL);
-            level.setBlock(pos.above(2), this.defaultBlockState().setValue(PART, PolePart.TOP).setValue(POWERED, false), Block.UPDATE_ALL);
+            level.setBlock(pos.above(1), segmentState(state, PolePart.MIDDLE, false), Block.UPDATE_ALL);
+            level.setBlock(pos.above(2), segmentState(state, PolePart.TOP, false), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof ElectricFencePoleBlockEntity pole) {
                 pole.setPoleHeight(DEFAULT_HEIGHT);
                 if (level instanceof ServerLevel sl) {
@@ -233,7 +237,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
             if (!creative) {
                 int drops = (brokenPart == PolePart.BASE) ? extra : (1 + extra);
                 if (drops > 0) {
-                    Block.popResource(level, basePos, new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get(), drops));
+                    Block.popResource(level, basePos, new ItemStack(this.asItem(), drops));
                 }
             }
         }
@@ -251,8 +255,8 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        // Extend pole height taller by right-clicking with another Electric Fence Pole!
-        if (stack.is(ModItems.ELECTRIC_FENCE_POLE.get())) {
+        // Extend pole height taller by right-clicking with another matching pole!
+        if (stack.is(this.asItem())) {
             BlockPos basePos = findBasePos(level, pos);
             int height = measurePoleHeight(level, basePos);
             if (height >= MAX_HEIGHT) {
@@ -271,8 +275,8 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
             }
             if (!level.isClientSide()) {
                 boolean powered = state.getValue(POWERED);
-                level.setBlock(oldTop, this.defaultBlockState().setValue(PART, PolePart.MIDDLE).setValue(POWERED, powered), Block.UPDATE_ALL);
-                level.setBlock(newTop, this.defaultBlockState().setValue(PART, PolePart.TOP).setValue(POWERED, powered), Block.UPDATE_ALL);
+                level.setBlock(oldTop, segmentState(state, PolePart.MIDDLE, powered), Block.UPDATE_ALL);
+                level.setBlock(newTop, segmentState(state, PolePart.TOP, powered), Block.UPDATE_ALL);
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
@@ -295,7 +299,8 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
             BlockPos lampPos = basePos.above(height);
             if (lampPos.getY() <= level.getMaxY() && level.getBlockState(lampPos).canBeReplaced()) {
                 if (!level.isClientSide()) {
-                    BlockState lampState = ModBlocks.AMBER_LANTERN.get().defaultBlockState().setValue(AmberLanternBlock.ON_POLE, true);
+                    BlockState lampState = ModBlocks.AMBER_LANTERN.get().defaultBlockState()
+                            .setValue(AmberLanternBlock.MOUNT, AmberLanternBlock.LampMount.POLE);
                     level.setBlock(lampPos, lampState, Block.UPDATE_ALL);
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);

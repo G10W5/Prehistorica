@@ -1,10 +1,43 @@
 {
   "variants": {
-    "on_pole=false": {
+    "facing=north,mount=floor": {
       "model": "prehistorica:block/amber_lantern"
     },
-    "on_pole=true": {
+    "facing=north,mount=pole": {
       "model": "prehistorica:block/amber_lantern_mounted"
+    },
+    "facing=north,mount=wall": {
+      "model": "prehistorica:block/amber_lantern_wall"
+    },
+    "facing=east,mount=floor": {
+      "model": "prehistorica:block/amber_lantern"
+    },
+    "facing=east,mount=pole": {
+      "model": "prehistorica:block/amber_lantern_mounted"
+    },
+    "facing=east,mount=wall": {
+      "model": "prehistorica:block/amber_lantern_wall",
+      "y": 90
+    },
+    "facing=south,mount=floor": {
+      "model": "prehistorica:block/amber_lantern"
+    },
+    "facing=south,mount=pole": {
+      "model": "prehistorica:block/amber_lantern_mounted"
+    },
+    "facing=south,mount=wall": {
+      "model": "prehistorica:block/amber_lantern_wall",
+      "y": 180
+    },
+    "facing=west,mount=floor": {
+      "model": "prehistorica:block/amber_lantern"
+    },
+    "facing=west,mount=pole": {
+      "model": "prehistorica:block/amber_lantern_mounted"
+    },
+    "facing=west,mount=wall": {
+      "model": "prehistorica:block/amber_lantern_wall",
+      "y": 270
     }
   }
 }

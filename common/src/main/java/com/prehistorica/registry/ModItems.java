@@ -44,6 +44,9 @@ public final class ModItems {
     // Park Builder Kit (v0.9.0 + v1.1.0)
     public static Supplier<Item> ELECTRIC_FENCE; // Legacy hidden block
     public static Supplier<Item> ELECTRIC_FENCE_POLE;
+    public static Supplier<Item> PARK_GATE_FILLER;
+    public static Supplier<Item> WOODEN_POWER_POLE;
+    public static Supplier<Item> METAL_POWER_POLE;
     public static Supplier<Item> ELECTRIC_WIRE_SPOOL;
     public static Supplier<Item> COAL_GENERATOR;
     public static Supplier<Item> SOLAR_GENERATOR;
@@ -120,6 +123,9 @@ public final class ModItems {
 
         ELECTRIC_FENCE = registerBlockItem(platform, "electric_fence", ModBlocks.ELECTRIC_FENCE);
         ELECTRIC_FENCE_POLE = registerBlockItem(platform, "electric_fence_pole", ModBlocks.ELECTRIC_FENCE_POLE);
+        PARK_GATE_FILLER = registerBlockItem(platform, "park_gate_filler", ModBlocks.PARK_GATE_FILLER);
+        WOODEN_POWER_POLE = registerBlockItem(platform, "wooden_power_pole", ModBlocks.WOODEN_POWER_POLE);
+        METAL_POWER_POLE = registerBlockItem(platform, "metal_power_pole", ModBlocks.METAL_POWER_POLE);
         COAL_GENERATOR = registerBlockItem(platform, "coal_generator", ModBlocks.COAL_GENERATOR);
         SOLAR_GENERATOR = registerBlockItem(platform, "solar_generator", ModBlocks.SOLAR_GENERATOR);
         POWER_BREAKER = registerBlockItem(platform, "power_breaker", ModBlocks.POWER_BREAKER);

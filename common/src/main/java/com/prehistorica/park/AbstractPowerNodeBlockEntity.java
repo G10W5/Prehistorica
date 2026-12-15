@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -25,14 +26,15 @@ import java.util.Set;
 
 /**
  * Shared BlockEntity base for all Prehistorica high-voltage park network nodes:
- * Electric Fence Poles, Solar Generators, Coal Generators, and Power Breaker Boxes.
+ * Electric Fence Poles, Gate Fillers, Power Relay Poles, Solar/Coal Generators, and Power Breaker Boxes.
  * Maintains bidirectional wire connections, client sync packets, and clean removal cleanup.
  */
 public abstract class AbstractPowerNodeBlockEntity extends BlockEntity {
     public static final double MAX_WIRE_RANGE = 14.0;
+    public static final double MAX_RELAY_RANGE = 24.0;
 
     public enum NodeKind {
-        POLE, BREAKER, SOLAR_GEN, COAL_GEN
+        POLE, BREAKER, SOLAR_GEN, COAL_GEN, RELAY_POLE
     }
 
     public enum GridSource implements StringRepresentable {
@@ -83,9 +85,30 @@ public abstract class AbstractPowerNodeBlockEntity extends BlockEntity {
         return new Vec3(0.5, 0.85, 0.5);
     }
 
-    /** Height in blocks for fence poles (default 1 for generators/breakers). */
+    /** Height in blocks for poles (default 1 for generators/breakers). */
     public int getPoleHeight() {
         return 1;
+    }
+
+    public static double maxRangeBetween(AbstractPowerNodeBlockEntity a, AbstractPowerNodeBlockEntity b) {
+        if ((a != null && a.nodeKind() == NodeKind.RELAY_POLE) || (b != null && b.nodeKind() == NodeKind.RELAY_POLE)) {
+            return MAX_RELAY_RANGE;
+        }
+        return MAX_WIRE_RANGE;
+    }
+
+    public static BlockPos resolveNodePos(Level level, BlockPos raw) {
+        if (level == null || raw == null) {
+            return raw;
+        }
+        Block block = level.getBlockState(raw).getBlock();
+        if (block instanceof ElectricFencePoleBlock) {
+            return ElectricFencePoleBlock.findBasePos(level, raw);
+        }
+        if (block instanceof PowerRelayPoleBlock) {
+            return PowerRelayPoleBlock.findBasePos(level, raw);
+        }
+        return raw;
     }
 
     public Set<BlockPos> getConnections() {
@@ -117,10 +140,14 @@ public abstract class AbstractPowerNodeBlockEntity extends BlockEntity {
         if (level == null || otherPos.equals(this.worldPosition)) {
             return false;
         }
-        if (this.worldPosition.distSqr(otherPos) > MAX_WIRE_RANGE * MAX_WIRE_RANGE) {
+        if (!(level.getBlockEntity(otherPos) instanceof AbstractPowerNodeBlockEntity other)) {
             return false;
         }
-        if (!(level.getBlockEntity(otherPos) instanceof AbstractPowerNodeBlockEntity other)) {
+        double maxRange = maxRangeBetween(this, other);
+        if (this.worldPosition.distSqr(otherPos) > maxRange * maxRange) {
+            return false;
+        }
+        if (FenceWireRegistry.findObstructingBlock(level, this, other) != null) {
             return false;
         }
         boolean addedA = this.connections.add(otherPos.immutable());
@@ -144,9 +171,7 @@ public abstract class AbstractPowerNodeBlockEntity extends BlockEntity {
         int count = neighbors.size();
         connections.clear();
         if (level != null) {
-            if (level instanceof ServerLevel serverLevel) {
-                FenceWireRegistry.removeNode(serverLevel, this.worldPosition);
-            }
+            FenceWireRegistry.removeNode(level, this.worldPosition);
             for (BlockPos nPos : neighbors) {
                 if (level.getBlockEntity(nPos) instanceof AbstractPowerNodeBlockEntity other) {
                     other.connections.remove(this.worldPosition);
@@ -170,6 +195,14 @@ public abstract class AbstractPowerNodeBlockEntity extends BlockEntity {
             disconnectAll();
         }
         super.preRemoveSideEffects(pos, state);
+    }
+
+    @Override
+    public void setRemoved() {
+        if (this.level != null && this.level.isClientSide()) {
+            FenceWireRegistry.removeNode(this.level, this.worldPosition);
+        }
+        super.setRemoved();
     }
 
     public void syncToClients() {

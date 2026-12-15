@@ -63,6 +63,9 @@ public final class PrehistoricaCreativeSections {
         machines.add(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()));
         machines.add(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()));
         machines.add(new ItemStack(ModItems.PARK_SECURITY_GATE.get()));
+        machines.add(new ItemStack(ModItems.PARK_GATE_FILLER.get()));
+        machines.add(new ItemStack(ModItems.WOODEN_POWER_POLE.get()));
+        machines.add(new ItemStack(ModItems.METAL_POWER_POLE.get()));
         machines.add(new ItemStack(ModItems.SOLAR_GENERATOR.get()));
         machines.add(new ItemStack(ModItems.COAL_GENERATOR.get()));
         machines.add(new ItemStack(ModItems.POWER_BREAKER.get()));

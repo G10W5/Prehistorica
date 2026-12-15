@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,8 +21,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -41,10 +45,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * High-Voltage Park Power Breaker Box:
+ * Slim Wall-Mounted High-Voltage Park Power Breaker Box:
+ *   - Places only on sturdy vertical walls (4.5px slim cabinet profile!)
  *   - Acts as a wired distribution hub between Generators and Electric Fence Poles
- *   - Right-click to toggle grid power ON/OFF (cutting power lets keepers inspect/repair fences or
- *     automatically puts connected Coal Generators into zero-fuel Standby!)
+ *   - Right-click to toggle grid power ON/OFF (puts connected Coal Generators into Standby)
  *   - Shift+Right-click (empty hand) inspects full live Grid & Hybrid Solar/Coal telemetry
  */
 public class PowerBreakerBlock extends BaseEntityBlock {
@@ -53,7 +57,10 @@ public class PowerBreakerBlock extends BaseEntityBlock {
     public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
     public static final EnumProperty<GridSource> POWER_SOURCE = EnumProperty.create("power_source", GridSource.class);
 
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE_NORTH = Block.box(3.0, 1.5, 11.5, 13.0, 14.5, 16.0);
+    private static final VoxelShape SHAPE_SOUTH = Block.box(3.0, 1.5, 0.0, 13.0, 14.5, 4.5);
+    private static final VoxelShape SHAPE_WEST = Block.box(11.5, 1.5, 3.0, 16.0, 14.5, 13.0);
+    private static final VoxelShape SHAPE_EAST = Block.box(0.0, 1.5, 3.0, 4.5, 14.5, 13.0);
 
     public PowerBreakerBlock(Properties properties) {
         super(properties);
@@ -75,7 +82,12 @@ public class PowerBreakerBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SHAPE_SOUTH;
+            case WEST -> SHAPE_WEST;
+            case EAST -> SHAPE_EAST;
+            default -> SHAPE_NORTH;
+        };
     }
 
     @Override
@@ -84,11 +96,51 @@ public class PowerBreakerBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        BlockPos behind = pos.relative(facing.getOpposite());
+        return level.getBlockState(behind).isFaceSturdy(level, behind, facing);
+    }
+
+    @Nullable
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(ENABLED, true)
-                .setValue(POWER_SOURCE, GridSource.OFF);
+        LevelReader level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Direction clicked = context.getClickedFace();
+        if (clicked.getAxis().isHorizontal()) {
+            BlockState st = this.defaultBlockState().setValue(FACING, clicked).setValue(ENABLED, true).setValue(POWER_SOURCE, GridSource.OFF);
+            if (canSurvive(st, level, pos)) {
+                return st;
+            }
+        }
+        for (Direction dir : context.getNearestLookingDirections()) {
+            if (dir.getAxis().isHorizontal()) {
+                Direction opp = dir.getOpposite();
+                BlockState st = this.defaultBlockState().setValue(FACING, opp).setValue(ENABLED, true).setValue(POWER_SOURCE, GridSource.OFF);
+                if (canSurvive(st, level, pos)) {
+                    return st;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected BlockState updateShape(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess scheduledTickAccess,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random
+    ) {
+        if (direction == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override

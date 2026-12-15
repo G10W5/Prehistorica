@@ -5,6 +5,7 @@ import com.prehistorica.machine.BotanicalCultivatorMenu;
 import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
+import com.prehistorica.park.CoalGeneratorMenu;
 import com.prehistorica.platform.Platform;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -17,6 +18,7 @@ public final class ModMenus {
     public static Supplier<MenuType<BioSplicerMenu>> BIO_SPLICER;
     public static Supplier<MenuType<IncubatorMenu>> INCUBATOR;
     public static Supplier<MenuType<BotanicalCultivatorMenu>> BOTANICAL_CULTIVATOR;
+    public static Supplier<MenuType<CoalGeneratorMenu>> COAL_GENERATOR;
 
     private ModMenus() {
     }
@@ -32,5 +34,7 @@ public final class ModMenus {
                 () -> platform.createMenuType(IncubatorMenu::new));
         BOTANICAL_CULTIVATOR = platform.register(Registries.MENU, "botanical_cultivator",
                 () -> platform.createMenuType(BotanicalCultivatorMenu::new));
+        COAL_GENERATOR = platform.register(Registries.MENU, "coal_generator",
+                () -> platform.createMenuType(CoalGeneratorMenu::new));
     }
 }

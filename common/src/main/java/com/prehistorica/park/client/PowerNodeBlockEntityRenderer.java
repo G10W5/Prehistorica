@@ -5,9 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.park.AbstractPowerNodeBlockEntity;
-import com.prehistorica.park.AbstractPowerNodeBlockEntity.GridSource;
-import com.prehistorica.park.ElectricFencePoleBlock;
+import com.prehistorica.park.AbstractPowerNodeBlockEntity.NodeKind;
 import com.prehistorica.park.ElectricFencePoleBlockEntity;
+import com.prehistorica.park.FenceWireRegistry;
 import com.prehistorica.park.client.PowerNodeRenderState.WireDraw;
 import com.prehistorica.registry.ModDataComponents;
 import net.minecraft.client.Minecraft;
@@ -34,8 +34,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders 3D multi-strand electric fence wires, sagging generator/breaker feeder cables,
- * energized cyan glow sheaths, and live translucent Electric Wire Spool preview spans!
+ * Renders 3D multi-strand electric fence wires, matte insulated generator/breaker/relay feeder cables,
+ * energized cyan glow sheaths (strictly on electric fence spans), and single-cable translucent Wire Spool previews!
  */
 public class PowerNodeBlockEntityRenderer<T extends AbstractPowerNodeBlockEntity> implements BlockEntityRenderer<T, PowerNodeRenderState> {
     private static final Identifier WIRE_TEX = Prehistorica.id("textures/entity/electric_wire.png");
@@ -74,6 +74,7 @@ public class PowerNodeBlockEntityRenderer<T extends AbstractPowerNodeBlockEntity
         if (level == null) {
             return;
         }
+        FenceWireRegistry.syncClientNode(level, be);
         state.gameTime = level.getGameTime() + partialTick;
         BlockPos origin = be.getBlockPos();
 
@@ -105,21 +106,15 @@ public class PowerNodeBlockEntityRenderer<T extends AbstractPowerNodeBlockEntity
                     }
                 }
             } else {
+                // Generator, Breaker, and Utility Relay Pole feeder cables render as matte non-glowing insulated lines
                 Vec3 p0 = be.getTerminalOffset();
                 Vec3 p1 = other.getTerminalOffset().add(dx, dy, dz);
                 float sag = (float) Math.min(0.45, p0.distanceTo(p1) * 0.045);
-                if (powered) {
-                    GridSource src = be.isGridPowered() ? be.getGridSource() : other.getGridSource();
-                    int coreCol = src == GridSource.SOLAR ? 0xFF5CEBFF : 0xFF42DCFF;
-                    state.wires.add(new WireDraw(p0, p1, 0.028f, coreCol, sag, 6, false, true));
-                    state.wires.add(new WireDraw(p0, p1, 0.052f, 0x4C4CE8FF, sag, 6, true, true));
-                } else {
-                    state.wires.add(new WireDraw(p0, p1, 0.026f, 0xFF2B3038, sag, 6, false, false));
-                }
+                state.wires.add(new WireDraw(p0, p1, 0.028f, 0xFF282E36, sag, 6, false, false));
             }
         }
 
-        // 2. Live translucent wire preview while player holds an anchored Electric Wire Spool
+        // 2. Live translucent 1-cable wire preview while player holds an anchored Electric Wire Spool
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return;
@@ -131,34 +126,23 @@ public class PowerNodeBlockEntityRenderer<T extends AbstractPowerNodeBlockEntity
 
         HitResult hr = Minecraft.getInstance().hitResult;
         if (hr instanceof BlockHitResult bhr && hr.getType() == HitResult.Type.BLOCK) {
-            BlockPos raw = bhr.getBlockPos();
-            BlockPos target = level.getBlockState(raw).getBlock() instanceof ElectricFencePoleBlock
-                    ? ElectricFencePoleBlock.findBasePos(level, raw)
-                    : raw;
+            BlockPos target = AbstractPowerNodeBlockEntity.resolveNodePos(level, bhr.getBlockPos());
             if (!target.equals(origin) && level.getBlockEntity(target) instanceof AbstractPowerNodeBlockEntity targetNode) {
                 double dist = Math.sqrt(origin.distSqr(target));
-                boolean valid = dist <= AbstractPowerNodeBlockEntity.MAX_WIRE_RANGE && !be.isConnectedTo(target);
+                double maxRange = AbstractPowerNodeBlockEntity.maxRangeBetween(be, targetNode);
+                boolean blocked = FenceWireRegistry.findObstructingBlock(level, be, targetNode) != null;
+                boolean valid = dist <= maxRange && !be.isConnectedTo(target) && !blocked;
                 int col = valid ? 0x9C4CEEFF : 0xAAFF4848;
                 double dx = target.getX() - origin.getX();
                 double dy = target.getY() - origin.getY();
                 double dz = target.getZ() - origin.getZ();
 
-                if (be instanceof ElectricFencePoleBlockEntity poleA && targetNode instanceof ElectricFencePoleBlockEntity poleB) {
-                    int sharedH = Math.max(1, Math.min(poleA.getPoleHeight(), poleB.getPoleHeight()));
-                    int strands = sharedH * 2 - 1;
-                    for (int s = 0; s < strands; s++) {
-                        double yOff = 0.375 + s * 0.5;
-                        state.wires.add(new WireDraw(
-                                new Vec3(0.5, yOff, 0.5),
-                                new Vec3(dx + 0.5, dy + yOff, dz + 0.5),
-                                0.032f, col, 0.0f, 1, true, true));
-                    }
-                } else {
-                    Vec3 p0 = be.getTerminalOffset();
-                    Vec3 p1 = targetNode.getTerminalOffset().add(dx, dy, dz);
-                    float sag = (float) Math.min(0.45, p0.distanceTo(p1) * 0.045);
-                    state.wires.add(new WireDraw(p0, p1, 0.036f, col, sag, 6, true, true));
-                }
+                Vec3 p0 = be.getTerminalOffset();
+                Vec3 p1 = targetNode.getTerminalOffset().add(dx, dy, dz);
+                float sag = (be instanceof ElectricFencePoleBlockEntity && targetNode instanceof ElectricFencePoleBlockEntity)
+                        ? 0.0f
+                        : (float) Math.min(0.45, p0.distanceTo(p1) * 0.045);
+                state.wires.add(new WireDraw(p0, p1, 0.032f, col, sag, sag > 0.0f ? 6 : 1, true, true));
                 return;
             }
             Vec3 eye = player.getEyePosition(partialTick);
@@ -189,20 +173,13 @@ public class PowerNodeBlockEntityRenderer<T extends AbstractPowerNodeBlockEntity
     private static void emitFreePreview(AbstractPowerNodeBlockEntity be, PowerNodeRenderState state, BlockPos origin, Vec3 aimWorld) {
         Vec3 endLocal = aimWorld.subtract(origin.getX(), origin.getY(), origin.getZ());
         double dist = Math.sqrt(origin.distToCenterSqr(aimWorld));
-        int col = dist <= AbstractPowerNodeBlockEntity.MAX_WIRE_RANGE ? 0x884CEEFF : 0x99FF4848;
-        if (be instanceof ElectricFencePoleBlockEntity) {
-            for (int s = 0; s < 3; s++) {
-                double yOff = 0.875 + s * 0.5;
-                state.wires.add(new WireDraw(
-                        new Vec3(0.5, yOff, 0.5),
-                        endLocal.add(0.0, (s - 1) * 0.5, 0.0),
-                        0.028f, col, 0.0f, 1, true, true));
-            }
-        } else {
-            Vec3 p0 = be.getTerminalOffset();
-            float sag = (float) Math.min(0.35, p0.distanceTo(endLocal) * 0.04);
-            state.wires.add(new WireDraw(p0, endLocal, 0.034f, col, sag, 5, true, true));
-        }
+        double maxRange = be.nodeKind() == NodeKind.RELAY_POLE
+                ? AbstractPowerNodeBlockEntity.MAX_RELAY_RANGE
+                : AbstractPowerNodeBlockEntity.MAX_WIRE_RANGE;
+        int col = dist <= maxRange ? 0x884CEEFF : 0x99FF4848;
+        Vec3 p0 = be.getTerminalOffset();
+        float sag = (be instanceof ElectricFencePoleBlockEntity) ? 0.0f : (float) Math.min(0.35, p0.distanceTo(endLocal) * 0.04);
+        state.wires.add(new WireDraw(p0, endLocal, 0.032f, col, sag, sag > 0.0f ? 5 : 1, true, true));
     }
 
     @Override

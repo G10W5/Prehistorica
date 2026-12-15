@@ -2,12 +2,13 @@ package com.prehistorica.park;
 
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * BlockEntity for the Power Breaker Box.
+ * BlockEntity for the slim wall-mounted Power Breaker Box.
  */
 public class PowerBreakerBlockEntity extends AbstractPowerNodeBlockEntity {
     public PowerBreakerBlockEntity(BlockPos pos, BlockState state) {
@@ -21,7 +22,14 @@ public class PowerBreakerBlockEntity extends AbstractPowerNodeBlockEntity {
 
     @Override
     public Vec3 getTerminalOffset() {
-        return new Vec3(0.5, 0.94, 0.5);
+        BlockState st = getBlockState();
+        Direction facing = st.hasProperty(PowerBreakerBlock.FACING) ? st.getValue(PowerBreakerBlock.FACING) : Direction.NORTH;
+        return switch (facing) {
+            case SOUTH -> new Vec3(0.5, 0.94, 0.14);
+            case WEST -> new Vec3(0.86, 0.94, 0.5);
+            case EAST -> new Vec3(0.14, 0.94, 0.5);
+            default -> new Vec3(0.5, 0.94, 0.86);
+        };
     }
 
     public boolean isBreakerOn() {

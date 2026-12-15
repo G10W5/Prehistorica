@@ -413,7 +413,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Electric Wire Spool",
                 new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
-                "Right-click any Pole, Solar/Coal Generator, or Power Breaker to anchor a live preview wire, then right-click a second node (<=14m) to connect! Flat 1 use per connection regardless of pole height. Shift+Right-click air clears anchor; Shears disconnect.",
+                "Right-click any Pole, Power Relay Pole, Solar/Coal Generator, or Breaker to anchor a 1-cable preview (<=14m fence / <=24m relays). Blocks/walls prevent wiring through them. Switching items resets anchor; Shift+Right-click any node removes its wires.",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
                         Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT,
                         Items.REDSTONE, Items.IRON_INGOT, Items.REDSTONE,
@@ -429,6 +429,33 @@ public class FieldJournalScreen extends Screen {
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
+                "Gate-Fence Connector",
+                new ItemStack(ModItems.PARK_GATE_FILLER.get()),
+                "Full-width structural steel pillar that snaps flush alongside Park Security Gates so electric fence wires meet gates with zero gap! Extendable to 6 blocks tall with top Amber Lamp support.",
+                shaped3x3(new ItemStack(ModItems.PARK_GATE_FILLER.get(), 4),
+                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
+                        Items.YELLOW_DYE, Items.IRON_INGOT, Items.YELLOW_DYE,
+                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Wooden Power Pole",
+                new ItemStack(ModItems.WOODEN_POWER_POLE.get()),
+                "4-block-tall utility pole (extendable up to 7 blocks) spanning up to 24m per overhead cable! Run one central power grid across your entire park without glowing fence arcs.",
+                shaped3x3(new ItemStack(ModItems.WOODEN_POWER_POLE.get(), 4),
+                        Items.COPPER_INGOT, Items.COPPER_INGOT, Items.COPPER_INGOT,
+                        null, Items.OAK_LOG, null,
+                        null, Items.OAK_LOG, null)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Metal Power Pole",
+                new ItemStack(ModItems.METAL_POWER_POLE.get()),
+                "Heavy-duty 4-block-tall galvanized steel lattice pylon (extendable up to 8 blocks) with 24m high-voltage relay range to distribute generator power park-wide.",
+                shaped3x3(new ItemStack(ModItems.METAL_POWER_POLE.get(), 4),
+                        Items.COPPER_INGOT, Items.COPPER_INGOT, Items.COPPER_INGOT,
+                        null, Items.IRON_INGOT, null,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
                 "Solar Generator",
                 new ItemStack(ModItems.SOLAR_GENERATOR.get()),
                 "Clean photovoltaic array generating grid power during clear daylight. Wire it into a Power Breaker alongside a Coal Generator for automatic Day/Night hybrid switching!",
@@ -440,7 +467,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Coal Generator",
                 new ItemStack(ModItems.COAL_GENERATOR.get()),
-                "Hopper-compatible backup generator powered by Coal, Charcoal, or Biotech Fuel! Automatically enters zero-fuel STANDBY whenever daylight Solar power (or Breaker OFF) covers the grid, then seamlessly fires up at night or during storms!",
+                "Right-click to open the Coal Generator console UI (also Hopper-compatible)! Accepts Coal, Charcoal, Coal Blocks, or Biotech Fuel, automatically entering zero-fuel STANDBY whenever Solar powers the grid.",
                 shaped3x3(new ItemStack(ModItems.COAL_GENERATOR.get()),
                         Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT,
                         Items.IRON_INGOT, Items.FURNACE, Items.IRON_INGOT,
@@ -449,7 +476,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Power Breaker Box",
                 new ItemStack(ModItems.POWER_BREAKER.get()),
-                "Central Park Power distribution hub & main switch! Wire Solar and Coal Generators in and Fence Poles out. Right-click to cut/restore grid power safely (puts Coal Generators into Standby); Shift+Right-click to inspect grid status.",
+                "Slim wall-mounted distribution hub & main switch! Attach to any vertical wall, wire Generators in via Power Relay Poles and Fence Poles out, then toggle to isolate grids safely.",
                 shaped3x3(new ItemStack(ModItems.POWER_BREAKER.get()),
                         Items.COPPER_INGOT, Items.LEVER, Items.COPPER_INGOT,
                         Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT,
@@ -467,7 +494,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Amber Enclosure Lamp",
                 new ItemStack(ModItems.AMBER_LANTERN.get()),
-                "Industrial steel floodlight housing a glowing prehistoric amber core (Light Level 15). Mount directly atop Electric Fence Poles to snap into a pole-top enclosure floodlight!",
+                "Industrial steel floodlight housing a glowing prehistoric amber core (Light Level 15). Mounts on the ground, snaps onto Fence/Power Pole tops, or bolts cleanly onto vertical walls!",
                 shaped3x3(new ItemStack(ModItems.AMBER_LANTERN.get(), 2),
                         null, Items.IRON_INGOT, null,
                         ModItems.AMBER_CHUNK.get(), Items.TORCH, ModItems.AMBER_CHUNK.get(),
@@ -839,13 +866,14 @@ public class FieldJournalScreen extends Screen {
 
         leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 44, leftScroll);
 
-        // Compact smaller Roster label neatly aligned inside left page margins!
+        // Compact Roster label clamped cleanly inside left page margins
         int barX = bx + LEFT_X;
         int barY = by + BOOK_H - 25;
-        String rosterLabel = "Roster: " + SpeciesRegistry.count() + " Creatures  |  " + PrehistoricFlora.all().size() + " Flora";
+        String rosterLabel = SpeciesRegistry.count() + " Creatures \u00b7 " + PrehistoricFlora.all().size() + " Flora";
+        float labelScale = Math.min(0.80f, (float) (PAGE_W - 4) / Math.max(1, this.font.width(rosterLabel)));
         g.pose().pushMatrix();
         g.pose().translate(barX, barY - 9);
-        g.pose().scale(0.80f, 0.80f);
+        g.pose().scale(labelScale, labelScale);
         g.text(this.font, rosterLabel, 0, 0, COL_ACCENT, false);
         g.pose().popMatrix();
         g.fill(barX, barY, barX + PAGE_W, barY + 8, 0xFF583820);

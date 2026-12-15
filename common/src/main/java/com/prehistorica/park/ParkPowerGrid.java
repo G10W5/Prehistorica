@@ -44,6 +44,7 @@ public final class ParkPowerGrid {
         List<CoalGeneratorBlockEntity> coals = new ArrayList<>();
         List<PowerBreakerBlockEntity> breakers = new ArrayList<>();
         List<PowerBreakerBlockEntity> offBreakers = new ArrayList<>();
+        List<PowerRelayPoleBlockEntity> relays = new ArrayList<>();
 
         visited.add(seedPos.immutable());
         queue.add(seedPos.immutable());
@@ -72,6 +73,8 @@ public final class ParkPowerGrid {
                 coals.add(coal);
             } else if (node instanceof PowerBreakerBlockEntity br) {
                 breakers.add(br);
+            } else if (node instanceof PowerRelayPoleBlockEntity relay) {
+                relays.add(relay);
             }
 
             for (BlockPos next : node.getConnections()) {
@@ -100,23 +103,27 @@ public final class ParkPowerGrid {
             powered = true;
             source = GridSource.SOLAR;
             for (CoalGeneratorBlockEntity coal : coals) {
+                coal.setConnectedPoleCount(poles.size());
                 coal.setStandbyMode(true, false);
             }
         } else if (hasRedstone) {
             powered = true;
             source = GridSource.REDSTONE;
             for (CoalGeneratorBlockEntity coal : coals) {
+                coal.setConnectedPoleCount(poles.size());
                 coal.setStandbyMode(true, false);
             }
         } else if (poles.isEmpty()) {
             // No connected fence load (or isolated behind OFF breaker) -> keep coal generators idle in standby
             for (CoalGeneratorBlockEntity coal : coals) {
+                coal.setConnectedPoleCount(0);
                 coal.setStandbyMode(true, false);
             }
         } else {
             // Night/storm/indoor with live pole load -> wake coal backup!
             boolean anyCoalRunning = false;
             for (CoalGeneratorBlockEntity coal : coals) {
+                coal.setConnectedPoleCount(poles.size());
                 coal.setStandbyMode(false, true);
                 if (coal.hasActivePower()) {
                     anyCoalRunning = true;
@@ -138,17 +145,24 @@ public final class ParkPowerGrid {
                 coal.syncStatusBlockState();
             } else if (node instanceof SolarGeneratorBlockEntity solar) {
                 solar.setGridState(powered, source);
+            } else if (node instanceof PowerRelayPoleBlockEntity relay) {
+                relay.setGridState(powered, source);
             }
         }
 
-        // Update FenceWireRegistry spans for all Pole <-> Pole edges in component
-        for (ElectricFencePoleBlockEntity pole : poles) {
-            BlockPos posA = pole.getBlockPos();
-            int hA = pole.getPoleHeight();
-            for (BlockPos posB : pole.getConnections()) {
+        // Update FenceWireRegistry spans for ALL canonical edges touching this component & OFF breakers
+        List<AbstractPowerNodeBlockEntity> allNodes = new ArrayList<>(component.size() + offBreakers.size());
+        allNodes.addAll(component);
+        allNodes.addAll(offBreakers);
+        for (AbstractPowerNodeBlockEntity nodeA : allNodes) {
+            BlockPos posA = nodeA.getBlockPos();
+            boolean aOffBreaker = nodeA instanceof PowerBreakerBlockEntity br && !br.isBreakerOn();
+            for (BlockPos posB : nodeA.getConnections()) {
                 if (posA.asLong() < posB.asLong()
-                        && level.getBlockEntity(posB) instanceof ElectricFencePoleBlockEntity poleB) {
-                    FenceWireRegistry.registerOrUpdate(level, posA, posB, hA, poleB.getPoleHeight(), powered);
+                        && level.getBlockEntity(posB) instanceof AbstractPowerNodeBlockEntity nodeB) {
+                    boolean bOffBreaker = nodeB instanceof PowerBreakerBlockEntity br && !br.isBreakerOn();
+                    boolean edgePowered = powered && !aOffBreaker && !bOffBreaker;
+                    FenceWireRegistry.registerEdge(level, nodeA, nodeB, edgePowered);
                 }
             }
         }

@@ -11,7 +11,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -20,15 +24,47 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Backup Fuel Generator BlockEntity supporting Hoppers + automatic standby pausing when Solar/Redstone is active.
+ * Backup Fuel Generator BlockEntity supporting Hopper/UI automation + automatic standby pausing when Solar/Redstone is active.
  */
-public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity implements Container {
+public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity implements Container, MenuProvider {
     private final NonNullList<ItemStack> fuel = NonNullList.withSize(1, ItemStack.EMPTY);
     private int burnTime = 0;
+    private int burnDuration = 0;
     private boolean standby = false;
+    private int connectedPoleCount = 0;
     private int syncCounter = 0;
+
+    private final ContainerData dataAccess = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> burnTime;
+                case 1 -> burnDuration;
+                case 2 -> computeStatus().ordinal();
+                case 3 -> gridSource.id();
+                case 4 -> connectedPoleCount;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+            switch (index) {
+                case 0 -> burnTime = value;
+                case 1 -> burnDuration = value;
+                case 4 -> connectedPoleCount = value;
+                default -> {}
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return CoalGeneratorMenu.DATA_COUNT;
+        }
+    };
 
     public CoalGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COAL_GENERATOR.get(), pos, state);
@@ -73,6 +109,10 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
         return standby;
     }
 
+    public void setConnectedPoleCount(int count) {
+        this.connectedPoleCount = Math.max(0, count);
+    }
+
     public void setStandbyMode(boolean standby, boolean consumeReadyFuel) {
         this.standby = standby;
         if (!standby && consumeReadyFuel && burnTime <= 0 && !fuel.get(0).isEmpty()) {
@@ -80,6 +120,7 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
             if (ticks > 0) {
                 fuel.get(0).shrink(1);
                 burnTime = ticks;
+                burnDuration = ticks;
                 setChanged();
             }
         }
@@ -111,18 +152,21 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
         return 0;
     }
 
+    private GeneratorStatus computeStatus() {
+        if (!hasActivePower()) {
+            return GeneratorStatus.OFF;
+        }
+        if (standby || !gridPowered) {
+            return GeneratorStatus.STANDBY;
+        }
+        return GeneratorStatus.ACTIVE;
+    }
+
     public void syncStatusBlockState() {
         if (level == null || level.isClientSide()) {
             return;
         }
-        GeneratorStatus desired;
-        if (!hasActivePower()) {
-            desired = GeneratorStatus.OFF;
-        } else if (standby || !gridPowered) {
-            desired = GeneratorStatus.STANDBY;
-        } else {
-            desired = GeneratorStatus.ACTIVE;
-        }
+        GeneratorStatus desired = computeStatus();
         BlockState st = getBlockState();
         if (st.getBlock() instanceof CoalGeneratorBlock && st.getValue(CoalGeneratorBlock.STATUS) != desired) {
             level.setBlock(worldPosition, st.setValue(CoalGeneratorBlock.STATUS, desired), Block.UPDATE_ALL);
@@ -150,6 +194,7 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
         if (!gen.standby && gen.burnTime > 0) {
             gen.burnTime--;
             if (gen.burnTime == 0) {
+                gen.burnDuration = 0;
                 ParkPowerGrid.recompute(serverLevel, pos);
             }
         }
@@ -166,6 +211,19 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
             Containers.dropContents(level, pos, this);
         }
         super.preRemoveSideEffects(pos, state);
+    }
+
+    // --- MenuProvider ---
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.prehistorica.coal_generator");
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new CoalGeneratorMenu(containerId, playerInventory, this, dataAccess);
     }
 
     // --- Container (Hopper & Automation Support) ---
@@ -234,6 +292,7 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, fuel);
         output.putInt("BurnTime", burnTime);
+        output.putInt("BurnDuration", burnDuration);
         output.putBoolean("Standby", standby);
     }
 
@@ -243,6 +302,7 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
         fuel.clear();
         ContainerHelper.loadAllItems(input, fuel);
         burnTime = Mth.clamp(input.getIntOr("BurnTime", 0), 0, 200000);
+        burnDuration = Mth.clamp(input.getIntOr("BurnDuration", burnTime > 0 ? Math.max(burnTime, 1600) : 0), 0, 200000);
         standby = input.getBooleanOr("Standby", false);
     }
 }

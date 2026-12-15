@@ -12,6 +12,8 @@ import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
+import com.prehistorica.park.CoalGeneratorMenu;
+import com.prehistorica.park.client.CoalGeneratorScreen;
 import com.prehistorica.park.client.PowerNodeBlockEntityRenderer;
 import com.prehistorica.registry.ModBlockEntities;
 import com.prehistorica.registry.ModEntities;
@@ -46,6 +48,7 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
         ParticleProviderRegistry.getInstance().register(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
 
         BlockEntityRendererRegistry.register(ModBlockEntities.ELECTRIC_FENCE_POLE.get(), PowerNodeBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.POWER_RELAY_POLE.get(), PowerNodeBlockEntityRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
@@ -66,5 +69,6 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
                 ModMenus.INCUBATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.INCUBATOR));
         MenuScreens.<BotanicalCultivatorMenu, PrehistoricaMachineScreen<BotanicalCultivatorMenu>>register(
                 ModMenus.BOTANICAL_CULTIVATOR.get(), (menu, inv, title) -> new PrehistoricaMachineScreen<>(menu, inv, title, PrehistoricaMachineScreen.MachineTheme.BOTANICAL_CULTIVATOR));
+        MenuScreens.register(ModMenus.COAL_GENERATOR.get(), CoalGeneratorScreen::new);
     }
 }

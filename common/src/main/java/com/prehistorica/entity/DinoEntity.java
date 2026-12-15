@@ -56,8 +56,11 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -331,6 +334,17 @@ public class DinoEntity extends Animal implements GeoEntity {
                     this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, WaterAnimal.class, 8, true, false,
                             (target, level) -> shouldHuntPrey(target)));
                 }
+                // Aggressive & territorial carnivores actively engage hostile mobs and park/wild intruders!
+                if (species.temperament() == Temperament.AGGRESSIVE || species.temperament() == Temperament.TERRITORIAL) {
+                    this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Mob.class, 8, true, false,
+                            (target, level) -> shouldAggroMob(target) && (loco != Locomotion.AQUATIC || target.isInWater())));
+                }
+            } else if (species.temperament() == Temperament.TERRITORIAL) {
+                // Territorial herbivores charge hostile mobs, rival predators, and close personal-space intruders!
+                this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                        (target, level) -> shouldTerritorialHerbivoreAggro(target)));
+                this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
+                        (target, level) -> shouldTerritorialHerbivoreAggro(target)));
             }
         }
     }
@@ -826,18 +840,101 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.playSound(attackSound, 1.0f, this.isBaby() ? 1.45f : 1.0f);
         }
         boolean hit = super.doHurtTarget(level, target);
-        if (hit && species.diet().eatsMeat()) {
-            restoreHunger(12);
-            if (target instanceof LivingEntity victim && !victim.isAlive()) {
-                // Successful hunt: feast on prey and calm down!
-                restoreHunger(40);
-                heal(6.0f);
-                playSound(SoundEvents.GENERIC_EAT.value(), 1.0f, 0.9f);
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-                        getX(), getY() + getBbHeight() * 0.65, getZ(), 6, 0.4, 0.3, 0.4, 0.02);
-            }
+        if (hit && species != null && species.diet().eatsMeat()) {
+            // Small bite nibble on hit; full feast reward is awarded in killedEntity when prey drops.
+            restoreHunger(10);
         }
         return hit;
+    }
+
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {
+        boolean result = super.killedEntity(level, victim, source);
+        if (species != null && species.diet().eatsMeat()) {
+            // Successful hunt/kill on any creature or mob: feast, heal, and celebrate!
+            setDinoSleeping(false);
+            restoreHunger(45);
+            heal(6.0f);
+            playSound(SoundEvents.GENERIC_EAT.value(), 1.0f, 0.9f);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    getX(), getY() + getBbHeight() * 0.65, getZ(), 6, 0.4, 0.3, 0.4, 0.02);
+        }
+        return result;
+    }
+
+    private boolean shouldAggroMob(LivingEntity target) {
+        if (target == null || target == this || !target.isAlive() || isSedated() || isDinoSleeping() || isDinoSitting()) {
+            return false;
+        }
+        if (this.getGrowthStage() == GrowthStage.HATCHLING || species == null) {
+            return false;
+        }
+        if (target instanceof Creeper) {
+            return false;
+        }
+        if (target instanceof DinoEntity other) {
+            if (this.speciesId.equals(other.speciesId())) {
+                return false;
+            }
+            if (this.isImprinted() && other.isImprinted()
+                    && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
+                return false;
+            }
+            if (species.locomotion() == Locomotion.AQUATIC && !other.isInWater()) {
+                return false;
+            }
+        }
+        if (target instanceof Enemy) {
+            return true;
+        }
+        if (this.isImprinted()) {
+            return false;
+        }
+        if (species.temperament() == Temperament.TERRITORIAL) {
+            return this.distanceToSqr(target) <= 14.0 * 14.0;
+        }
+        return species.temperament() == Temperament.AGGRESSIVE;
+    }
+
+    private boolean shouldTerritorialHerbivoreAggro(LivingEntity target) {
+        if (target == null || target == this || !target.isAlive() || isSedated() || isDinoSleeping() || isDinoSitting()) {
+            return false;
+        }
+        if (this.getGrowthStage() == GrowthStage.HATCHLING || species == null) {
+            return false;
+        }
+        if (target instanceof Creeper) {
+            return false;
+        }
+        if (target instanceof Player player) {
+            if (player.isCreative() || player.isSpectator() || isOwnedBy(player) || isImprinted()) {
+                return false;
+            }
+            return this.distanceToSqr(player) <= 6.0 * 6.0;
+        }
+        if (target instanceof DinoEntity other) {
+            if (this.speciesId.equals(other.speciesId())) {
+                return false;
+            }
+            if (this.isImprinted() && other.isImprinted()
+                    && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
+                return false;
+            }
+            if (other.species != null
+                    && !other.species.diet().eatsMeat()
+                    && other.species.temperament() != Temperament.AGGRESSIVE
+                    && other.species.temperament() != Temperament.TERRITORIAL) {
+                return false;
+            }
+            return !isImprinted() && this.distanceToSqr(other) <= 10.0 * 10.0;
+        }
+        if (target instanceof Enemy) {
+            return this.distanceToSqr(target) <= 14.0 * 14.0;
+        }
+        if (this.isImprinted() || target instanceof WaterAnimal) {
+            return false;
+        }
+        return this.distanceToSqr(target) <= 7.0 * 7.0;
     }
 
     @Override

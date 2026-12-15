@@ -138,33 +138,13 @@ public class CoalGeneratorBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
 
-        if (CoalGeneratorBlockEntity.getGeneratorFuelTicks(stack) > 0) {
-            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CoalGeneratorBlockEntity gen) {
-                int want = player.isShiftKeyDown() ? stack.getCount() : 1;
-                int inserted = gen.insertFuel(stack, want);
-                if (inserted > 0) {
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(inserted);
-                    }
-                    level.playSound(null, pos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.7f, 1.25f);
-                    if (level instanceof ServerLevel sl) {
-                        ParkPowerGrid.recompute(sl, pos);
-                    }
-                    player.sendOverlayMessage(gen.statusMessage());
-                } else {
-                    player.sendOverlayMessage(Component.literal("Coal Generator fuel hopper is full!"));
-                }
-            }
-            return InteractionResult.SUCCESS;
-        }
-
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CoalGeneratorBlockEntity gen) {
-            player.sendOverlayMessage(gen.statusMessage());
+            player.openMenu(gen);
         }
         return InteractionResult.SUCCESS;
     }

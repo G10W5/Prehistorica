@@ -247,5 +247,8 @@
   "block.prehistorica.solar_generator": "Solar Generator",
   "block.prehistorica.coal_generator": "Coal Generator",
   "block.prehistorica.power_breaker": "Power Breaker Box",
-  "block.prehistorica.park_security_gate": "Park Security Gate"
+  "block.prehistorica.park_security_gate": "Park Security Gate",
+  "block.prehistorica.park_gate_filler": "Gate-Fence Connector",
+  "block.prehistorica.wooden_power_pole": "Wooden Power Pole",
+  "block.prehistorica.metal_power_pole": "Metal Power Pole"
 }
