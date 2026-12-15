@@ -17,7 +17,12 @@ public enum PrehistoricFlora {
     CYCAD("cycad", "Cycad Palm", "Stout armored Mesozoic palm topped with a crown of radiating tropical fronds and deep fibrous timber.", 2, () -> ModItems.CYCAD_SAPLING.get()),
     PREHISTORIC_FERN("prehistoric_fern", "Giant Tree Fern", "Lush prehistoric woodland fern cherished by herbivorous dinosaurs. Bone Meal spreads it across nearby soil.", 3, () -> ModItems.PREHISTORIC_FERN.get()),
     HORSETAIL("horsetail", "Prehistoric Horsetail", "Segmented Jurassic wetland reed that grows like Sugar Cane (plant on Grass, Dirt, Sand, or Mud next to water) up to 4 blocks tall.", 3, () -> ModItems.HORSETAIL.get()),
-    CLUBMOSS("clubmoss", "Ancient Clubmoss", "Vibrant emerald ground-cover moss from Carboniferous and Jurassic forests. Great for naturalizing dino pens.", 4, () -> ModItems.CLUBMOSS.get());
+    CLUBMOSS("clubmoss", "Ancient Clubmoss", "Vibrant emerald ground-cover moss from Carboniferous and Jurassic forests. Great for naturalizing dino pens.", 4, () -> ModItems.CLUBMOSS.get()),
+    TALL_TREE_FERN("tall_tree_fern", "Tall Tree Fern", "Towering two-block Dicksonia tree fern with arching prehistoric fronds for layered jungle exhibits.", 2, () -> ModItems.TALL_TREE_FERN.get()),
+    WILLIAMSONIA("williamsonia", "Williamsonia", "Jurassic cycadeoid rosette crowned with warm golden-amber proto-flower cones.", 3, () -> ModItems.WILLIAMSONIA.get()),
+    ARCHAEFRUCTUS("archaefructus", "Archaefructus", "Ancient floating aquatic water plant with delicate pale blossoms. Place directly on water surfaces for pond and marine exhibits.", 4, () -> ModItems.ARCHAEFRUCTUS.get()),
+    ZAMITES("zamites", "Zamites Bush", "Spiky radiating Mesozoic frond shrub providing natural ground cover for raptors and herbivores.", 3, () -> ModItems.ZAMITES.get()),
+    COOKSONIA_CARPET("cooksonia_carpet", "Cooksonia Carpet", "Low walkable prehistoric moss carpet dotted with golden forked spore stalks.", 6, () -> ModItems.COOKSONIA_CARPET.get());
 
     private final String id;
     private final String displayName;

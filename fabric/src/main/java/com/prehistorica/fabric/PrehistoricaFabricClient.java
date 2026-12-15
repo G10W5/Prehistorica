@@ -12,12 +12,15 @@ import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
+import com.prehistorica.park.client.PowerNodeBlockEntityRenderer;
+import com.prehistorica.registry.ModBlockEntities;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
 import com.prehistorica.registry.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -41,6 +44,11 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> FieldJournalAnimator.clientTick());
 
         ParticleProviderRegistry.getInstance().register(ModParticles.SLEEP_ZZZ.get(), SleepZzzParticle.Provider::new);
+
+        BlockEntityRendererRegistry.register(ModBlockEntities.ELECTRIC_FENCE_POLE.get(), PowerNodeBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
 
         EntityRenderers.register(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
         EntityRenderers.register(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);

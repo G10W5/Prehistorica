@@ -50,7 +50,7 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 **Herbivores:** Triceratops · Brachiosaurus · Stegosaurus · Ankylosaurus · Parasaurolophus · Therizinosaurus · Pachycephalosaurus · Gallimimus · Dryosaurus · Dodo  
 **Flying:** Pteranodon · Quetzalcoatlus  
 **Aquatic:** Mosasaurus · Plesiosaurus · Dunkleosteus · Coelacanth · Trilobite  
-**Flora:** Ginkgo · Araucaria · Cycad · Giant Tree Fern · Prehistoric Horsetail · Ancient Clubmoss
+**Flora:** Ginkgo · Araucaria · Cycad · Giant Tree Fern · Tall Tree Fern · Prehistoric Horsetail · Ancient Clubmoss · Williamsonia · Archaefructus · Zamites Bush · Cooksonia Carpet
 
 </details>
 
@@ -62,7 +62,7 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Park Tools, Eggs & Tranquilizer Arrow](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park_tools.png)
 
-Contain your exhibits with **Electric Park Fences**, **Reinforced Glass**, **Amber Lamps**, **Straw Nests**, **Warning Signs**, **Tranquilizer Arrows**, **Vet Kits**, and the **Ranger Whistle**.
+Contain your exhibits with **3–6 block Electric Fence Poles**, diagonal **Electric Wire Spools** *(live translucent preview!)*, **Park Security Gates**, **Hybrid Solar + Coal Generators** with automatic Day/Night switching, **Power Breaker Boxes**, **Pole-Top Amber Lamps**, **2-Wide Feeding Troughs**, **Tranquilizer Arrows**, **Vet Kits**, and the **Ranger Whistle**.
 
 ---
 

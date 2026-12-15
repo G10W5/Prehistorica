@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "on_pole=false": {
       "model": "prehistorica:block/amber_lantern"
+    },
+    "on_pole=true": {
+      "model": "prehistorica:block/amber_lantern_mounted"
     }
   }
 }

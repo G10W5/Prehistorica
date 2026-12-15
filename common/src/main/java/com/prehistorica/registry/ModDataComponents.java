@@ -3,6 +3,7 @@ package com.prehistorica.registry;
 import com.mojang.serialization.Codec;
 import com.prehistorica.genetic.DnaData;
 import com.prehistorica.platform.Platform;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -12,6 +13,7 @@ import java.util.function.Supplier;
 public final class ModDataComponents {
     public static Supplier<DataComponentType<DnaData>> DNA_DATA;
     public static Supplier<DataComponentType<String>> PLANT_SPECIES;
+    public static Supplier<DataComponentType<BlockPos>> WIRE_ANCHOR;
 
     private ModDataComponents() {
     }
@@ -27,6 +29,12 @@ public final class ModDataComponents {
                 DataComponentType.<String>builder()
                         .persistent(Codec.STRING)
                         .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                        .build()
+        );
+        WIRE_ANCHOR = platform.register(Registries.DATA_COMPONENT_TYPE, "wire_anchor", () ->
+                DataComponentType.<BlockPos>builder()
+                        .persistent(BlockPos.CODEC)
+                        .networkSynchronized(BlockPos.STREAM_CODEC)
                         .build()
         );
     }

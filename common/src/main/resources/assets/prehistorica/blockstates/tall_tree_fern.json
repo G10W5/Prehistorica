@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "prehistorica:block/tall_tree_fern_bottom"
+    },
+    "half=upper": {
+      "model": "prehistorica:block/tall_tree_fern_top"
+    }
+  }
+}

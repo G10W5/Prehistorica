@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=base,powered=false": {
+      "model": "prehistorica:block/electric_fence_pole_base_off"
+    },
+    "part=base,powered=true": {
+      "model": "prehistorica:block/electric_fence_pole_base_on"
+    },
+    "part=middle,powered=false": {
+      "model": "prehistorica:block/electric_fence_pole_middle_off"
+    },
+    "part=middle,powered=true": {
+      "model": "prehistorica:block/electric_fence_pole_middle_on"
+    },
+    "part=top,powered=false": {
+      "model": "prehistorica:block/electric_fence_pole_top_off"
+    },
+    "part=top,powered=true": {
+      "model": "prehistorica:block/electric_fence_pole_top_on"
+    }
+  }
+}

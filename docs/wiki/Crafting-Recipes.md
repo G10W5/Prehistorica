@@ -1,6 +1,6 @@
 # Crafting Recipes
 
-Complete reference of all **25 crafting recipes** in Prehistorica `v1.0.0`.
+Complete reference of all **30 crafting recipes** in Prehistorica `v1.1.0`.
 
 ---
 
@@ -29,11 +29,16 @@ Complete reference of all **25 crafting recipes** in Prehistorica `v1.0.0`.
 
 ---
 
-## Park Building & Security
+## Park Building, Power & Security
 
 | Item | Type | Ingredients | Output |
 |---|---|---|---|
-| **Electric Park Fence** | Shaped | `IRI` / `I I` / `IRI` (`I`=Iron Ingot, `R`=Redstone Dust) | 6 |
+| **Electric Fence Pole** | Shaped | ` I ` / `YIR` / `III` (`I`=Iron Ingot, `Y`=Yellow Dye, `R`=Redstone Dust) | 4 |
+| **Electric Wire Spool** | Shaped | `CRC` / `RIR` / `CRC` (`C`=Copper Ingot, `R`=Redstone Dust, `I`=Iron Ingot) | 1 |
+| **Park Security Gate** | Shaped | `BYB` / `IBI` / `IBI` (`B`=Iron Bars, `Y`=Yellow Dye, `I`=Iron Ingot) | 2 |
+| **Solar Generator** | Shaped | `GGG` / `LAL` / `IRI` (`G`=Glass, `L`=Lapis Lazuli, `A`=Amber Chunk, `I`=Iron Ingot, `R`=Redstone Dust) | 1 |
+| **Coal Generator** | Shaped | `III` / `IFI` / `CRC` (`I`=Iron Ingot, `F`=Furnace, `C`=Copper Ingot, `R`=Redstone Dust) | 1 |
+| **Power Breaker Box** | Shaped | `CLC` / `IRI` / `III` (`C`=Copper Ingot, `L`=Lever, `I`=Iron Ingot, `R`=Redstone Dust) | 1 |
 | **Reinforced Viewing Glass** | Shaped | `IGI` / `GAG` / `IGI` (`I`=Iron Ingot, `G`=Glass, `A`=Amber Chunk) | 8 |
 | **Amber Enclosure Lamp** | Shaped | ` I ` / `ATA` / ` I ` (`I`=Iron Ingot, `A`=Amber Chunk, `T`=Torch) | 2 |
 | **Prehistoric Straw Nest** | Shaped | `W W` / `WHW` / `SSS` (`W`=Wheat, `H`=Hay Bale, `S`=Stick) | 2 |

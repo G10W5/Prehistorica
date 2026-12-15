@@ -6,7 +6,7 @@
 
 # Paleobotany & Prehistoric Flora
 
-Prehistorica lets you revive **6 extinct plants and prehistoric trees** to landscape authentic enclosures, build with ancient wood sets, and keep herbivores healthy.
+Prehistorica lets you revive **11 extinct plants and prehistoric trees** to landscape authentic enclosures, build with ancient wood sets, and keep herbivores healthy.
 
 ---
 
@@ -18,7 +18,7 @@ Prehistorica lets you revive **6 extinct plants and prehistoric trees** to lands
 
 ---
 
-## All 6 Extinct Plants
+## All 11 Extinct Plants
 
 ### Prehistoric Trees (Full Log, Plank, Leaf & Sapling Sets)
 | Tree | Description | Wood Craft |
@@ -27,12 +27,17 @@ Prehistorica lets you revive **6 extinct plants and prehistoric trees** to lands
 | **Araucaria** | Tall, tiered monkey-puzzle conifer with rich reddish-brown wood | `1 Araucaria Log` → `4 Araucaria Planks` |
 | **Cycad** | Compact palm-like Mesozoic tree with dark fibrous trunks & crown fronds | `1 Cycad Log` → `4 Cycad Planks` |
 
-### Prehistoric Foliage
+### Prehistoric Foliage & Groundcover
 | Plant | Placement & Growth |
 |---|---|
-| **Giant Tree Fern** | Lush prehistoric ground fern; spreads greenery across enclosure floors |
-| **Prehistoric Horsetail** | Tall segmented reed that grows along **water edges** (just like Sugar Cane) |
-| **Ancient Clubmoss** | Low prehistoric groundcover ideal for forest and swamp exhibits |
+| **Giant Tree Fern** | Lush prehistoric woodland fern cherished by herbivores; spreads with Bone Meal |
+| **Tall Tree Fern** | Towering 2-block *Dicksonia* fern with arching tropical fronds (`v1.1.0`) |
+| **Prehistoric Horsetail** | Segmented Jurassic reed that grows along **water edges** up to 4 blocks tall |
+| **Ancient Clubmoss** | Vibrant emerald groundcover moss ideal for forest & swamp exhibits |
+| **Williamsonia** | Jurassic cycadeoid rosette crowned with golden-amber proto-flower cones (`v1.1.0`) |
+| **Archaefructus** | Floating ancient aquatic blossom placed directly on **water surfaces** (`v1.1.0`) |
+| **Zamites Bush** | Spiky radiating Mesozoic frond shrub for herbivore & raptor exhibits (`v1.1.0`) |
+| **Cooksonia Carpet** | Walkable miniature prehistoric moss carpet dotted with forked golden sporangia (`v1.1.0`) |
 
 ---
 

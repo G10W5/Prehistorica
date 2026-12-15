@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "prehistorica:block/tall_tree_fern_top"
+  }
+}

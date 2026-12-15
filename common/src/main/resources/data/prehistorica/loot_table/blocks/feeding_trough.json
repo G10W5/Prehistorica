@@ -6,7 +6,19 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "prehistorica:feeding_trough"
+          "name": "prehistorica:feeding_trough",
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:block_state_property",
+                "block": "prehistorica:feeding_trough",
+                "properties": {
+                  "part": "right"
+                }
+              }
+            }
+          ]
         }
       ],
       "conditions": [

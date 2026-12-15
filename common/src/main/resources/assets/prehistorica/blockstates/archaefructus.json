@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "prehistorica:block/archaefructus"
+      },
+      {
+        "model": "prehistorica:block/archaefructus",
+        "y": 90
+      },
+      {
+        "model": "prehistorica:block/archaefructus",
+        "y": 180
+      },
+      {
+        "model": "prehistorica:block/archaefructus",
+        "y": 270
+      }
+    ]
+  }
+}

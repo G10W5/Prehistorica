@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "prehistorica:block/cooksonia_carpet"
+      },
+      {
+        "model": "prehistorica:block/cooksonia_carpet",
+        "y": 90
+      }
+    ]
+  }
+}

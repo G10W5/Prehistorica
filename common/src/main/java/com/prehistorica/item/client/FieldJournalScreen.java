@@ -290,7 +290,7 @@ public class FieldJournalScreen extends Screen {
         machineEntries.add(Entry.crafted(
                 "Feeding Trough",
                 new ItemStack(ModItems.FEEDING_TROUGH.get()),
-                "Automatic dinosaur feeder! Right-click with any Plant, Meat, or Fish dinosaur food (Shift-click to deposit a whole stack). Stores up to 64 Plants and 64 Meat/Fish with a live 3D visual food pile, and automatically feeds hungry dinosaurs nearby!",
+                "Wide 2-block dinosaur feeder! Places 2 blocks wide like a bed/double chest, storing up to 128 Plants and 128 Meat/Fish with live 3D food piles while automatically feeding hungry dinosaurs nearby!",
                 shaped3x3(new ItemStack(ModItems.FEEDING_TROUGH.get()),
                         Items.OAK_PLANKS, null, Items.OAK_PLANKS,
                         Items.OAK_PLANKS, Items.HAY_BLOCK, Items.OAK_PLANKS,
@@ -399,16 +399,61 @@ public class FieldJournalScreen extends Screen {
                         Items.BOOK, ModItems.FOSSIL_BONES.get())
         ));
 
-        // --- Category 4: Park Builder (v0.9.0) ---
+        // --- Category 4: Park Builder (v1.1.0 Overhaul) ---
         List<Entry> parkEntries = new ArrayList<>();
         parkEntries.add(Entry.crafted(
-                "Electric Park Fence",
-                new ItemStack(ModItems.ELECTRIC_FENCE.get()),
-                "Heavy tall Jurassic containment fence. Connect a Lever or Redstone Block to electrify up to 15 fences horizontally & vertically — glowing coils shock and knock back both dinosaurs and careless players!",
-                shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE.get(), 6),
-                        Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT,
-                        Items.IRON_INGOT, null, Items.IRON_INGOT,
+                "Electric Fence Pole",
+                new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()),
+                "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Connect poles with an Electric Wire Spool (diagonals & slopes OK) for a 3D multi-strand containment barrier that smart dinosaurs actively avoid!",
+                shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get(), 4),
+                        null, Items.IRON_INGOT, null,
+                        Items.YELLOW_DYE, Items.IRON_INGOT, Items.REDSTONE,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Electric Wire Spool",
+                new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
+                "Right-click any Pole, Solar/Coal Generator, or Power Breaker to anchor a live preview wire, then right-click a second node (<=14m) to connect! Flat 1 use per connection regardless of pole height. Shift+Right-click air clears anchor; Shears disconnect.",
+                shaped3x3(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
+                        Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT,
+                        Items.REDSTONE, Items.IRON_INGOT, Items.REDSTONE,
+                        Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Park Security Gate",
+                new ItemStack(ModItems.PARK_SECURITY_GATE.get()),
+                "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Right-click or power with Redstone to open and close both leaves together cleanly.",
+                shaped3x3(new ItemStack(ModItems.PARK_SECURITY_GATE.get(), 2),
+                        Items.IRON_BARS, Items.YELLOW_DYE, Items.IRON_BARS,
+                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Solar Generator",
+                new ItemStack(ModItems.SOLAR_GENERATOR.get()),
+                "Clean photovoltaic array generating grid power during clear daylight. Wire it into a Power Breaker alongside a Coal Generator for automatic Day/Night hybrid switching!",
+                shaped3x3(new ItemStack(ModItems.SOLAR_GENERATOR.get()),
+                        Items.GLASS, Items.GLASS, Items.GLASS,
+                        Items.LAPIS_LAZULI, ModItems.AMBER_CHUNK.get(), Items.LAPIS_LAZULI,
                         Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Coal Generator",
+                new ItemStack(ModItems.COAL_GENERATOR.get()),
+                "Hopper-compatible backup generator powered by Coal, Charcoal, or Biotech Fuel! Automatically enters zero-fuel STANDBY whenever daylight Solar power (or Breaker OFF) covers the grid, then seamlessly fires up at night or during storms!",
+                shaped3x3(new ItemStack(ModItems.COAL_GENERATOR.get()),
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.FURNACE, Items.IRON_INGOT,
+                        Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Power Breaker Box",
+                new ItemStack(ModItems.POWER_BREAKER.get()),
+                "Central Park Power distribution hub & main switch! Wire Solar and Coal Generators in and Fence Poles out. Right-click to cut/restore grid power safely (puts Coal Generators into Standby); Shift+Right-click to inspect grid status.",
+                shaped3x3(new ItemStack(ModItems.POWER_BREAKER.get()),
+                        Items.COPPER_INGOT, Items.LEVER, Items.COPPER_INGOT,
+                        Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
                 "Reinforced Viewing Glass",
@@ -422,7 +467,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Amber Enclosure Lamp",
                 new ItemStack(ModItems.AMBER_LANTERN.get()),
-                "Industrial steel floodlight housing a glowing prehistoric amber core (Light Level 15). Ideal for illuminating enclosures and paths at night.",
+                "Industrial steel floodlight housing a glowing prehistoric amber core (Light Level 15). Mount directly atop Electric Fence Poles to snap into a pole-top enclosure floodlight!",
                 shaped3x3(new ItemStack(ModItems.AMBER_LANTERN.get(), 2),
                         null, Items.IRON_INGOT, null,
                         ModItems.AMBER_CHUNK.get(), Items.TORCH, ModItems.AMBER_CHUNK.get(),
@@ -493,8 +538,8 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.DEEPSLATE_FOSSIL_DEPOSIT.get()), worldEntries);
         addCategory("Revival Machines", "Bench, Lab, Splicer, Incubator & more",
                 new ItemStack(ModItems.FOSSIL_BENCH.get()), machineEntries);
-        addCategory("Park Builder", "Electric fences, glass, nests & whistle",
-                new ItemStack(ModItems.ELECTRIC_FENCE.get()), parkEntries);
+        addCategory("Park Builder", "Fence poles, wires, generators & gates",
+                new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()), parkEntries);
         addCategory("Genetics & Gear", "Vials, Petri dishes, eggs & kits",
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
         addCategory("Prehistoric Flora", "Revived Jurassic trees & ferns",
@@ -776,7 +821,7 @@ public class FieldJournalScreen extends Screen {
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
         g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v1.0.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, "Prehistorica v1.1.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -786,7 +831,7 @@ public class FieldJournalScreen extends Screen {
         appendWrapped(introLines, "1. Mine Fossils & Amber or loot Surface Dig Sites.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer (100% DNA) -> Incubator.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "3. Hatch Incubated Eggs in-world (10s) or in a Straw Nest (5s)! Aquatic eggs must be placed in water.", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "4. Build enclosures with Electric Fences, Glass & Ranger Whistle! (Right-click anytime to go back.)", PAGE_W - 6, COL_INK);
+        appendWrapped(introLines, "4. Build exhibits with Fence Poles, Wire Spools, Security Gates & Hybrid Solar/Coal Generators! (Right-click anytime to go back.)", PAGE_W - 6, COL_INK);
         introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
         appendWrapped(introLines, "GameRules (/gamerule):", PAGE_W - 6, COL_ACCENT);
         appendWrapped(introLines, "- prehistorica:natural_dino_spawning (default false)", PAGE_W - 6, COL_INK);

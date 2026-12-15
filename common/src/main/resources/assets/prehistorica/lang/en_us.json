@@ -225,7 +225,7 @@
   "subtitles.prehistorica.entity.compsognathus.hurt": "Compsognathus hurts",
   "subtitles.prehistorica.entity.compsognathus.death": "Compsognathus dies",
   "subtitles.prehistorica.entity.compsognathus.attack": "Compsognathus attacks",
-  "block.prehistorica.electric_fence": "Electric Park Fence",
+  "block.prehistorica.electric_fence": "Electric Park Fence (Legacy)",
   "block.prehistorica.reinforced_glass": "Reinforced Viewing Glass",
   "block.prehistorica.amber_lantern": "Amber Enclosure Lamp",
   "block.prehistorica.straw_nest": "Prehistoric Straw Nest",
@@ -236,5 +236,16 @@
   "gamerule.prehistorica.natural_dino_spawning": "Natural Prehistoric Spawning",
   "gamerule.prehistorica.natural_dino_spawning.description": "Allows prehistoric dinosaurs, pterosaurs, and ancient fish to spawn naturally in matching Overworld biomes.",
   "gamerule.prehistorica.dino_hunger": "Dinosaur Hunger & Starvation",
-  "gamerule.prehistorica.dino_hunger.description": "Controls whether dinosaurs gradually lose hunger and slowly take starvation damage when completely empty."
+  "gamerule.prehistorica.dino_hunger.description": "Controls whether dinosaurs gradually lose hunger and slowly take starvation damage when completely empty.",
+  "block.prehistorica.tall_tree_fern": "Tall Tree Fern",
+  "block.prehistorica.williamsonia": "Williamsonia",
+  "block.prehistorica.archaefructus": "Archaefructus",
+  "block.prehistorica.zamites": "Zamites Bush",
+  "block.prehistorica.cooksonia_carpet": "Cooksonia Carpet",
+  "block.prehistorica.electric_fence_pole": "Electric Fence Pole",
+  "item.prehistorica.electric_wire_spool": "Electric Wire Spool",
+  "block.prehistorica.solar_generator": "Solar Generator",
+  "block.prehistorica.coal_generator": "Coal Generator",
+  "block.prehistorica.power_breaker": "Power Breaker Box",
+  "block.prehistorica.park_security_gate": "Park Security Gate"
 }

@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 public class FeedingTroughBlockEntity extends BlockEntity {
-    public static final int MAX_PER_TYPE = 64;
+    public static final int MAX_PER_TYPE = 128;
 
     private int plantFood = 0;
     private int meatFood = 0;
@@ -113,16 +113,16 @@ public class FeedingTroughBlockEntity extends BlockEntity {
             return FeedingTroughBlock.TroughContent.EMPTY;
         }
         if (hasP && hasM) {
-            return (plantFood + meatFood >= 32)
+            return (plantFood + meatFood >= 64)
                     ? FeedingTroughBlock.TroughContent.MIXED_FULL
                     : FeedingTroughBlock.TroughContent.MIXED_LOW;
         }
         if (hasP) {
-            return plantFood >= 24
+            return plantFood >= 48
                     ? FeedingTroughBlock.TroughContent.PLANTS_FULL
                     : FeedingTroughBlock.TroughContent.PLANTS_LOW;
         }
-        return meatFood >= 24
+        return meatFood >= 48
                 ? FeedingTroughBlock.TroughContent.MEAT_FULL
                 : FeedingTroughBlock.TroughContent.MEAT_LOW;
     }
@@ -135,6 +135,15 @@ public class FeedingTroughBlockEntity extends BlockEntity {
                 FeedingTroughBlock.TroughContent desired = computeContentState();
                 if (current.getValue(FeedingTroughBlock.CONTENT) != desired) {
                     level.setBlock(worldPosition, current.setValue(FeedingTroughBlock.CONTENT, desired), 3);
+                }
+                if (current.getValue(FeedingTroughBlock.PART) == FeedingTroughBlock.TroughPart.LEFT) {
+                    BlockPos partnerPos = worldPosition.relative(current.getValue(FeedingTroughBlock.FACING).getClockWise());
+                    BlockState partnerState = level.getBlockState(partnerPos);
+                    if (partnerState.getBlock() instanceof FeedingTroughBlock
+                            && partnerState.getValue(FeedingTroughBlock.PART) == FeedingTroughBlock.TroughPart.RIGHT
+                            && partnerState.getValue(FeedingTroughBlock.CONTENT) != desired) {
+                        level.setBlock(partnerPos, partnerState.setValue(FeedingTroughBlock.CONTENT, desired), 3);
+                    }
                 }
             }
         }
@@ -153,8 +162,14 @@ public class FeedingTroughBlockEntity extends BlockEntity {
             return;
         }
 
-        // Feed hungry dinosaurs within 6.5 blocks of the trough automatically!
-        AABB box = new AABB(pos).inflate(6.5);
+        // Feed hungry dinosaurs within 7.5 blocks centered on the 2-block trough!
+        AABB box;
+        if (state.hasProperty(FeedingTroughBlock.PART) && state.getValue(FeedingTroughBlock.PART) == FeedingTroughBlock.TroughPart.LEFT) {
+            BlockPos rightPos = pos.relative(state.getValue(FeedingTroughBlock.FACING).getClockWise());
+            box = new AABB(pos).minmax(new AABB(rightPos)).inflate(7.5);
+        } else {
+            box = new AABB(pos).inflate(7.5);
+        }
         List<DinoEntity> dinos = serverLevel.getEntitiesOfClass(DinoEntity.class, box,
                 d -> d.isAlive() && (d.getHunger() < 85 || d.getHealth() < d.getMaxHealth()));
         for (DinoEntity dino : dinos) {

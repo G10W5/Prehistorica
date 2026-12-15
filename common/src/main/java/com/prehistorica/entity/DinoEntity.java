@@ -10,6 +10,7 @@ import com.geckolib.util.GeckoLibUtil;
 import com.prehistorica.genetic.DnaData;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.machine.FeedingTroughBlockEntity;
+import com.prehistorica.park.FenceWireRegistry;
 import com.prehistorica.species.Diet;
 import com.prehistorica.species.GrowthStage;
 import com.prehistorica.species.Locomotion;
@@ -132,6 +133,11 @@ public class DinoEntity extends Animal implements GeoEntity {
         return item == com.prehistorica.registry.ModItems.PREHISTORIC_FERN.get()
                 || item == com.prehistorica.registry.ModItems.HORSETAIL.get()
                 || item == com.prehistorica.registry.ModItems.CLUBMOSS.get()
+                || item == com.prehistorica.registry.ModItems.TALL_TREE_FERN.get()
+                || item == com.prehistorica.registry.ModItems.WILLIAMSONIA.get()
+                || item == com.prehistorica.registry.ModItems.ARCHAEFRUCTUS.get()
+                || item == com.prehistorica.registry.ModItems.ZAMITES.get()
+                || item == com.prehistorica.registry.ModItems.COOKSONIA_CARPET.get()
                 || item == com.prehistorica.registry.ModItems.GINKGO_LEAVES.get()
                 || item == com.prehistorica.registry.ModItems.ARAUCARIA_LEAVES.get()
                 || item == com.prehistorica.registry.ModItems.CYCAD_LEAVES.get();
@@ -156,6 +162,9 @@ public class DinoEntity extends Animal implements GeoEntity {
     private int flopCooldown = 0;
     private int tranqBuildup = 0;
     private boolean wildSpawned = false;
+    private int fenceRepelTicks = 0;
+    private double fenceRepelX = 0.0;
+    private double fenceRepelZ = 0.0;
 
     public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
         super(type, level);
@@ -267,6 +276,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         Locomotion loco = species.locomotion();
         if (loco == Locomotion.LAND) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(1, new DinoAvoidElectricFenceGoal(this, 1.15));
             this.goalSelector.addGoal(4, new DinoSeekTroughGoal(this, 1.0));
             if (species.diet().eatsPlants()) {
                 this.goalSelector.addGoal(5, new DinoHerbivoreForageGoal(this, 1.0));
@@ -276,6 +286,7 @@ public class DinoEntity extends Animal implements GeoEntity {
             this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         } else if (loco == Locomotion.FLYING) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
+            this.goalSelector.addGoal(1, new DinoAvoidElectricFenceGoal(this, 1.15));
             this.goalSelector.addGoal(3, new DinoLandAndPerchGoal(this, 1.05));
             this.goalSelector.addGoal(4, new DinoSeekTroughGoal(this, 1.05));
             this.goalSelector.addGoal(5, new DinoSoarGoal(this, 1.1));
@@ -433,6 +444,14 @@ public class DinoEntity extends Animal implements GeoEntity {
         return true;
     }
 
+    public void onElectricFenceShock(double nx, double nz) {
+        this.fenceRepelTicks = 60;
+        this.fenceRepelX = nx;
+        this.fenceRepelZ = nz;
+        this.setTarget(null);
+        this.getNavigation().stop();
+    }
+
     @Override
     public void aiStep() {
         // Aquatic creatures stranded out of water flop and thrash helplessly like vanilla fish!
@@ -480,6 +499,9 @@ public class DinoEntity extends Animal implements GeoEntity {
         super.aiStep();
 
         if (!this.level().isClientSide()) {
+            if (fenceRepelTicks > 0) {
+                fenceRepelTicks--;
+            }
             // Attack animation countdown
             int attackTicks = this.entityData.get(DATA_ATTACK_TICKS);
             if (attackTicks > 0) {
@@ -768,6 +790,11 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (block == com.prehistorica.registry.ModBlocks.PREHISTORIC_FERN.get()
                     || block == com.prehistorica.registry.ModBlocks.HORSETAIL.get()
                     || block == com.prehistorica.registry.ModBlocks.CLUBMOSS.get()
+                    || block == com.prehistorica.registry.ModBlocks.TALL_TREE_FERN.get()
+                    || block == com.prehistorica.registry.ModBlocks.WILLIAMSONIA.get()
+                    || block == com.prehistorica.registry.ModBlocks.ARCHAEFRUCTUS.get()
+                    || block == com.prehistorica.registry.ModBlocks.ZAMITES.get()
+                    || block == com.prehistorica.registry.ModBlocks.COOKSONIA_CARPET.get()
                     || block == com.prehistorica.registry.ModBlocks.GINKGO_LEAVES.get()
                     || block == com.prehistorica.registry.ModBlocks.ARAUCARIA_LEAVES.get()
                     || block == com.prehistorica.registry.ModBlocks.CYCAD_LEAVES.get()) {
@@ -1987,6 +2014,118 @@ public class DinoEntity extends Animal implements GeoEntity {
                 return 1; // Turf grazing fallback when hungrier
             }
             return 0;
+        }
+    }
+
+    /**
+     * Smart Dino Fence-Avoiding AI:
+     * Actively scans nearby Electric Fence wire spans via FenceWireRegistry and steers
+     * dinosaurs safely back inside their enclosure before/after brushing against live wires.
+     */
+    private static final class DinoAvoidElectricFenceGoal extends Goal {
+        private final DinoEntity dino;
+        private final double speedModifier;
+        private int scanCooldown = 0;
+        private double fleeX = 0.0;
+        private double fleeZ = 0.0;
+
+        DinoAvoidElectricFenceGoal(DinoEntity dino, double speedModifier) {
+            this.dino = dino;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!dino.isAlive() || dino.isDinoSleeping() || dino.isDinoSitting() || dino.isSedated()) {
+                return false;
+            }
+            if (!(dino.level() instanceof ServerLevel serverLevel)) {
+                return false;
+            }
+            if (dino.fenceRepelTicks > 0) {
+                fleeX = dino.getX() + dino.fenceRepelX * 5.0;
+                fleeZ = dino.getZ() + dino.fenceRepelZ * 5.0;
+                return true;
+            }
+            if (scanCooldown > 0) {
+                scanCooldown--;
+                return false;
+            }
+            scanCooldown = 8;
+
+            java.util.List<FenceWireRegistry.WireSegment> segments = FenceWireRegistry.getNearbySegments(
+                    serverLevel, dino.getBoundingBox().inflate(3.5, 2.0, 3.5));
+            if (segments.isEmpty()) {
+                return false;
+            }
+
+            double maxAvoidDist = dino.getBbWidth() * 0.5 + 2.2;
+            FenceWireRegistry.SegmentHit nearestHit = null;
+            double bestDist = Double.MAX_VALUE;
+            double dinoMinY = dino.getY();
+            double dinoMaxY = dinoMinY + dino.getBbHeight() + 0.5;
+
+            for (FenceWireRegistry.WireSegment seg : segments) {
+                if (seg.maxWireY() < dinoMinY - 0.5 || seg.minWireY() > dinoMaxY + 0.5) {
+                    continue;
+                }
+                double threshold = seg.powered() ? maxAvoidDist : (dino.getBbWidth() * 0.5 + 0.9);
+                FenceWireRegistry.SegmentHit hit = FenceWireRegistry.closestPointXZ(
+                        dino.getX(), dino.getZ(), dino.xo, dino.zo, seg);
+                if (hit.distXZ() < threshold && hit.distXZ() < bestDist) {
+                    bestDist = hit.distXZ();
+                    nearestHit = hit;
+                }
+            }
+
+            if (nearestHit == null) {
+                return false;
+            }
+            fleeX = dino.getX() + nearestHit.normalX() * 4.5;
+            fleeZ = dino.getZ() + nearestHit.normalZ() * 4.5;
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!dino.isAlive() || dino.isDinoSleeping() || dino.isDinoSitting() || dino.isSedated()) {
+                return false;
+            }
+            if (dino.fenceRepelTicks > 20) {
+                return true;
+            }
+            return !dino.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            moveAway();
+        }
+
+        @Override
+        public void tick() {
+            if (dino.fenceRepelTicks > 0 && dino.tickCount % 6 == 0) {
+                fleeX = dino.getX() + dino.fenceRepelX * 5.0;
+                fleeZ = dino.getZ() + dino.fenceRepelZ * 5.0;
+                moveAway();
+            }
+        }
+
+        private void moveAway() {
+            double speed = dino.fenceRepelTicks > 0 ? speedModifier * 1.25 : speedModifier;
+            if (dino.species().locomotion() == Locomotion.FLYING && dino.isNoGravity()) {
+                double dx = fleeX - dino.getX();
+                double dz = fleeZ - dino.getZ();
+                double len = Math.max(0.1, Math.hypot(dx, dz));
+                dino.getMoveControl().setWantedPosition(
+                        dino.getX() + (dx / len) * 5.0,
+                        dino.getY() + 1.0,
+                        dino.getZ() + (dz / len) * 5.0,
+                        speed);
+            } else {
+                dino.getNavigation().moveTo(fleeX, dino.getY(), fleeZ, speed);
+            }
         }
     }
 }

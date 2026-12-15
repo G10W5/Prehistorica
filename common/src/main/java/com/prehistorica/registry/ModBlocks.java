@@ -1,20 +1,29 @@
 package com.prehistorica.registry;
 
 import com.prehistorica.Prehistorica;
+import com.prehistorica.flora.PrehistoricCarpetBlock;
 import com.prehistorica.flora.PrehistoricHorsetailBlock;
 import com.prehistorica.flora.PrehistoricLeavesBlock;
 import com.prehistorica.flora.PrehistoricPlantBlock;
 import com.prehistorica.flora.PrehistoricSaplingBlock;
+import com.prehistorica.flora.PrehistoricWaterPlantBlock;
+import com.prehistorica.flora.TallTreeFernBlock;
 import com.prehistorica.machine.BioSplicerBlock;
 import com.prehistorica.machine.BotanicalCultivatorBlock;
 import com.prehistorica.machine.FeedingTroughBlock;
 import com.prehistorica.machine.FossilBenchBlock;
 import com.prehistorica.machine.GeneticLabBlock;
 import com.prehistorica.machine.IncubatorBlock;
+import com.prehistorica.park.AbstractPowerNodeBlockEntity;
 import com.prehistorica.park.AmberLanternBlock;
+import com.prehistorica.park.CoalGeneratorBlock;
 import com.prehistorica.park.ElectricFenceBlock;
+import com.prehistorica.park.ElectricFencePoleBlock;
+import com.prehistorica.park.ParkSecurityGateBlock;
 import com.prehistorica.park.ParkWarningSignBlock;
+import com.prehistorica.park.PowerBreakerBlock;
 import com.prehistorica.park.ReinforcedGlassBlock;
+import com.prehistorica.park.SolarGeneratorBlock;
 import com.prehistorica.park.StrawNestBlock;
 import com.prehistorica.platform.Platform;
 import net.minecraft.core.registries.Registries;
@@ -44,14 +53,19 @@ public final class ModBlocks {
     public static Supplier<Block> BOTANICAL_CULTIVATOR;
     public static Supplier<Block> FEEDING_TROUGH;
 
-    // Park Builder Kit (v0.9.0)
-    public static Supplier<Block> ELECTRIC_FENCE;
+    // Park Builder Kit (v0.9.0 + v1.1.0)
+    public static Supplier<Block> ELECTRIC_FENCE; // Legacy hidden block
+    public static Supplier<Block> ELECTRIC_FENCE_POLE;
+    public static Supplier<Block> COAL_GENERATOR;
+    public static Supplier<Block> SOLAR_GENERATOR;
+    public static Supplier<Block> POWER_BREAKER;
+    public static Supplier<Block> PARK_SECURITY_GATE;
     public static Supplier<Block> REINFORCED_GLASS;
     public static Supplier<Block> AMBER_LANTERN;
     public static Supplier<Block> STRAW_NEST;
     public static Supplier<Block> PARK_WARNING_SIGN;
 
-    // Prehistoric Flora — Trees & Plants (v0.8.0)
+    // Prehistoric Flora — Trees & Plants (v0.8.0 + v1.1.0)
     public static Supplier<Block> GINKGO_LOG;
     public static Supplier<Block> GINKGO_PLANKS;
     public static Supplier<Block> GINKGO_LEAVES;
@@ -70,6 +84,11 @@ public final class ModBlocks {
     public static Supplier<Block> PREHISTORIC_FERN;
     public static Supplier<Block> HORSETAIL;
     public static Supplier<Block> CLUBMOSS;
+    public static Supplier<Block> TALL_TREE_FERN;
+    public static Supplier<Block> WILLIAMSONIA;
+    public static Supplier<Block> ARCHAEFRUCTUS;
+    public static Supplier<Block> ZAMITES;
+    public static Supplier<Block> COOKSONIA_CARPET;
 
     private ModBlocks() {
     }
@@ -103,10 +122,25 @@ public final class ModBlocks {
         FEEDING_TROUGH = registerBlock(platform, "feeding_trough", FeedingTroughBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
 
-        // Park Builder Kit (v0.9.0)
+        // Park Builder Kit (v0.9.0 + v1.1.0)
         ELECTRIC_FENCE = registerBlock(platform, "electric_fence", ElectricFenceBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 12.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
                         .lightLevel(state -> state.getValue(ElectricFenceBlock.POWERED) ? 7 : 0));
+        ELECTRIC_FENCE_POLE = registerBlock(platform, "electric_fence_pole", ElectricFencePoleBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.5f, 12.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(state -> state.getValue(ElectricFencePoleBlock.POWERED) ? 9 : 0));
+        COAL_GENERATOR = registerBlock(platform, "coal_generator", CoalGeneratorBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.5f, 10.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(state -> state.getValue(CoalGeneratorBlock.STATUS) == CoalGeneratorBlock.GeneratorStatus.ACTIVE ? 11
+                                : (state.getValue(CoalGeneratorBlock.STATUS) == CoalGeneratorBlock.GeneratorStatus.STANDBY ? 5 : 0)));
+        SOLAR_GENERATOR = registerBlock(platform, "solar_generator", SolarGeneratorBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(3.5f, 8.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(state -> state.getValue(SolarGeneratorBlock.ACTIVE) ? 6 : 0));
+        POWER_BREAKER = registerBlock(platform, "power_breaker", PowerBreakerBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0f, 10.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(state -> state.getValue(PowerBreakerBlock.POWER_SOURCE) != AbstractPowerNodeBlockEntity.GridSource.OFF ? 8 : 0));
+        PARK_SECURITY_GATE = registerBlock(platform, "park_security_gate", ParkSecurityGateBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 12.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
         REINFORCED_GLASS = registerBlock(platform, "reinforced_glass", ReinforcedGlassBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(4.0f, 1200.0f).sound(SoundType.GLASS)
                         .noOcclusion().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
@@ -155,13 +189,23 @@ public final class ModBlocks {
         CYCAD_SAPLING = registerBlock(platform, "cycad_sapling", props -> new PrehistoricSaplingBlock("cycad", props),
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
 
-        // Prehistoric Ground Plants
+        // Prehistoric Ground & Aquatic Plants
         PREHISTORIC_FERN = registerBlock(platform, "prehistoric_fern", PrehistoricPlantBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
         HORSETAIL = registerBlock(platform, "horsetail", PrehistoricHorsetailBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
         CLUBMOSS = registerBlock(platform, "clubmoss", PrehistoricPlantBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+        TALL_TREE_FERN = registerBlock(platform, "tall_tree_fern", TallTreeFernBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+        WILLIAMSONIA = registerBlock(platform, "williamsonia", PrehistoricPlantBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+        ARCHAEFRUCTUS = registerBlock(platform, "archaefructus", PrehistoricWaterPlantBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.DESTROY));
+        ZAMITES = registerBlock(platform, "zamites", PrehistoricPlantBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+        COOKSONIA_CARPET = registerBlock(platform, "cooksonia_carpet", PrehistoricCarpetBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
     }
 
     private static Supplier<Block> registerBlock(Platform platform, String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {

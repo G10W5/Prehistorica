@@ -108,4 +108,4 @@ Grows **Ancient Spore Dishes** into prehistoric tree saplings and extinct ferns.
 **Recipe:** `3 Glass + 4 Iron Ingots + 1 Nutrient Paste + 1 Redstone Dust`
 
 - Accepts **Biotech Fuel** (`800t`), **Nutrient Paste** (`600t`), **Bone Meal** (`360t`), or **Coal/Charcoal** (`300t`).
-- See **[Paleobotany & Flora](Paleobotany)** for all 6 revivable species.
+- See **[Paleobotany & Flora](Paleobotany)** for all 11 revivable species.

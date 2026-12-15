@@ -60,14 +60,19 @@ public final class PrehistoricaCreativeSections {
         machines.add(new ItemStack(ModItems.INCUBATOR.get()));
         machines.add(new ItemStack(ModItems.BOTANICAL_CULTIVATOR.get()));
         machines.add(new ItemStack(ModItems.FEEDING_TROUGH.get()));
-        machines.add(new ItemStack(ModItems.ELECTRIC_FENCE.get()));
+        machines.add(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()));
+        machines.add(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()));
+        machines.add(new ItemStack(ModItems.PARK_SECURITY_GATE.get()));
+        machines.add(new ItemStack(ModItems.SOLAR_GENERATOR.get()));
+        machines.add(new ItemStack(ModItems.COAL_GENERATOR.get()));
+        machines.add(new ItemStack(ModItems.POWER_BREAKER.get()));
         machines.add(new ItemStack(ModItems.REINFORCED_GLASS.get()));
         machines.add(new ItemStack(ModItems.AMBER_LANTERN.get()));
         machines.add(new ItemStack(ModItems.STRAW_NEST.get()));
         machines.add(new ItemStack(ModItems.PARK_WARNING_SIGN.get()));
         machines.add(new ItemStack(ModItems.DINO_WHISTLE.get()));
         machines.add(new ItemStack(ModItems.TRANQ_ARROW.get()));
-        sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.ELECTRIC_FENCE.get()), 0xFFD49838, machines));
+        sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()), 0xFFD49838, machines));
 
         // 2. Fossils & Lab Gear
         List<ItemStack> fossils = new ArrayList<>();
@@ -106,6 +111,11 @@ public final class PrehistoricaCreativeSections {
         flora.add(new ItemStack(ModItems.PREHISTORIC_FERN.get()));
         flora.add(new ItemStack(ModItems.HORSETAIL.get()));
         flora.add(new ItemStack(ModItems.CLUBMOSS.get()));
+        flora.add(new ItemStack(ModItems.TALL_TREE_FERN.get()));
+        flora.add(new ItemStack(ModItems.WILLIAMSONIA.get()));
+        flora.add(new ItemStack(ModItems.ARCHAEFRUCTUS.get()));
+        flora.add(new ItemStack(ModItems.ZAMITES.get()));
+        flora.add(new ItemStack(ModItems.COOKSONIA_CARPET.get()));
         for (PrehistoricFlora pf : PrehistoricFlora.all()) {
             flora.add(SporeDishItem.createStack(pf.id()));
         }

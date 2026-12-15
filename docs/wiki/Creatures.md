@@ -80,7 +80,8 @@ Every creature progresses through **3 stages**: **Hatchling → Juvenile → Adu
 - **Plants (Herbivores):** Wheat, Carrots, Apples, Leaves, Sweet Berries, Melons, Prehistoric Flora, and Nutrient Paste. Wild/enclosure herbivores actively graze on grass, harvest sweet berries, harvest & auto-replant mature crops, and **heal near revived prehistoric flora**.
 - **Meat (Carnivores):** Raw/Cooked Beef, Pork, Chicken, Mutton, Rabbit, and Nutrient Paste. Hungry carnivores will hunt smaller creatures and livestock.
 - **Fish (Piscivores):** Cod, Salmon, Tropical Fish, Kelp (aquatics), and Nutrient Paste.
-- **Feeding Trough:** Stock a **[Feeding Trough](Park-Building-and-Tools#feeding-trough)** inside any enclosure to keep nearby creatures automatically fed.
+- **Feeding Trough:** Place a **[Feeding Trough](Park-Building-and-Tools#feeding-trough)** *(2 blocks wide like a bed/double chest, holding `128` Plants + `128` Meat/Fish)* inside any enclosure to keep nearby creatures automatically fed.
+- **Smart Electric Fence Avoidance:** Land and flying dinosaurs actively detect wired **Electric Fence Poles** via their AI (`DinoAvoidElectricFenceGoal`), steering back inside enclosures instead of mindlessly charging energized strands.
 - **Hunger GameRule:** Hunger decay can be toggled with `/gamerule prehistorica:dino_hunger false`.
 
 ### Circadian Sleep Cycles

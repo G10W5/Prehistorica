@@ -12,6 +12,8 @@ import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
+import com.prehistorica.park.client.PowerNodeBlockEntityRenderer;
+import com.prehistorica.registry.ModBlockEntities;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.registry.ModMenus;
 import com.prehistorica.registry.ModParticles;
@@ -58,6 +60,10 @@ public final class PrehistoricaNeoForgeClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.ELECTRIC_FENCE_POLE.get(), PowerNodeBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
         event.registerEntityRenderer(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
         ModEntities.allSpecies().forEach((speciesId, entityType) ->

@@ -4,6 +4,7 @@ import com.prehistorica.Prehistorica;
 import com.prehistorica.item.DinoSpawnEggItem;
 import com.prehistorica.item.DinoWhistleItem;
 import com.prehistorica.item.DnaVialItem;
+import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.item.FieldJournalItem;
 import com.prehistorica.item.IncubatedEggItem;
@@ -16,6 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Collections;
@@ -39,8 +41,14 @@ public final class ModItems {
     public static Supplier<Item> BOTANICAL_CULTIVATOR;
     public static Supplier<Item> FEEDING_TROUGH;
 
-    // Park Builder Kit (v0.9.0)
-    public static Supplier<Item> ELECTRIC_FENCE;
+    // Park Builder Kit (v0.9.0 + v1.1.0)
+    public static Supplier<Item> ELECTRIC_FENCE; // Legacy hidden block
+    public static Supplier<Item> ELECTRIC_FENCE_POLE;
+    public static Supplier<Item> ELECTRIC_WIRE_SPOOL;
+    public static Supplier<Item> COAL_GENERATOR;
+    public static Supplier<Item> SOLAR_GENERATOR;
+    public static Supplier<Item> POWER_BREAKER;
+    public static Supplier<Item> PARK_SECURITY_GATE;
     public static Supplier<Item> REINFORCED_GLASS;
     public static Supplier<Item> AMBER_LANTERN;
     public static Supplier<Item> STRAW_NEST;
@@ -66,6 +74,11 @@ public final class ModItems {
     public static Supplier<Item> PREHISTORIC_FERN;
     public static Supplier<Item> HORSETAIL;
     public static Supplier<Item> CLUBMOSS;
+    public static Supplier<Item> TALL_TREE_FERN;
+    public static Supplier<Item> WILLIAMSONIA;
+    public static Supplier<Item> ARCHAEFRUCTUS;
+    public static Supplier<Item> ZAMITES;
+    public static Supplier<Item> COOKSONIA_CARPET;
 
     public static Supplier<Item> FIELD_JOURNAL;
     public static Supplier<Item> FOSSIL_BONES;
@@ -106,6 +119,11 @@ public final class ModItems {
         FEEDING_TROUGH = registerBlockItem(platform, "feeding_trough", ModBlocks.FEEDING_TROUGH);
 
         ELECTRIC_FENCE = registerBlockItem(platform, "electric_fence", ModBlocks.ELECTRIC_FENCE);
+        ELECTRIC_FENCE_POLE = registerBlockItem(platform, "electric_fence_pole", ModBlocks.ELECTRIC_FENCE_POLE);
+        COAL_GENERATOR = registerBlockItem(platform, "coal_generator", ModBlocks.COAL_GENERATOR);
+        SOLAR_GENERATOR = registerBlockItem(platform, "solar_generator", ModBlocks.SOLAR_GENERATOR);
+        POWER_BREAKER = registerBlockItem(platform, "power_breaker", ModBlocks.POWER_BREAKER);
+        PARK_SECURITY_GATE = registerBlockItem(platform, "park_security_gate", ModBlocks.PARK_SECURITY_GATE);
         REINFORCED_GLASS = registerBlockItem(platform, "reinforced_glass", ModBlocks.REINFORCED_GLASS);
         AMBER_LANTERN = registerBlockItem(platform, "amber_lantern", ModBlocks.AMBER_LANTERN);
         STRAW_NEST = registerBlockItem(platform, "straw_nest", ModBlocks.STRAW_NEST);
@@ -129,9 +147,17 @@ public final class ModItems {
         PREHISTORIC_FERN = registerBlockItem(platform, "prehistoric_fern", ModBlocks.PREHISTORIC_FERN);
         HORSETAIL = registerBlockItem(platform, "horsetail", ModBlocks.HORSETAIL);
         CLUBMOSS = registerBlockItem(platform, "clubmoss", ModBlocks.CLUBMOSS);
+        TALL_TREE_FERN = registerBlockItem(platform, "tall_tree_fern", ModBlocks.TALL_TREE_FERN);
+        WILLIAMSONIA = registerBlockItem(platform, "williamsonia", ModBlocks.WILLIAMSONIA);
+        ARCHAEFRUCTUS = platform.register(Registries.ITEM, "archaefructus", () ->
+                new PlaceOnWaterBlockItem(ModBlocks.ARCHAEFRUCTUS.get(),
+                        new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Prehistorica.id("archaefructus"))).useBlockDescriptionPrefix()));
+        ZAMITES = registerBlockItem(platform, "zamites", ModBlocks.ZAMITES);
+        COOKSONIA_CARPET = registerBlockItem(platform, "cooksonia_carpet", ModBlocks.COOKSONIA_CARPET);
 
         FIELD_JOURNAL = registerItem(platform, "field_journal", FieldJournalItem::new, new Item.Properties().stacksTo(1));
         DINO_WHISTLE = registerItem(platform, "dino_whistle", DinoWhistleItem::new, new Item.Properties().stacksTo(1));
+        ELECTRIC_WIRE_SPOOL = registerItem(platform, "electric_wire_spool", ElectricWireSpoolItem::new, new Item.Properties().stacksTo(1).durability(16));
         FOSSIL_BONES = registerItem(platform, "fossil_bones", Item::new, new Item.Properties());
         PLANT_FOSSIL = registerItem(platform, "plant_fossil", Item::new, new Item.Properties());
         SEDIMENT_SAMPLE = registerItem(platform, "sediment_sample", Item::new, new Item.Properties());

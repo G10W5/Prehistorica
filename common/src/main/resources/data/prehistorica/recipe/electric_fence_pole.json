@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "YIR",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "Y": "minecraft:yellow_dye",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "prehistorica:electric_fence_pole",
+    "count": 4
+  }
+}

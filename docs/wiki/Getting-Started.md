@@ -10,7 +10,7 @@ Prehistorica ships as a **single universal `.jar`** that runs natively on both *
 - **Required on Fabric only:** [Fabric API](https://modrinth.com/mod/fabric-api)
 
 ### Steps
-1. Download `prehistorica-1.0.0-fabric-neoforge.jar` from [Releases](https://github.com/G10W5/Prehistorica/releases/tag/v1.0.0).
+1. Download `prehistorica-1.1.0-fabric-neoforge.jar` from [Releases](https://github.com/G10W5/Prehistorica/releases/tag/v1.1.0).
 2. Drop it into your Minecraft `mods/` folder alongside **GeckoLib** (and **Fabric API** if using Fabric).
 3. Launch the game and load into any world.
 

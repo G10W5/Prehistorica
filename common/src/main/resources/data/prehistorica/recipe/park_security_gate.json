@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BYB",
+    "IBI",
+    "IBI"
+  ],
+  "key": {
+    "B": "minecraft:iron_bars",
+    "Y": "minecraft:yellow_dye",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "prehistorica:park_security_gate",
+    "count": 2
+  }
+}

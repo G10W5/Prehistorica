@@ -10,6 +10,11 @@
     "prehistorica:botanical_cultivator",
     "prehistorica:electric_fence",
     "prehistorica:amber_lantern",
-    "prehistorica:park_warning_sign"
+    "prehistorica:park_warning_sign",
+    "prehistorica:electric_fence_pole",
+    "prehistorica:coal_generator",
+    "prehistorica:solar_generator",
+    "prehistorica:power_breaker",
+    "prehistorica:park_security_gate"
   ]
 }
