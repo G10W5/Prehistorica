@@ -19,7 +19,6 @@ import com.prehistorica.park.AmberLanternBlock;
 import com.prehistorica.park.CoalGeneratorBlock;
 import com.prehistorica.park.ElectricFenceBlock;
 import com.prehistorica.park.ElectricFencePoleBlock;
-import com.prehistorica.park.ParkGateFillerBlock;
 import com.prehistorica.park.ParkSecurityGateBlock;
 import com.prehistorica.park.ParkWarningSignBlock;
 import com.prehistorica.park.PowerBreakerBlock;
@@ -58,7 +57,6 @@ public final class ModBlocks {
     // Park Builder Kit (v0.9.0 + v1.1.0)
     public static Supplier<Block> ELECTRIC_FENCE; // Legacy hidden block
     public static Supplier<Block> ELECTRIC_FENCE_POLE;
-    public static Supplier<Block> PARK_GATE_FILLER;
     public static Supplier<Block> WOODEN_POWER_POLE;
     public static Supplier<Block> METAL_POWER_POLE;
     public static Supplier<Block> COAL_GENERATOR;
@@ -134,9 +132,6 @@ public final class ModBlocks {
         ELECTRIC_FENCE_POLE = registerBlock(platform, "electric_fence_pole", ElectricFencePoleBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.5f, 12.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion()
                         .lightLevel(state -> state.getValue(ElectricFencePoleBlock.POWERED) ? 9 : 0));
-        PARK_GATE_FILLER = registerBlock(platform, "park_gate_filler", ParkGateFillerBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.5f, 12.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion()
-                        .lightLevel(state -> state.getValue(ParkGateFillerBlock.POWERED) ? 9 : 0));
         WOODEN_POWER_POLE = registerBlock(platform, "wooden_power_pole", props -> new PowerRelayPoleBlock(7, false, props),
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f, 6.0f).sound(BlockSoundSets.WOOD).noOcclusion());
         METAL_POWER_POLE = registerBlock(platform, "metal_power_pole", props -> new PowerRelayPoleBlock(8, true, props),

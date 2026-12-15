@@ -392,6 +392,24 @@ public class FieldJournalScreen extends Screen {
                         null, Items.PAPER, null)
         ));
         itemEntries.add(Entry.crafted(
+                "Ranger Command Whistle",
+                new ItemStack(ModItems.DINO_WHISTLE.get()),
+                "Park ranger brass whistle! Right-click to call all your nearby imprinted dinosaurs (within 32 blocks) to Follow you, or Shift+Right-click to order them all to Stay!",
+                shaped3x3(new ItemStack(ModItems.DINO_WHISTLE.get()),
+                        null, Items.GOLD_INGOT, null,
+                        Items.GOLD_INGOT, ModItems.AMBER_CHUNK.get(), Items.GOLD_INGOT,
+                        null, Items.BONE, null)
+        ));
+        itemEntries.add(Entry.crafted(
+                "Tranquilizer Arrow",
+                new ItemStack(ModItems.TRANQ_ARROW.get()),
+                "Non-lethal sedative dart fired from any Bow or Crossbow! Knock out escaped dinosaurs safely for 60 seconds (1-4 darts depending on species size) to repair fences or heal them with a Vet Kit.",
+                shaped3x3(new ItemStack(ModItems.TRANQ_ARROW.get(), 4),
+                        null, Items.ARROW, null,
+                        Items.ARROW, ModItems.NUTRIENT_PASTE.get(), Items.ARROW,
+                        null, Items.SPIDER_EYE, null)
+        ));
+        itemEntries.add(Entry.crafted(
                 "Field Journal",
                 new ItemStack(ModItems.FIELD_JOURNAL.get()),
                 "Your interactive paleontologist's guide. Right-click a dino for a live Field Scan, or Shift+Right-click any Prehistorica machine to jump to its guide!",
@@ -404,7 +422,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Electric Fence Pole",
                 new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()),
-                "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Connect poles with an Electric Wire Spool (diagonals & slopes OK) for a 3D multi-strand containment barrier that smart dinosaurs actively avoid!",
+                "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Place beside a Park Security Gate to auto-merge into a seamless zero-gap connector (drops a regular pole when broken).",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get(), 4),
                         null, Items.IRON_INGOT, null,
                         Items.DYE.yellow(), Items.IRON_INGOT, Items.REDSTONE,
@@ -413,7 +431,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Electric Wire Spool",
                 new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
-                "Right-click any Pole, Power Relay Pole, Solar/Coal Generator, or Breaker to anchor a 1-cable preview (<=14m fence / <=24m relays). Blocks/walls prevent wiring through them. Switching items resets anchor; Shift+Right-click any node removes its wires.",
+                "Right-click any Pole, Power Relay Pole, Solar/Coal Generator, or Breaker to anchor a 1-cable preview (<=14m fence / <=24m relays). Solid walls block wiring. Switching items resets anchor; Shift+Right-click any node removes its wires.",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
                         Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT,
                         Items.REDSTONE, Items.IRON_INGOT, Items.REDSTONE,
@@ -422,19 +440,10 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Park Security Gate",
                 new ItemStack(ModItems.PARK_SECURITY_GATE.get()),
-                "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Right-click or power with Redstone to open and close both leaves together cleanly.",
+                "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Adjacent Electric Fence Poles automatically merge to bridge the gap seamlessly!",
                 shaped3x3(new ItemStack(ModItems.PARK_SECURITY_GATE.get(), 2),
                         Items.IRON_BARS, Items.DYE.yellow(), Items.IRON_BARS,
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
-                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
-        ));
-        parkEntries.add(Entry.crafted(
-                "Gate-Fence Connector",
-                new ItemStack(ModItems.PARK_GATE_FILLER.get()),
-                "Full-width structural steel pillar that snaps flush alongside Park Security Gates so electric fence wires meet gates with zero gap! Extendable to 6 blocks tall with top Amber Lamp support.",
-                shaped3x3(new ItemStack(ModItems.PARK_GATE_FILLER.get(), 4),
-                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
-                        Items.DYE.yellow(), Items.IRON_INGOT, Items.DYE.yellow(),
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
@@ -518,25 +527,6 @@ public class FieldJournalScreen extends Screen {
                         Items.IRON_INGOT, ModItems.FOSSIL_BONES.get(), Items.IRON_INGOT,
                         null, Items.IRON_INGOT, null)
         ));
-        parkEntries.add(Entry.crafted(
-                "Ranger Command Whistle",
-                new ItemStack(ModItems.DINO_WHISTLE.get()),
-                "Park ranger brass whistle! Right-click to call all your nearby imprinted dinosaurs (within 32 blocks) to Follow you, or Shift+Right-click to order them all to Stay!",
-                shaped3x3(new ItemStack(ModItems.DINO_WHISTLE.get()),
-                        null, Items.GOLD_INGOT, null,
-                        Items.GOLD_INGOT, ModItems.AMBER_CHUNK.get(), Items.GOLD_INGOT,
-                        null, Items.BONE, null)
-        ));
-        parkEntries.add(Entry.crafted(
-                "Tranquilizer Arrow",
-                new ItemStack(ModItems.TRANQ_ARROW.get()),
-                "Non-lethal sedative dart fired from any Bow or Crossbow! Knock out escaped dinosaurs safely for 60 seconds (1-4 darts depending on species size) to repair fences or heal them with a Vet Kit.",
-                shaped3x3(new ItemStack(ModItems.TRANQ_ARROW.get(), 4),
-                        null, Items.ARROW, null,
-                        Items.ARROW, ModItems.NUTRIENT_PASTE.get(), Items.ARROW,
-                        null, Items.SPIDER_EYE, null)
-        ));
-
         // --- Category 5: Prehistoric Flora (Paleobotany!) ---
         List<Entry> floraEntries = new ArrayList<>();
         for (PrehistoricFlora flora : PrehistoricFlora.all()) {
@@ -567,7 +557,7 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.FOSSIL_BENCH.get()), machineEntries);
         addCategory("Park Builder", "Fence poles, wires, generators & gates",
                 new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()), parkEntries);
-        addCategory("Genetics & Gear", "Vials, Petri dishes, eggs & kits",
+        addCategory("Genetics & Gear", "Vials, eggs, kits, whistle & tranq",
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
         addCategory("Prehistoric Flora", "Revived Jurassic trees & ferns",
                 new ItemStack(ModItems.GINKGO_SAPLING.get()), floraEntries);
@@ -861,10 +851,6 @@ public class FieldJournalScreen extends Screen {
         appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer (100% DNA) -> Incubator.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "3. Hatch Incubated Eggs in-world (10s) or in a Straw Nest (5s)! Aquatic eggs must be placed in water.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "4. Build exhibits with Fence Poles, Wire Spools, Security Gates & Hybrid Solar/Coal Generators! (Right-click anytime to go back.)", PAGE_W - 6, COL_INK);
-        introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
-        appendWrapped(introLines, "GameRules (/gamerule):", PAGE_W - 6, COL_ACCENT);
-        appendWrapped(introLines, "- prehistorica:natural_dino_spawning (default false)", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "- prehistorica:dino_hunger (default true)", PAGE_W - 6, COL_INK);
 
         leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 44, leftScroll);
 
@@ -1431,7 +1417,7 @@ public class FieldJournalScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             double mx = event.x();
             double my = event.y();
             for (ClickZone zone : clickZones) {
@@ -1440,7 +1426,7 @@ public class FieldJournalScreen extends Screen {
                     return true;
                 }
             }
-        } else if (event.button() == 1) {
+        } else if (event.isRightMouse()) {
             // Right-click anywhere inside the Field Journal flips cleanly back to the previous page!
             if (navigateBack()) {
                 return true;

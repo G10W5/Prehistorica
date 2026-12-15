@@ -214,8 +214,15 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
             for (int i = 0; i < height; i++) {
                 BlockPos segPos = basePos.above(i);
                 if (!segPos.equals(pos) && level.getBlockState(segPos).is(this)) {
-                    level.setBlock(segPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.setBlock(segPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                 }
+            }
+
+            BlockPos aboveTop = basePos.above(height);
+            BlockState topNeighbor = level.getBlockState(aboveTop);
+            if (topNeighbor.getBlock() instanceof AmberLanternBlock
+                    && topNeighbor.getValue(AmberLanternBlock.MOUNT) == AmberLanternBlock.LampMount.POLE) {
+                level.setBlock(aboveTop, topNeighbor.setValue(AmberLanternBlock.MOUNT, AmberLanternBlock.LampMount.FLOOR), Block.UPDATE_CLIENTS);
             }
 
             if (!creative) {
@@ -314,15 +321,6 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level instanceof ServerLevel serverLevel) {
-            BlockPos basePos = findBasePos(level, pos);
-            player.sendOverlayMessage(Component.literal(ParkPowerGrid.describeGrid(serverLevel, basePos)));
-        }
-        return InteractionResult.SUCCESS;
     }
 
     @Override

@@ -48,7 +48,7 @@ public final class ModBlockEntities {
                 () -> platform.createBlockEntityType(FeedingTroughBlockEntity::new, ModBlocks.FEEDING_TROUGH.get()));
         ELECTRIC_FENCE_POLE = platform.register(Registries.BLOCK_ENTITY_TYPE, "electric_fence_pole",
                 () -> platform.createBlockEntityType(ElectricFencePoleBlockEntity::new,
-                        ModBlocks.ELECTRIC_FENCE_POLE.get(), ModBlocks.PARK_GATE_FILLER.get()));
+                        ModBlocks.ELECTRIC_FENCE_POLE.get()));
         POWER_RELAY_POLE = platform.register(Registries.BLOCK_ENTITY_TYPE, "power_relay_pole",
                 () -> platform.createBlockEntityType(PowerRelayPoleBlockEntity::new,
                         ModBlocks.WOODEN_POWER_POLE.get(), ModBlocks.METAL_POWER_POLE.get()));

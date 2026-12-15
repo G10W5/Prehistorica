@@ -63,8 +63,8 @@ public abstract class CreativeModeInventoryScreenMixin
         this.menu.scrollTo(this.scrollOffs);
     }
 
-    @Inject(method = "selectTab", at = @At("TAIL"))
-    private void prehistorica$onSelectTab(CreativeModeTab tab, CallbackInfo ci) {
+    @Inject(method = "showTab", at = @At("TAIL"))
+    private void prehistorica$onShowTab(CreativeModeTab tab, CallbackInfo ci) {
         if (PrehistoricaCreativeSections.isPrehistoricaTab(tab)) {
             this.scrollOffs = 0.0f;
             prehistorica$applySectionedLayout();

@@ -213,7 +213,7 @@ public class FeedingTroughBlock extends BaseEntityBlock {
                 BlockPos leftPos = pos.relative(state.getValue(FACING).getCounterClockWise());
                 BlockState leftState = level.getBlockState(leftPos);
                 if (leftState.is(this) && leftState.getValue(PART) == TroughPart.LEFT) {
-                    level.setBlock(leftPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.setBlock(leftPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                     level.levelEvent(player, 2001, leftPos, Block.getId(leftState));
                 }
             }

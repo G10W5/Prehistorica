@@ -28,7 +28,9 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -48,6 +50,7 @@ import org.jetbrains.annotations.Nullable;
  * Slim industrial Electric Fence Pole:
  *   - Places 3 blocks tall automatically (BASE, MIDDLE, TOP)
  *   - Right-click with another Electric Fence Pole to extend taller (up to 6 blocks high!)
+ *   - Automatically merges into a zero-gap Gate-Fence Connector when adjacent to a Park Security Gate
  *   - Right-click TOP with Amber Enclosure Lamp to mount a pole-top enclosure floodlight
  *   - Connect poles (including diagonals & slopes) with the Electric Wire Spool
  */
@@ -57,11 +60,20 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
 
     public static final EnumProperty<PolePart> PART = EnumProperty.create("part", PolePart.class);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final EnumProperty<GateAxis> GATE_AXIS = EnumProperty.create("gate_axis", GateAxis.class);
 
     private static final VoxelShape SHAPE_SHAFT = Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
     private static final VoxelShape SHAPE_BASE = Shapes.or(
             Block.box(4.5, 0.0, 4.5, 11.5, 2.0, 11.5),
             SHAPE_SHAFT
+    );
+    private static final VoxelShape SHAPE_GATE_EW = Shapes.or(
+            Block.box(0.0, 0.0, 6.5, 16.0, 16.0, 9.5),
+            Block.box(5.5, 0.0, 5.5, 10.5, 16.0, 10.5)
+    );
+    private static final VoxelShape SHAPE_GATE_NS = Shapes.or(
+            Block.box(6.5, 0.0, 0.0, 9.5, 16.0, 16.0),
+            Block.box(5.5, 0.0, 5.5, 10.5, 16.0, 10.5)
     );
 
     public enum PolePart implements StringRepresentable {
@@ -81,11 +93,29 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         }
     }
 
+    public enum GateAxis implements StringRepresentable {
+        NONE("none"),
+        EW("ew"),
+        NS("ns");
+
+        private final String serialized;
+
+        GateAxis(String serialized) {
+            this.serialized = serialized;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return serialized;
+        }
+    }
+
     public ElectricFencePoleBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(PART, PolePart.BASE)
-                .setValue(POWERED, false));
+                .setValue(POWERED, false)
+                .setValue(GATE_AXIS, GateAxis.NONE));
     }
 
     @Override
@@ -95,12 +125,19 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        GateAxis gateAxis = state.getValue(GATE_AXIS);
+        if (gateAxis == GateAxis.EW) {
+            return SHAPE_GATE_EW;
+        }
+        if (gateAxis == GateAxis.NS) {
+            return SHAPE_GATE_NS;
+        }
         return state.getValue(PART) == PolePart.BASE ? SHAPE_BASE : SHAPE_SHAFT;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART, POWERED);
+        builder.add(PART, POWERED, GATE_AXIS);
     }
 
     /** Walks down any pole segment to find its BASE block position. */
@@ -138,6 +175,74 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         return Math.max(1, h);
     }
 
+    public static GateAxis detectGateAxis(LevelReader level, BlockPos basePos, int height) {
+        return detectGateAxisIgnoring(level, basePos, height, null);
+    }
+
+    private static GateAxis detectGateAxisIgnoring(LevelReader level, BlockPos basePos, int height, @Nullable BlockPos ignoredGateBase) {
+        for (int i = 0; i < height; i++) {
+            BlockPos seg = basePos.above(i);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos adj = seg.relative(side);
+                if (ignoredGateBase != null
+                        && adj.getX() == ignoredGateBase.getX()
+                        && adj.getZ() == ignoredGateBase.getZ()
+                        && adj.getY() >= ignoredGateBase.getY()
+                        && adj.getY() < ignoredGateBase.getY() + 3) {
+                    continue;
+                }
+                BlockState neighbor = level.getBlockState(adj);
+                if (neighbor.getBlock() instanceof ParkSecurityGateBlock) {
+                    Direction gateFacing = neighbor.getValue(ParkSecurityGateBlock.FACING);
+                    if (side.getAxis() != gateFacing.getAxis()) {
+                        return (gateFacing == Direction.NORTH || gateFacing == Direction.SOUTH)
+                                ? GateAxis.EW
+                                : GateAxis.NS;
+                    }
+                }
+            }
+        }
+        return GateAxis.NONE;
+    }
+
+    public static void syncGateAxis(Level level, BlockPos basePos) {
+        syncGateAxis(level, basePos, null);
+    }
+
+    public static void syncGateAxis(Level level, BlockPos basePos, @Nullable BlockPos ignoredGateBase) {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        if (!(level.getBlockState(basePos).getBlock() instanceof ElectricFencePoleBlock)) {
+            return;
+        }
+        int height = measurePoleHeight(level, basePos);
+        GateAxis desired = detectGateAxisIgnoring(level, basePos, height, ignoredGateBase);
+        for (int i = 0; i < height; i++) {
+            BlockPos p = basePos.above(i);
+            BlockState st = level.getBlockState(p);
+            if (st.getBlock() instanceof ElectricFencePoleBlock && st.getValue(GATE_AXIS) != desired) {
+                level.setBlock(p, st.setValue(GATE_AXIS, desired), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+    }
+
+    public static void syncAdjacentPoles(Level level, BlockPos gateBasePos, boolean removingGate) {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        BlockPos ignored = removingGate ? gateBasePos : null;
+        for (int i = 0; i < 3; i++) {
+            BlockPos gateSeg = gateBasePos.above(i);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos adj = gateSeg.relative(side);
+                if (level.getBlockState(adj).getBlock() instanceof ElectricFencePoleBlock) {
+                    syncGateAxis(level, findBasePos(level, adj), ignored);
+                }
+            }
+        }
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -152,7 +257,11 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
                 return null;
             }
         }
-        return this.defaultBlockState().setValue(PART, PolePart.BASE).setValue(POWERED, false);
+        GateAxis gateAxis = detectGateAxis(level, pos, DEFAULT_HEIGHT);
+        return this.defaultBlockState()
+                .setValue(PART, PolePart.BASE)
+                .setValue(POWERED, false)
+                .setValue(GATE_AXIS, gateAxis);
     }
 
     protected BlockState segmentState(BlockState referenceState, PolePart part, boolean powered) {
@@ -165,6 +274,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         if (!level.isClientSide() && state.getValue(PART) == PolePart.BASE) {
             level.setBlock(pos.above(1), segmentState(state, PolePart.MIDDLE, false), Block.UPDATE_ALL);
             level.setBlock(pos.above(2), segmentState(state, PolePart.TOP, false), Block.UPDATE_ALL);
+            syncGateAxis(level, pos);
             if (level.getBlockEntity(pos) instanceof ElectricFencePoleBlockEntity pole) {
                 pole.setPoleHeight(DEFAULT_HEIGHT);
                 if (level instanceof ServerLevel sl) {
@@ -178,8 +288,27 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
         if (level instanceof ServerLevel serverLevel) {
             BlockPos basePos = findBasePos(level, pos);
+            syncGateAxis(serverLevel, basePos);
             ParkPowerGrid.recompute(serverLevel, basePos);
         }
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        if (rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90) {
+            GateAxis axis = state.getValue(GATE_AXIS);
+            if (axis == GateAxis.EW) {
+                return state.setValue(GATE_AXIS, GateAxis.NS);
+            } else if (axis == GateAxis.NS) {
+                return state.setValue(GATE_AXIS, GateAxis.EW);
+            }
+        }
+        return state;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state;
     }
 
     @Override
@@ -219,12 +348,19 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
             PolePart brokenPart = state.getValue(PART);
             int extra = Math.max(0, height - DEFAULT_HEIGHT);
 
-            // Clear all other pole segments cleanly without chain-drop spam
+            // Clear all other pole segments cleanly without triggering neighbor shape drops in Creative
             for (int i = 0; i < height; i++) {
                 BlockPos segPos = basePos.above(i);
                 if (!segPos.equals(pos) && level.getBlockState(segPos).is(this)) {
-                    level.setBlock(segPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.setBlock(segPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                 }
+            }
+
+            BlockPos aboveTop = basePos.above(height);
+            BlockState topNeighbor = level.getBlockState(aboveTop);
+            if (topNeighbor.getBlock() instanceof AmberLanternBlock
+                    && topNeighbor.getValue(AmberLanternBlock.MOUNT) == AmberLanternBlock.LampMount.POLE) {
+                level.setBlock(aboveTop, topNeighbor.setValue(AmberLanternBlock.MOUNT, AmberLanternBlock.LampMount.FLOOR), Block.UPDATE_CLIENTS);
             }
 
             if (!creative) {
@@ -270,6 +406,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
                 boolean powered = state.getValue(POWERED);
                 level.setBlock(oldTop, segmentState(state, PolePart.MIDDLE, powered), Block.UPDATE_ALL);
                 level.setBlock(newTop, segmentState(state, PolePart.TOP, powered), Block.UPDATE_ALL);
+                syncGateAxis(level, basePos);
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
@@ -326,15 +463,6 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level instanceof ServerLevel serverLevel) {
-            BlockPos basePos = findBasePos(level, pos);
-            player.sendOverlayMessage(Component.literal(ParkPowerGrid.describeGrid(serverLevel, basePos)));
-        }
-        return InteractionResult.SUCCESS;
     }
 
     @Nullable
