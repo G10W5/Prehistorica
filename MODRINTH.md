@@ -3,7 +3,7 @@
 ![Prehistorica](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_hero.png)
 
 **Dig fossils. Splice DNA. Hatch prehistoric creatures & build your park.**  
-*One universal JAR for **Fabric & NeoForge** (`MC 26.4`, plus companion `26.1.2 – 26.3` download) · Requires **GeckoLib 5.6+ (`26.4`) / 5.5.3+ (`26.1–26.3`)***
+*One universal JAR for **Fabric & NeoForge** (`MC 26.4` & `26.1.2 – 26.3`) · Requires **GeckoLib***
 
 ---
 
@@ -41,7 +41,7 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Field Journal & Sleeping Dinosaurs](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/journal_sleep.png)
 
-**Dinosaurs, pterosaurs, marine reptiles, ancient fish & extinct plants** — each with 4 natural color morphs, growth stages, imprinting, breeding, circadian sleep cycles, foraging, aggressive & territorial mob hunting with kill feasting, and an in-game **Field Journal**.
+**Prehistoric creatures & extinct flora** — 4 color morphs each, growth stages, imprinting, breeding, sleeping, hunting, and an in-game **Field Journal**.
 
 <details>
 <summary><strong>Full Species & Flora List</strong></summary>
@@ -62,11 +62,11 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Park Tools, Eggs & Tranquilizer Arrow](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park_tools.png)
 
-Contain your exhibits with **3–6 block Electric Fence Poles**, **Park Gate Fillers**, diagonal **Electric Wire Spools** *(single-cable preview, Shift+Right-click disconnect & wall collision!)*, **Park Security Gates**, **Wooden & Metal Power Relay Poles**, **Hybrid Solar + Coal Generators** *(with brushed-steel Coal Console UI)*, slim wall-mounted **Power Breakers**, triple-mount **Amber Lamps**, **2-Wide Feeding Troughs**, **Tranquilizer Arrows**, **Vet Kits**, and the **Ranger Whistle**.
+Contain exhibits with **Electric Fence Poles**, **Wire Spools**, **Security Gates**, **Solar & Coal Power**, **Amber Lamps**, **Feeding Troughs**, **Tranquilizer Arrows**, and the **Ranger Whistle**.
 
 ---
 
 **GameRules:** `/gamerule prehistorica:natural_dino_spawning` *(default `false`)* · `/gamerule prehistorica:dino_hunger` *(default `true`)*  
-**Requires:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6+` on MC `26.4` / `5.5.3+` on MC `26.1.2–26.3` *(+ [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric)*
+**Requires:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6+` (`26.4`) / `5.5.3+` (`26.1–26.3`) *(+ [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric)*
 
 </div>
