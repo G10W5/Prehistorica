@@ -11,7 +11,7 @@
 [![GeckoLib](https://img.shields.io/badge/Requires-GeckoLib%205.5.3%2B%20%2F%205.6%2B-3a86ff?style=for-the-badge)](https://modrinth.com/mod/geckolib)
 [![Latest Release](https://img.shields.io/badge/Release-v1.1.0-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases/tag/v1.1.0)
 
-[Download MC 26.4 JAR](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.1.0-fabric-neoforge.jar) · [Download MC 26.1.2–26.3 JAR](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.1.0-mc26.1.2-26.3-fabric-neoforge.jar) · [Wiki](https://github.com/G10W5/Prehistorica/wiki) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
+[Download MC 26.4-26.4.1 JAR](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.1.0-fabric-neoforge.jar) · [Download MC 26.1.2–26.3 JAR](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.1.0-mc26.1.2-26.3-fabric-neoforge.jar) · [Wiki](https://github.com/G10W5/Prehistorica/wiki) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
 
 </div>
 
