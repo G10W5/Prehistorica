@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class BioSplicerBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<BioSplicerBlock> CODEC = simpleCodec(BioSplicerBlock::new);
 
     public BioSplicerBlock(Properties properties) {
         super(properties);
@@ -20,7 +19,7 @@ public class BioSplicerBlock extends AbstractPrehistoricaMachineBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Nullable

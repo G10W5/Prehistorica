@@ -19,7 +19,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Bonemealing spreads new shoots onto nearby grass/dirt/moss blocks!
  */
 public class PrehistoricPlantBlock extends VegetationBlock implements BonemealableBlock {
-    public static final MapCodec<PrehistoricPlantBlock> CODEC = simpleCodec(PrehistoricPlantBlock::new);
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
 
     public PrehistoricPlantBlock(Properties properties) {
@@ -28,7 +27,7 @@ public class PrehistoricPlantBlock extends VegetationBlock implements Bonemealab
 
     @Override
     protected MapCodec<? extends VegetationBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

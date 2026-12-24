@@ -45,7 +45,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Right-click or Redstone toggles all 3 segments + paired gate leaf together cleanly
  */
 public class ParkSecurityGateBlock extends Block {
-    public static final MapCodec<ParkSecurityGateBlock> CODEC = simpleCodec(ParkSecurityGateBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<GatePart> PART = EnumProperty.create("part", GatePart.class);
     public static final EnumProperty<DoorHingeSide> HINGE = BlockStateProperties.DOOR_HINGE;
@@ -89,7 +88,7 @@ public class ParkSecurityGateBlock extends Block {
 
     @Override
     protected MapCodec<? extends Block> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

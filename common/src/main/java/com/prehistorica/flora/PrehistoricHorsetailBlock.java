@@ -25,7 +25,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * and it grows naturally up to 4 blocks tall along riverbanks & enclosure ponds.
  */
 public class PrehistoricHorsetailBlock extends Block implements BonemealableBlock {
-    public static final MapCodec<PrehistoricHorsetailBlock> CODEC = simpleCodec(PrehistoricHorsetailBlock::new);
     public static final int MAX_HEIGHT = 4;
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
@@ -35,7 +34,7 @@ public class PrehistoricHorsetailBlock extends Block implements BonemealableBloc
 
     @Override
     protected MapCodec<? extends Block> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

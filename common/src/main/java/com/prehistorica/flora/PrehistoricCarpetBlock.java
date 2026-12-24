@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * Low walkable prehistoric groundcover moss carpet (Cooksonia) with tiny forked spore tips.
  */
 public class PrehistoricCarpetBlock extends CarpetBlock implements BonemealableBlock {
-    public static final MapCodec<PrehistoricCarpetBlock> CODEC = simpleCodec(PrehistoricCarpetBlock::new);
 
     public PrehistoricCarpetBlock(Properties properties) {
         super(properties);
@@ -23,7 +22,7 @@ public class PrehistoricCarpetBlock extends CarpetBlock implements BonemealableB
 
     @Override
     public MapCodec<? extends CarpetBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

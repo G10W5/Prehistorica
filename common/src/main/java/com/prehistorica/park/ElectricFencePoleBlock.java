@@ -53,7 +53,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Connect poles (including diagonals & slopes) with the Electric Wire Spool
  */
 public class ElectricFencePoleBlock extends BaseEntityBlock {
-    public static final MapCodec<ElectricFencePoleBlock> CODEC = simpleCodec(ElectricFencePoleBlock::new);
     public static final int DEFAULT_HEIGHT = 3;
     public static final int MAX_HEIGHT = 6;
 
@@ -92,7 +91,7 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

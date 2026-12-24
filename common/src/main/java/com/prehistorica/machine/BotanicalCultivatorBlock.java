@@ -21,7 +21,6 @@ import org.jetbrains.annotations.Nullable;
  * displaying a visible 3D sprouting specimen inside its illuminated glass dome!
  */
 public class BotanicalCultivatorBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<BotanicalCultivatorBlock> CODEC = simpleCodec(BotanicalCultivatorBlock::new);
     public static final BooleanProperty HAS_PLANT = BooleanProperty.create("has_plant");
 
     public BotanicalCultivatorBlock(Properties properties) {
@@ -34,7 +33,7 @@ public class BotanicalCultivatorBlock extends AbstractPrehistoricaMachineBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

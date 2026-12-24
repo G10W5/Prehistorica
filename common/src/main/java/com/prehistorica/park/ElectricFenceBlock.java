@@ -42,7 +42,6 @@ import org.jetbrains.annotations.Nullable;
  *     (non-lethal so it never kills your prized dinosaurs!).
  */
 public class ElectricFenceBlock extends CrossCollisionBlock {
-    public static final MapCodec<ElectricFenceBlock> CODEC = simpleCodec(ElectricFenceBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final IntegerProperty CHARGE = IntegerProperty.create("charge", 0, 15);
 
@@ -60,7 +59,7 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
 
     @Override
     protected MapCodec<? extends CrossCollisionBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     public boolean connectsTo(BlockState state, boolean isSideSolid, Direction direction) {

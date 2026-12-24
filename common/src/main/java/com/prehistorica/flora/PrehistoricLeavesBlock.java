@@ -9,7 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 
 public class PrehistoricLeavesBlock extends LeavesBlock {
-    public static final MapCodec<PrehistoricLeavesBlock> CODEC = simpleCodec(PrehistoricLeavesBlock::new);
 
     public PrehistoricLeavesBlock(Properties properties) {
         super(0.02f, properties);
@@ -17,7 +16,7 @@ public class PrehistoricLeavesBlock extends LeavesBlock {
 
     @Override
     public MapCodec<? extends LeavesBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

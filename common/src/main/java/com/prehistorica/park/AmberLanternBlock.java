@@ -25,7 +25,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Supports ground standing, snapping atop Electric/Relay Poles, or mounting cleanly onto vertical walls!
  */
 public class AmberLanternBlock extends Block {
-    public static final MapCodec<AmberLanternBlock> CODEC = simpleCodec(AmberLanternBlock::new);
 
     public enum LampMount implements StringRepresentable {
         FLOOR("floor"),
@@ -63,7 +62,7 @@ public class AmberLanternBlock extends Block {
 
     @Override
     protected MapCodec<? extends Block> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

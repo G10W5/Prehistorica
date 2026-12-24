@@ -44,7 +44,6 @@ import org.jetbrains.annotations.Nullable;
  * and seamlessly fires up at night or during thunderstorms!
  */
 public class CoalGeneratorBlock extends BaseEntityBlock {
-    public static final MapCodec<CoalGeneratorBlock> CODEC = simpleCodec(CoalGeneratorBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<GeneratorStatus> STATUS = EnumProperty.create("status", GeneratorStatus.class);
 
@@ -74,7 +73,7 @@ public class CoalGeneratorBlock extends BaseEntityBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

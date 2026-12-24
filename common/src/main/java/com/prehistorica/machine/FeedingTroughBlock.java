@@ -46,7 +46,6 @@ import org.jetbrains.annotations.Nullable;
  * in the direction of facing.getClockWise() and mirrors content state & interactions to the master block.
  */
 public class FeedingTroughBlock extends BaseEntityBlock {
-    public static final MapCodec<FeedingTroughBlock> CODEC = simpleCodec(FeedingTroughBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<TroughContent> CONTENT = EnumProperty.create("content", TroughContent.class);
     public static final EnumProperty<TroughPart> PART = EnumProperty.create("part", TroughPart.class);
@@ -112,7 +111,7 @@ public class FeedingTroughBlock extends BaseEntityBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

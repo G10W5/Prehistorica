@@ -51,11 +51,6 @@ import org.jetbrains.annotations.Nullable;
  *   - Overhead relay wires do NOT glow/shock and let keepers & dinosaurs pass freely underneath.
  */
 public class PowerRelayPoleBlock extends BaseEntityBlock {
-    public static final MapCodec<PowerRelayPoleBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.INT.fieldOf("max_height").forGetter(b -> b.maxHeight),
-            Codec.BOOL.fieldOf("metal").forGetter(b -> b.metal),
-            propertiesCodec()
-    ).apply(instance, PowerRelayPoleBlock::new));
 
     public static final int DEFAULT_HEIGHT = 4;
     public static final int ABS_MAX_HEIGHT = 8;
@@ -91,7 +86,7 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

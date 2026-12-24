@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class FossilBenchBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<FossilBenchBlock> CODEC = simpleCodec(FossilBenchBlock::new);
 
     public FossilBenchBlock(Properties properties) {
         super(properties);
@@ -20,7 +19,7 @@ public class FossilBenchBlock extends AbstractPrehistoricaMachineBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Nullable

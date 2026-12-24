@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jetbrains.annotations.Nullable;
 
 public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<IncubatorBlock> CODEC = simpleCodec(IncubatorBlock::new);
     public static final BooleanProperty HAS_EGG = BooleanProperty.create("has_egg");
 
     public IncubatorBlock(Properties properties) {
@@ -30,7 +29,7 @@ public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

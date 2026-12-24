@@ -7,7 +7,6 @@ import net.minecraft.world.level.block.TransparentBlock;
  * Blast-proof steel-framed Jurassic observation glass for dinosaur viewing galleries.
  */
 public class ReinforcedGlassBlock extends TransparentBlock {
-    public static final MapCodec<ReinforcedGlassBlock> CODEC = simpleCodec(ReinforcedGlassBlock::new);
 
     public ReinforcedGlassBlock(Properties properties) {
         super(properties);
@@ -15,6 +14,6 @@ public class ReinforcedGlassBlock extends TransparentBlock {
 
     @Override
     protected MapCodec<? extends TransparentBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 }

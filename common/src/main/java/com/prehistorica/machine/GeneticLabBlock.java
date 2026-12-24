@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class GeneticLabBlock extends AbstractPrehistoricaMachineBlock {
-    public static final MapCodec<GeneticLabBlock> CODEC = simpleCodec(GeneticLabBlock::new);
 
     public GeneticLabBlock(Properties properties) {
         super(properties);
@@ -20,7 +19,7 @@ public class GeneticLabBlock extends AbstractPrehistoricaMachineBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Nullable

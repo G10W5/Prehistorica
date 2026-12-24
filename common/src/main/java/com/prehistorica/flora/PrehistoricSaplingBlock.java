@@ -29,10 +29,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *   - "cycad":     Stout armored tropical palm trunk crowned with arching radiating fronds
  */
 public class PrehistoricSaplingBlock extends VegetationBlock implements BonemealableBlock {
-    public static final MapCodec<PrehistoricSaplingBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.STRING.fieldOf("tree_kind").forGetter(b -> b.treeKind),
-            propertiesCodec()
-    ).apply(instance, PrehistoricSaplingBlock::new));
 
     public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
@@ -47,7 +43,7 @@ public class PrehistoricSaplingBlock extends VegetationBlock implements Bonemeal
 
     @Override
     protected MapCodec<? extends VegetationBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

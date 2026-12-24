@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * Two-block tall Dicksonia tree fern for multi-layered Jurassic fern understory.
  */
 public class TallTreeFernBlock extends DoublePlantBlock implements BonemealableBlock {
-    public static final MapCodec<TallTreeFernBlock> CODEC = simpleCodec(TallTreeFernBlock::new);
 
     public TallTreeFernBlock(Properties properties) {
         super(properties);
@@ -23,7 +22,7 @@ public class TallTreeFernBlock extends DoublePlantBlock implements BonemealableB
 
     @Override
     public MapCodec<? extends DoublePlantBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

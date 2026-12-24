@@ -22,7 +22,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Place directly onto water surfaces via PlaceOnWaterBlockItem; supports walking & bonemeal spreading.
  */
 public class PrehistoricWaterPlantBlock extends VegetationBlock implements BonemealableBlock {
-    public static final MapCodec<PrehistoricWaterPlantBlock> CODEC = simpleCodec(PrehistoricWaterPlantBlock::new);
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 2.5, 15.0);
 
     public PrehistoricWaterPlantBlock(Properties properties) {
@@ -31,7 +30,7 @@ public class PrehistoricWaterPlantBlock extends VegetationBlock implements Bonem
 
     @Override
     protected MapCodec<? extends VegetationBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override

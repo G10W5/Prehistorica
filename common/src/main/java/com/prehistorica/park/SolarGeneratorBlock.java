@@ -44,7 +44,6 @@ import org.jetbrains.annotations.Nullable;
  * on automatic zero-fuel STANDBY until nightfall or storms!
  */
 public class SolarGeneratorBlock extends BaseEntityBlock {
-    public static final MapCodec<SolarGeneratorBlock> CODEC = simpleCodec(SolarGeneratorBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
@@ -63,7 +62,7 @@ public class SolarGeneratorBlock extends BaseEntityBlock {
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+        return MapCodec.unit(this);
     }
 
     @Override
