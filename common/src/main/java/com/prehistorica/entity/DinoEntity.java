@@ -513,6 +513,9 @@ public class DinoEntity extends Animal implements GeoEntity {
         super.aiStep();
 
         if (!this.level().isClientSide()) {
+            if (getGrowthStage() == GrowthStage.HATCHLING && this.getAge() > -12000) {
+                this.setAge(-24000);
+            }
             if (fenceRepelTicks > 0) {
                 fenceRepelTicks--;
             }
@@ -1080,11 +1083,6 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public boolean isBaby() {
-        return getGrowthStage() == GrowthStage.HATCHLING;
-    }
-
-    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (DATA_GROWTH_STAGE.equals(key) || DATA_GROWTH_TICKS.equals(key)) {
@@ -1125,6 +1123,15 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     public void setGrowthStage(GrowthStage stage) {
         this.entityData.set(DATA_GROWTH_STAGE, stage.ordinal());
+        if (!this.level().isClientSide()) {
+            if (stage == GrowthStage.HATCHLING) {
+                if (this.getAge() >= 0) {
+                    this.setAge(-24000);
+                }
+            } else if (this.getAge() < 0) {
+                this.setAge(0);
+            }
+        }
     }
 
     public int getGrowthTicks() {
