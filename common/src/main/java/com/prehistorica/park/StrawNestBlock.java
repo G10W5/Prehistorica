@@ -1,6 +1,7 @@
 package com.prehistorica.park;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -22,11 +23,6 @@ public class StrawNestBlock extends Block {
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
-        return MapCodec.unit(this);
-    }
-
-    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
@@ -34,5 +30,10 @@ public class StrawNestBlock extends Block {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return COLLISION;
+    }
+
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return MapCodec.unit(this);
     }
 }

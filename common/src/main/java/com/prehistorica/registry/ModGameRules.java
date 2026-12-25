@@ -1,8 +1,8 @@
 package com.prehistorica.registry;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 import com.prehistorica.platform.Platform;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.flag.FeatureFlagSet;

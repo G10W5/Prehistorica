@@ -1,6 +1,7 @@
 package com.prehistorica.machine;
 
 import com.mojang.serialization.MapCodec;
+
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,11 +29,6 @@ public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
-
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return super.getStateForPlacement(context).setValue(HAS_EGG, false);
     }
@@ -53,5 +49,10 @@ public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createMachineTicker(level, type, ModBlockEntities.INCUBATOR.get());
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

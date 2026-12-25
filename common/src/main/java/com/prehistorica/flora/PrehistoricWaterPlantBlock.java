@@ -1,6 +1,7 @@
 package com.prehistorica.flora;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -26,11 +27,6 @@ public class PrehistoricWaterPlantBlock extends VegetationBlock implements Bonem
 
     public PrehistoricWaterPlantBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends VegetationBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -66,5 +62,10 @@ public class PrehistoricWaterPlantBlock extends VegetationBlock implements Bonem
                 placed++;
             }
         }
+    }
+
+    @Override
+    protected MapCodec<? extends VegetationBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

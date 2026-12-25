@@ -1,0 +1,21 @@
+{
+  "id": "tapejara",
+  "name": "Tapejara",
+  "diet": "FISH",
+  "temperament": "SKITTISH",
+  "locomotion": "FLYING",
+  "mountType": "glide",
+  "maxHealth": 32.0,
+  "damage": 5.5,
+  "speed": 0.32,
+  "scale": 0.95,
+  "hitbox": [
+    1.4,
+    1.2
+  ],
+  "growth": {
+    "hatchling_ticks": 8400,
+    "juvenile_ticks": 13800,
+    "gestation_ticks": 3200
+  }
+}

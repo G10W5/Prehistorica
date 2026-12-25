@@ -16,7 +16,12 @@
     "prehistorica:solar_generator",
     "prehistorica:power_breaker",
     "prehistorica:park_security_gate",
-    "prehistorica:park_gate_filler",
-    "prehistorica:metal_power_pole"
+    "prehistorica:metal_power_pole",
+    "prehistorica:museum_pedestal",
+    "prehistorica:fossil_skull_display",
+    "prehistorica:exhibit_plaque",
+    "prehistorica:viewing_railing",
+    "prehistorica:concrete_park_path",
+    "prehistorica:underwater_feeder"
   ]
 }

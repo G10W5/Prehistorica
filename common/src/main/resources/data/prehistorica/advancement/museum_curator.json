@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:root",
+  "display": {
+    "icon": {
+      "id": "prehistorica:museum_pedestal"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.museum_curator.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.museum_curator.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "built_exhibit": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "built_exhibit"
+    ]
+  ]
+}

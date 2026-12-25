@@ -1,6 +1,7 @@
 package com.prehistorica.park;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,11 +56,6 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
                 .setValue(WATERLOGGED, false)
                 .setValue(POWERED, false)
                 .setValue(CHARGE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends CrossCollisionBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     public boolean connectsTo(BlockState state, boolean isSideSolid, Direction direction) {
@@ -224,5 +220,10 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, SOUTH, WEST, WATERLOGGED, POWERED, CHARGE);
+    }
+
+    @Override
+    protected MapCodec<? extends CrossCollisionBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

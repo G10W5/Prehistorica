@@ -1,8 +1,7 @@
 package com.prehistorica.flora;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import com.prehistorica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -39,11 +38,6 @@ public class PrehistoricSaplingBlock extends VegetationBlock implements Bonemeal
         super(properties);
         this.treeKind = treeKind;
         this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends VegetationBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -231,5 +225,10 @@ public class PrehistoricSaplingBlock extends VegetationBlock implements Bonemeal
             placeLeaf(level, origin.offset(dir[0], height, dir[1]), leaf);
             placeLeaf(level, origin.offset(dir[0] * 2, height - 1, dir[1] * 2), leaf);
         }
+    }
+
+    @Override
+    protected MapCodec<? extends VegetationBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

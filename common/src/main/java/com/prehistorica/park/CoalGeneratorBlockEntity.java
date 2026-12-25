@@ -301,8 +301,8 @@ public class CoalGeneratorBlockEntity extends AbstractPowerNodeBlockEntity imple
         super.loadAdditional(input);
         fuel.clear();
         ContainerHelper.loadAllItems(input, fuel);
-        burnTime = Mth.clamp(input.getIntOr("BurnTime", 0), 0, 200000);
-        burnDuration = Mth.clamp(input.getIntOr("BurnDuration", burnTime > 0 ? Math.max(burnTime, 1600) : 0), 0, 200000);
+        burnTime = Math.clamp(input.getIntOr("BurnTime", 0), 0, 200000);
+        burnDuration = Math.clamp(input.getIntOr("BurnDuration", burnTime > 0 ? Math.max(burnTime, 1600) : 0), 0, 200000);
         standby = input.getBooleanOr("Standby", false);
     }
 }

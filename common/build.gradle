@@ -6,9 +6,41 @@ def pinFor(String key) {
     return project.property("pin.${project.mc_version}.${key}")
 }
 
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'NeoForged'
+                url = uri('https://maven.neoforged.net/releases')
+            }
+        }
+        filter {
+            includeGroup 'org.junit'
+            includeGroup 'org.junit.jupiter'
+            includeGroup 'org.junit.platform'
+            includeGroup 'org.opentest4j'
+            includeGroup 'org.apiguardian'
+        }
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${mc_version}"
     compileOnly "com.geckolib:geckolib-common-${mc_version}:${pinFor('geckolib')}"
+    testImplementation "com.geckolib:geckolib-common-${mc_version}:${pinFor('geckolib')}"
     compileOnly 'net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7'
     api 'com.google.code.gson:gson:2.10.1'
+
+    testImplementation platform('org.junit:junit-bom:5.14.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    def testRunDir = layout.buildDirectory.dir('test-run').get().asFile
+    workingDir = testRunDir
+    doFirst {
+        testRunDir.mkdirs()
+    }
 }

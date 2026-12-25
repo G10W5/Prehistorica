@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:life_finds_a_way",
+  "display": {
+    "icon": {
+      "id": "prehistorica:dna_syringe"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.dna_sampler.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.dna_sampler.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sampled_dna": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "sampled_dna"
+    ]
+  ]
+}

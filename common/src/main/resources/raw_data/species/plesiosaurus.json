@@ -4,6 +4,7 @@
   "diet": "FISH",
   "temperament": "DOCILE",
   "locomotion": "AQUATIC",
+  "mountType": "swim",
   "maxHealth": 46.0,
   "damage": 6.0,
   "speed": 0.32,

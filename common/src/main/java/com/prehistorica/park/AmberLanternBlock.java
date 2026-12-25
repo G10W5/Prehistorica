@@ -1,6 +1,7 @@
 package com.prehistorica.park;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -58,11 +59,6 @@ public class AmberLanternBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(MOUNT, LampMount.FLOOR)
                 .setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -146,5 +142,10 @@ public class AmberLanternBlock extends Block {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return MapCodec.unit(this);
     }
 }

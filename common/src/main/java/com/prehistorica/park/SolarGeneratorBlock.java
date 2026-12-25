@@ -1,6 +1,7 @@
 package com.prehistorica.park;
 
 import com.mojang.serialization.MapCodec;
+
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -58,11 +59,6 @@ public class SolarGeneratorBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(ACTIVE, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -150,5 +146,10 @@ public class SolarGeneratorBlock extends BaseEntityBlock {
             return null;
         }
         return createTickerHelper(type, ModBlockEntities.SOLAR_GENERATOR.get(), SolarGeneratorBlockEntity::serverTick);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

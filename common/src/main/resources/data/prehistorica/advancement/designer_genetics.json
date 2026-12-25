@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:perfect_sequence",
+  "display": {
+    "icon": {
+      "id": "prehistorica:bio_splicer"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.designer_genetics.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.designer_genetics.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "spliced_morph": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "spliced_morph"
+    ]
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "parent": "prehistorica:apex_keeper",
+  "display": {
+    "icon": {
+      "id": "prehistorica:field_journal"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.full_roster.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.full_roster.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "gallimimus": {
+      "trigger": "minecraft:impossible"
+    },
+    "triceratops": {
+      "trigger": "minecraft:impossible"
+    },
+    "velociraptor": {
+      "trigger": "minecraft:impossible"
+    },
+    "tyrannosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "stegosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "brachiosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "spinosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "ankylosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "parasaurolophus": {
+      "trigger": "minecraft:impossible"
+    },
+    "dilophosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "carnotaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "dryosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "pteranodon": {
+      "trigger": "minecraft:impossible"
+    },
+    "quetzalcoatlus": {
+      "trigger": "minecraft:impossible"
+    },
+    "plesiosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosasaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "coelacanth": {
+      "trigger": "minecraft:impossible"
+    },
+    "trilobite": {
+      "trigger": "minecraft:impossible"
+    },
+    "dunkleosteus": {
+      "trigger": "minecraft:impossible"
+    },
+    "dodo": {
+      "trigger": "minecraft:impossible"
+    },
+    "dimetrodon": {
+      "trigger": "minecraft:impossible"
+    },
+    "pachycephalosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "therizinosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "allosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "compsognathus": {
+      "trigger": "minecraft:impossible"
+    },
+    "giganotosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "styracosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "kentrosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "utahraptor": {
+      "trigger": "minecraft:impossible"
+    },
+    "iguanodon": {
+      "trigger": "minecraft:impossible"
+    },
+    "oviraptor": {
+      "trigger": "minecraft:impossible"
+    },
+    "sarcosuchus": {
+      "trigger": "minecraft:impossible"
+    },
+    "megalodon": {
+      "trigger": "minecraft:impossible"
+    },
+    "ichthyosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "ammonite": {
+      "trigger": "minecraft:impossible"
+    },
+    "tapejara": {
+      "trigger": "minecraft:impossible"
+    },
+    "woolly_mammoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "smilodon": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "gallimimus"
+    ],
+    [
+      "triceratops"
+    ],
+    [
+      "velociraptor"
+    ],
+    [
+      "tyrannosaurus"
+    ],
+    [
+      "stegosaurus"
+    ],
+    [
+      "brachiosaurus"
+    ],
+    [
+      "spinosaurus"
+    ],
+    [
+      "ankylosaurus"
+    ],
+    [
+      "parasaurolophus"
+    ],
+    [
+      "dilophosaurus"
+    ],
+    [
+      "carnotaurus"
+    ],
+    [
+      "dryosaurus"
+    ],
+    [
+      "pteranodon"
+    ],
+    [
+      "quetzalcoatlus"
+    ],
+    [
+      "plesiosaurus"
+    ],
+    [
+      "mosasaurus"
+    ],
+    [
+      "coelacanth"
+    ],
+    [
+      "trilobite"
+    ],
+    [
+      "dunkleosteus"
+    ],
+    [
+      "dodo"
+    ],
+    [
+      "dimetrodon"
+    ],
+    [
+      "pachycephalosaurus"
+    ],
+    [
+      "therizinosaurus"
+    ],
+    [
+      "allosaurus"
+    ],
+    [
+      "compsognathus"
+    ],
+    [
+      "giganotosaurus"
+    ],
+    [
+      "styracosaurus"
+    ],
+    [
+      "kentrosaurus"
+    ],
+    [
+      "utahraptor"
+    ],
+    [
+      "iguanodon"
+    ],
+    [
+      "oviraptor"
+    ],
+    [
+      "sarcosuchus"
+    ],
+    [
+      "megalodon"
+    ],
+    [
+      "ichthyosaurus"
+    ],
+    [
+      "ammonite"
+    ],
+    [
+      "tapejara"
+    ],
+    [
+      "woolly_mammoth"
+    ],
+    [
+      "smilodon"
+    ]
+  ],
+  "rewards": {
+    "experience": 1000
+  }
+}

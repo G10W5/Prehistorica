@@ -1,6 +1,7 @@
 package com.prehistorica.flora;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,11 +31,6 @@ public class PrehistoricHorsetailBlock extends Block implements BonemealableBloc
 
     public PrehistoricHorsetailBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -139,5 +135,10 @@ public class PrehistoricHorsetailBlock extends Block implements BonemealableBloc
         if (level.isEmptyBlock(top.above()) && stalkHeightBelow(level, top) < MAX_HEIGHT) {
             level.setBlock(top.above(), this.defaultBlockState(), Block.UPDATE_ALL);
         }
+    }
+
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return MapCodec.unit(this);
     }
 }

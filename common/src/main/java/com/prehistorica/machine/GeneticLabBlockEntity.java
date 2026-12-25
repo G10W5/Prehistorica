@@ -83,7 +83,7 @@ public class GeneticLabBlockEntity extends AbstractPrehistoricaMachineBlockEntit
         } else {
             base = 26 + random.nextInt(10); // rare high: 26..35%
         }
-        return Mth.clamp(base + modifier, 4, 35);
+        return Math.clamp(base + modifier, 4, 35);
     }
 
     @Override

@@ -131,6 +131,9 @@ public class BotanicalCultivatorBlockEntity extends AbstractPrehistoricaMachineB
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 0.85, worldPosition.getZ() + 0.5,
                     8, 0.3, 0.25, 0.3, 0.02);
+            for (var sp : serverLevel.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, new net.minecraft.world.phys.AABB(worldPosition).inflate(12.0))) {
+                com.prehistorica.advancement.PrehistoricaAdvancements.grant(sp, "paleobotanist", "cultivated_flora");
+            }
         }
     }
 

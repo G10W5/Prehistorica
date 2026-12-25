@@ -209,7 +209,8 @@ public final class FenceWireRegistry {
                 double yOff = 0.375 + s * 0.5;
                 Vec3 p0 = new Vec3(posA.getX() + 0.5, posA.getY() + yOff, posA.getZ() + 0.5);
                 Vec3 p1 = new Vec3(posB.getX() + 0.5, posB.getY() + yOff, posB.getZ() + 0.5);
-                BlockPos hit = findObstructionOnStrand(level, p0, p1, 0.0, posA, hA, posB, hB);
+                boolean allowShallowGroundStep = (s == 0 && strands >= 3);
+                BlockPos hit = findObstructionOnStrand(level, p0, p1, 0.0, posA, hA, posB, hB, allowShallowGroundStep);
                 if (hit != null) {
                     return hit;
                 }
@@ -219,7 +220,7 @@ public final class FenceWireRegistry {
             Vec3 p0 = Vec3.atLowerCornerOf(posA).add(nodeA.getTerminalOffset());
             Vec3 p1 = Vec3.atLowerCornerOf(posB).add(nodeB.getTerminalOffset());
             double sag = Math.min(0.45, p0.distanceTo(p1) * 0.045);
-            return findObstructionOnStrand(level, p0, p1, sag, posA, hA, posB, hB);
+            return findObstructionOnStrand(level, p0, p1, sag, posA, hA, posB, hB, false);
         }
     }
 
@@ -232,10 +233,20 @@ public final class FenceWireRegistry {
             BlockPos posA,
             int hA,
             BlockPos posB,
-            int hB
+            int hB,
+            boolean allowShallowGroundStep
     ) {
         double len = p0.distanceTo(p1);
-        int steps = Math.max(6, (int) Math.ceil(len / 0.15));
+        int steps = Math.max(8, (int) Math.ceil(len / 0.12));
+        double stepLen = len / steps;
+        double maxAllowedBlocked = allowShallowGroundStep ? 1.85 : 0.55;
+        double maxDeepBlocked = 0.55;
+
+        double blockedLen = 0.0;
+        double deepBlockedLen = 0.0;
+        BlockPos firstHit = null;
+        BlockPos firstDeepHit = null;
+
         for (int i = 1; i < steps; i++) {
             double t = (double) i / steps;
             double x = p0.x + (p1.x - p0.x) * t;
@@ -253,11 +264,52 @@ public final class FenceWireRegistry {
                 continue;
             }
             VoxelShape shape = bs.getCollisionShape(level, bp);
-            if (!shape.isEmpty()) {
-                for (AABB box : shape.toAabbs()) {
-                    if (box.move(bp).contains(x, y, z)) {
-                        return bp;
+            if (shape.isEmpty()) {
+                continue;
+            }
+            for (AABB localBox : shape.toAabbs()) {
+                double xSize = localBox.getXsize();
+                double ySize = localBox.getYsize();
+                double zSize = localBox.getZsize();
+                boolean isThinWall = Math.min(xSize, zSize) < 0.4 && ySize >= 0.8;
+
+                double insetX = Math.min(0.14, xSize * 0.25);
+                double insetZ = Math.min(0.14, zSize * 0.25);
+                double insetTop = Math.min(0.18, ySize * 0.25);
+                double insetBottom = Math.min(0.08, ySize * 0.20);
+
+                AABB worldBox = localBox.move(bp);
+                AABB inner = new AABB(
+                        worldBox.minX + insetX,
+                        worldBox.minY + insetBottom,
+                        worldBox.minZ + insetZ,
+                        worldBox.maxX - insetX,
+                        worldBox.maxY - insetTop,
+                        worldBox.maxZ - insetZ
+                );
+
+                if (isThinWall && !allowShallowGroundStep && worldBox.contains(x, y, z)) {
+                    return bp;
+                }
+
+                if (inner.contains(x, y, z)) {
+                    if (firstHit == null) {
+                        firstHit = bp;
                     }
+                    blockedLen += stepLen;
+                    if (allowShallowGroundStep && y < worldBox.maxY - 0.55) {
+                        if (firstDeepHit == null) {
+                            firstDeepHit = bp;
+                        }
+                        deepBlockedLen += stepLen;
+                        if (deepBlockedLen > maxDeepBlocked) {
+                            return firstDeepHit;
+                        }
+                    }
+                    if (blockedLen > maxAllowedBlocked) {
+                        return firstHit;
+                    }
+                    break;
                 }
             }
         }
@@ -331,14 +383,18 @@ public final class FenceWireRegistry {
 
     private static boolean strandHitsBoxes(Vec3 p0, Vec3 p1, double sag, BlockPos placePos, List<AABB> localBoxes) {
         double len = p0.distanceTo(p1);
-        int steps = Math.max(6, (int) Math.ceil(len / 0.15));
+        int steps = Math.max(8, (int) Math.ceil(len / 0.12));
         for (int i = 1; i < steps; i++) {
             double t = (double) i / steps;
             double x = p0.x + (p1.x - p0.x) * t;
             double y = p0.y + (p1.y - p0.y) * t - sag * 4.0 * t * (1.0 - t);
             double z = p0.z + (p1.z - p0.z) * t;
             for (AABB box : localBoxes) {
-                if (box.move(placePos).inflate(0.035).contains(x, y, z)) {
+                double dx = Math.min(0.12, box.getXsize() * 0.25);
+                double dy = Math.min(0.12, box.getYsize() * 0.25);
+                double dz = Math.min(0.12, box.getZsize() * 0.25);
+                AABB inset = box.move(placePos).deflate(dx, dy, dz);
+                if (inset.contains(x, y, z)) {
                     return true;
                 }
             }

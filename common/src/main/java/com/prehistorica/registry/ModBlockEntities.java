@@ -6,6 +6,10 @@ import com.prehistorica.machine.FeedingTroughBlockEntity;
 import com.prehistorica.machine.FossilBenchBlockEntity;
 import com.prehistorica.machine.GeneticLabBlockEntity;
 import com.prehistorica.machine.IncubatorBlockEntity;
+import com.prehistorica.museum.ExhibitPlaqueBlockEntity;
+import com.prehistorica.museum.FossilSkullDisplayBlockEntity;
+import com.prehistorica.museum.MuseumPedestalBlockEntity;
+import com.prehistorica.museum.UnderwaterFeederBlockEntity;
 import com.prehistorica.park.CoalGeneratorBlockEntity;
 import com.prehistorica.park.ElectricFencePoleBlockEntity;
 import com.prehistorica.park.PowerBreakerBlockEntity;
@@ -29,6 +33,10 @@ public final class ModBlockEntities {
     public static Supplier<BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR;
     public static Supplier<BlockEntityType<SolarGeneratorBlockEntity>> SOLAR_GENERATOR;
     public static Supplier<BlockEntityType<PowerBreakerBlockEntity>> POWER_BREAKER;
+    public static Supplier<BlockEntityType<MuseumPedestalBlockEntity>> MUSEUM_PEDESTAL;
+    public static Supplier<BlockEntityType<FossilSkullDisplayBlockEntity>> FOSSIL_SKULL_DISPLAY;
+    public static Supplier<BlockEntityType<ExhibitPlaqueBlockEntity>> EXHIBIT_PLAQUE;
+    public static Supplier<BlockEntityType<UnderwaterFeederBlockEntity>> UNDERWATER_FEEDER;
 
     private ModBlockEntities() {
     }
@@ -48,7 +56,7 @@ public final class ModBlockEntities {
                 () -> platform.createBlockEntityType(FeedingTroughBlockEntity::new, ModBlocks.FEEDING_TROUGH.get()));
         ELECTRIC_FENCE_POLE = platform.register(Registries.BLOCK_ENTITY_TYPE, "electric_fence_pole",
                 () -> platform.createBlockEntityType(ElectricFencePoleBlockEntity::new,
-                        ModBlocks.ELECTRIC_FENCE_POLE.get(), ModBlocks.PARK_GATE_FILLER.get()));
+                        ModBlocks.ELECTRIC_FENCE_POLE.get()));
         POWER_RELAY_POLE = platform.register(Registries.BLOCK_ENTITY_TYPE, "power_relay_pole",
                 () -> platform.createBlockEntityType(PowerRelayPoleBlockEntity::new,
                         ModBlocks.WOODEN_POWER_POLE.get(), ModBlocks.METAL_POWER_POLE.get()));
@@ -58,5 +66,13 @@ public final class ModBlockEntities {
                 () -> platform.createBlockEntityType(SolarGeneratorBlockEntity::new, ModBlocks.SOLAR_GENERATOR.get()));
         POWER_BREAKER = platform.register(Registries.BLOCK_ENTITY_TYPE, "power_breaker",
                 () -> platform.createBlockEntityType(PowerBreakerBlockEntity::new, ModBlocks.POWER_BREAKER.get()));
+        MUSEUM_PEDESTAL = platform.register(Registries.BLOCK_ENTITY_TYPE, "museum_pedestal",
+                () -> platform.createBlockEntityType(MuseumPedestalBlockEntity::new, ModBlocks.MUSEUM_PEDESTAL.get()));
+        FOSSIL_SKULL_DISPLAY = platform.register(Registries.BLOCK_ENTITY_TYPE, "fossil_skull_display",
+                () -> platform.createBlockEntityType(FossilSkullDisplayBlockEntity::new, ModBlocks.FOSSIL_SKULL_DISPLAY.get()));
+        EXHIBIT_PLAQUE = platform.register(Registries.BLOCK_ENTITY_TYPE, "exhibit_plaque",
+                () -> platform.createBlockEntityType(ExhibitPlaqueBlockEntity::new, ModBlocks.EXHIBIT_PLAQUE.get()));
+        UNDERWATER_FEEDER = platform.register(Registries.BLOCK_ENTITY_TYPE, "underwater_feeder",
+                () -> platform.createBlockEntityType(UnderwaterFeederBlockEntity::new, ModBlocks.UNDERWATER_FEEDER.get()));
     }
 }

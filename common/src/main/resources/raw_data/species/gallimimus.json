@@ -3,6 +3,7 @@
   "name": "Gallimimus",
   "diet": "PLANTS",
   "temperament": "SKITTISH",
+  "mountType": "sprint",
   "maxHealth": 14.0,
   "damage": 2.0,
   "speed": 0.28,

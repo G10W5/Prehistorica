@@ -1,6 +1,7 @@
 package com.prehistorica.flora;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -18,11 +19,6 @@ public class TallTreeFernBlock extends DoublePlantBlock implements BonemealableB
 
     public TallTreeFernBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public MapCodec<? extends DoublePlantBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -47,5 +43,10 @@ public class TallTreeFernBlock extends DoublePlantBlock implements BonemealableB
                 placed++;
             }
         }
+    }
+
+    @Override
+    public MapCodec<? extends DoublePlantBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

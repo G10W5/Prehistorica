@@ -1,0 +1,21 @@
+{
+  "id": "iguanodon",
+  "name": "Iguanodon",
+  "diet": "PLANTS",
+  "temperament": "NEUTRAL",
+  "locomotion": "LAND",
+  "mountType": "none",
+  "maxHealth": 78.0,
+  "damage": 7.5,
+  "speed": 0.26,
+  "scale": 1.95,
+  "hitbox": [
+    2.1,
+    2.8
+  ],
+  "growth": {
+    "hatchling_ticks": 8400,
+    "juvenile_ticks": 13200,
+    "gestation_ticks": 2800
+  }
+}

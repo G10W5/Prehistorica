@@ -1,6 +1,7 @@
 package com.prehistorica.machine;
 
 import com.mojang.serialization.MapCodec;
+
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.item.FieldJournalItem;
@@ -110,11 +111,6 @@ public class FeedingTroughBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
-
-    @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
@@ -219,7 +215,7 @@ public class FeedingTroughBlock extends BaseEntityBlock {
                 BlockPos leftPos = pos.relative(state.getValue(FACING).getCounterClockWise());
                 BlockState leftState = level.getBlockState(leftPos);
                 if (leftState.is(this) && leftState.getValue(PART) == TroughPart.LEFT) {
-                    level.setBlock(leftPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.setBlock(leftPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                     level.levelEvent(player, 2001, leftPos, Block.getId(leftState));
                 }
             }
@@ -267,7 +263,7 @@ public class FeedingTroughBlock extends BaseEntityBlock {
                     level.playSound(null, pos, SoundEvents.COMPOSTER_FILL_SUCCESS, SoundSource.BLOCKS, 0.9f, 1.05f);
                     player.sendOverlayMessage(trough.statusMessage());
                 } else {
-                    level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6f, 0.8f);
+                    level.playSound(null, pos, SoundEvents.CHISELED_BOOKSHELF_INSERT, SoundSource.BLOCKS, 0.6f, 0.8f);
                     player.sendOverlayMessage(Component.literal("Feeding Trough is full for that food type! (" + trough.statusSummary() + ")"));
                 }
             }
@@ -299,5 +295,10 @@ public class FeedingTroughBlock extends BaseEntityBlock {
             return null;
         }
         return createTickerHelper(type, ModBlockEntities.FEEDING_TROUGH.get(), FeedingTroughBlockEntity::serverTick);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

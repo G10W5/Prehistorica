@@ -1,0 +1,58 @@
+{
+  "parent": "prehistorica:root",
+  "display": {
+    "icon": {
+      "id": "prehistorica:amber_lantern"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.deep_explorer.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.deep_explorer.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "in_sunken_reef": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "prehistorica:sunken_fossil_reef"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "in_amber_cavern": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "prehistorica:deep_amber_cavern"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_sunken_reef",
+      "in_amber_cavern"
+    ]
+  ]
+}

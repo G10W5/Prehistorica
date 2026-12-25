@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:life_finds_a_way",
+  "display": {
+    "icon": {
+      "id": "prehistorica:prehistoric_saddle"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.dino_rider.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.dino_rider.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "rode_dino": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "rode_dino"
+    ]
+  ]
+}
