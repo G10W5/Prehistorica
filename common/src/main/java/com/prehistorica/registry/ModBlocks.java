@@ -156,7 +156,7 @@ public final class ModBlocks {
         REINFORCED_GLASS = registerBlock(platform, "reinforced_glass", ReinforcedGlassBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(4.0f, 1200.0f).sound(SoundType.GLASS)
                         .noOcclusion().isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
-                        .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false));
+                        .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, a) -> false));
         AMBER_LANTERN = registerBlock(platform, "amber_lantern", AmberLanternBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).sound(SoundType.LANTERN).noOcclusion()
                         .lightLevel(state -> 15));
@@ -172,10 +172,10 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava());
         GINKGO_LEAVES = registerBlock(platform, "ginkgo_leaves", PrehistoricLeavesBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.2f).randomTicks().sound(SoundType.GRASS)
-                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
-                        .ignitedByLava().pushReaction(PushReaction.DESTROY));
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, a) -> false)
+                        .ignitedByLava().pushReaction(PushReaction.POPPED));
         GINKGO_SAPLING = registerBlock(platform, "ginkgo_sapling", props -> new PrehistoricSaplingBlock("ginkgo", props),
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
 
         // Araucaria / Monkey Puzzle Tree (Tall tiered Jurassic conifer & redwood planks)
         ARAUCARIA_LOG = registerBlock(platform, "araucaria_log", RotatedPillarBlock::new,
@@ -184,10 +184,10 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava());
         ARAUCARIA_LEAVES = registerBlock(platform, "araucaria_leaves", PrehistoricLeavesBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2f).randomTicks().sound(SoundType.GRASS)
-                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
-                        .ignitedByLava().pushReaction(PushReaction.DESTROY));
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, a) -> false)
+                        .ignitedByLava().pushReaction(PushReaction.POPPED));
         ARAUCARIA_SAPLING = registerBlock(platform, "araucaria_sapling", props -> new PrehistoricSaplingBlock("araucaria", props),
-                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
 
         // Cycad Palm (Armored tropical Mesozoic palm trunk & lush fronds)
         CYCAD_LOG = registerBlock(platform, "cycad_log", RotatedPillarBlock::new,
@@ -196,28 +196,28 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava());
         CYCAD_LEAVES = registerBlock(platform, "cycad_leaves", PrehistoricLeavesBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.2f).randomTicks().sound(SoundType.GRASS)
-                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
-                        .ignitedByLava().pushReaction(PushReaction.DESTROY));
+                        .noOcclusion().isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, a) -> false)
+                        .ignitedByLava().pushReaction(PushReaction.POPPED));
         CYCAD_SAPLING = registerBlock(platform, "cycad_sapling", props -> new PrehistoricSaplingBlock("cycad", props),
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
 
         // Prehistoric Ground & Aquatic Plants
         PREHISTORIC_FERN = registerBlock(platform, "prehistoric_fern", PrehistoricPlantBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
         HORSETAIL = registerBlock(platform, "horsetail", PrehistoricHorsetailBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
         CLUBMOSS = registerBlock(platform, "clubmoss", PrehistoricPlantBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
         TALL_TREE_FERN = registerBlock(platform, "tall_tree_fern", TallTreeFernBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
         WILLIAMSONIA = registerBlock(platform, "williamsonia", PrehistoricPlantBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
         ARCHAEFRUCTUS = registerBlock(platform, "archaefructus", PrehistoricWaterPlantBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
         ZAMITES = registerBlock(platform, "zamites", PrehistoricPlantBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
         COOKSONIA_CARPET = registerBlock(platform, "cooksonia_carpet", PrehistoricCarpetBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
+                BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).noCollision().instabreak().sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.POPPED));
     }
 
     private static Supplier<Block> registerBlock(Platform platform, String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {

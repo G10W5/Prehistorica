@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.TransparentBlock;
 
 /**
@@ -12,8 +11,4 @@ public class ReinforcedGlassBlock extends TransparentBlock {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<? extends TransparentBlock> codec() {
-        return MapCodec.unit(this);
-    }
 }

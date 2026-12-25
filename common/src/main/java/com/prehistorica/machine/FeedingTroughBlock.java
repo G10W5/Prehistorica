@@ -1,6 +1,5 @@
 package com.prehistorica.machine;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.item.FieldJournalItem;
@@ -109,10 +108,6 @@ public class FeedingTroughBlock extends BaseEntityBlock {
                 .setValue(PART, TroughPart.LEFT));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

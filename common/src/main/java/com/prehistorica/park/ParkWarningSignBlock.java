@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,10 +23,6 @@ public class ParkWarningSignBlock extends HorizontalDirectionalBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {

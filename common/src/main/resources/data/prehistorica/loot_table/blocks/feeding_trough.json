@@ -7,25 +7,21 @@
         {
           "type": "minecraft:item",
           "name": "prehistorica:feeding_trough",
-          "conditions": [
-            {
-              "condition": "minecraft:inverted",
-              "term": {
-                "condition": "minecraft:block_state_property",
-                "block": "prehistorica:feeding_trough",
-                "properties": {
-                  "part": "right"
-                }
+          "condition": {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:match_block",
+              "blocks": "prehistorica:feeding_trough",
+              "state": {
+                "part": "right"
               }
             }
-          ]
+          }
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }

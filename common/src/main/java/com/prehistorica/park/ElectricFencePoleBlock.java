@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -89,10 +88,6 @@ public class ElectricFencePoleBlock extends BaseEntityBlock {
                 .setValue(POWERED, false));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

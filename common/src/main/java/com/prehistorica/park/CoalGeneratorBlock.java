@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -71,10 +70,6 @@ public class CoalGeneratorBlock extends BaseEntityBlock {
                 .setValue(STATUS, GeneratorStatus.OFF));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

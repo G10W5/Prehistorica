@@ -32,15 +32,15 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         Prehistorica.setFieldJournalOpener(hand -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(new FieldJournalScreen(hand));
+            Minecraft.getInstance().gui.setScreen(new FieldJournalScreen(hand));
         });
         Prehistorica.setFieldJournalDinoOpener((hand, dino) -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino));
+            Minecraft.getInstance().gui.setScreen(FieldJournalScreen.forDino(hand, dino));
         });
         Prehistorica.setFieldJournalItemOpener((hand, item) -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
+            Minecraft.getInstance().gui.setScreen(FieldJournalScreen.forItem(hand, item));
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> FieldJournalAnimator.clientTick());

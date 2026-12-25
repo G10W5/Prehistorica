@@ -1,6 +1,5 @@
 package com.prehistorica.machine;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -17,10 +16,6 @@ public class FossilBenchBlock extends AbstractPrehistoricaMachineBlock {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Nullable
     @Override

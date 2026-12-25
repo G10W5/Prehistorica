@@ -1,6 +1,5 @@
 package com.prehistorica.machine;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,10 +30,6 @@ public class BotanicalCultivatorBlock extends AbstractPrehistoricaMachineBlock {
                 .setValue(HAS_PLANT, false));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {

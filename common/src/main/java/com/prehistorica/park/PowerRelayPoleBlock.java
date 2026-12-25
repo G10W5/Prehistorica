@@ -1,7 +1,6 @@
 package com.prehistorica.park;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
@@ -84,10 +83,6 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
                 .setValue(FACING, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

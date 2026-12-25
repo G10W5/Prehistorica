@@ -221,7 +221,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
             if (!this.level().isClientSide()) {
                 ItemStack eggItem = IncubatedEggItem.createStack(getSpeciesId(), getDnaQuality());
                 if (!player.getInventory().add(eggItem)) {
-                    player.drop(eggItem, false);
+                    player.drop(eggItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
                 this.level().playSound(null, this.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 1.1f);
                 this.discard();
@@ -237,7 +237,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         if (source.getEntity() instanceof Player player) {
             ItemStack eggItem = IncubatedEggItem.createStack(getSpeciesId(), getDnaQuality());
             if (!player.getAbilities().instabuild && !player.getInventory().add(eggItem)) {
-                player.drop(eggItem, false);
+                player.drop(eggItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
             serverLevel.playSound(null, this.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 1.0f);
             this.discard();

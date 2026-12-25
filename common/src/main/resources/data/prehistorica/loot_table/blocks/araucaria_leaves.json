@@ -7,19 +7,15 @@
         {
           "type": "minecraft:item",
           "name": "prehistorica:araucaria_sapling",
-          "conditions": [
-            {
-              "condition": "minecraft:random_chance",
-              "chance": 0.14
-            }
-          ]
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.14
+          }
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }

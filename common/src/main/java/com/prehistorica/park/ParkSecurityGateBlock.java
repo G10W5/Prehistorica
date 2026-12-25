@@ -1,6 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.MapCodec;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.FieldJournalItem;
 import net.minecraft.core.BlockPos;
@@ -86,10 +85,6 @@ public class ParkSecurityGateBlock extends Block {
                 .setValue(POWERED, false));
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return MapCodec.unit(this);
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

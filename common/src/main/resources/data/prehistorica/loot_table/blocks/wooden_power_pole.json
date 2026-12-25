@@ -8,22 +8,18 @@
         {
           "type": "minecraft:item",
           "name": "prehistorica:wooden_power_pole",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "prehistorica:wooden_power_pole",
-              "properties": {
-                "part": "base"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "prehistorica:wooden_power_pole",
+            "state": {
+              "part": "base"
             }
-          ]
+          }
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }
