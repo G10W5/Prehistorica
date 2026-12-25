@@ -3,7 +3,7 @@
 ![Prehistorica](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_hero.png)
 
 **Dig fossils. Splice DNA. Hatch prehistoric creatures & build your park.**  
-*One universal JAR for **Fabric & NeoForge** (`MC 26.4` & `26.1.2 – 26.3`) · Requires **GeckoLib***
+*One universal JAR for **Fabric & NeoForge** (`MC 26.4–26.4.1` & `26.1.2–26.3`) · Requires **GeckoLib** · **EN & RU***
 
 ---
 
@@ -11,7 +11,7 @@
 
 ![Surface Dig Site & Fossil Items](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/excavate.png)
 
-Mine **Fossil Deposits**, rare **Amber Ore**, and **Surface Dig Sites**, then brush them at the **Fossil Bench**.
+Mine **Fossil Deposits**, **Sunken Fossil Reefs**, **Deep Amber Caverns**, and **Surface Dig Sites**, then brush them at the **Fossil Bench**.
 
 ---
 
@@ -21,7 +21,7 @@ Mine **Fossil Deposits**, rare **Amber Ore**, and **Surface Dig Sites**, then br
 
 ![Custom Machine UIs](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/machines.png)
 
-Extract DNA in the **Genetic Lab**, merge to **100% purity** in the **Bio-Splicer**, and fertilize a **Host Egg**.
+Sample living dinos with the **DNA Syringe**, extract in the **Genetic Lab**, splice to **100% purity**, and pick your **color morph** in the **Bio-Splicer**.
 
 ---
 
@@ -41,13 +41,13 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Field Journal & Sleeping Dinosaurs](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/journal_sleep.png)
 
-**Prehistoric creatures & extinct flora** — 4 color morphs each, growth stages, imprinting, breeding, sleeping, hunting, and an in-game **Field Journal**.
+**Rideable mounts, 4 color morphs each, 13 advancements & extinct flora** — with growth stages, imprinting, breeding, entity drops, and an in-game **Field Journal**.
 
 <details>
-<summary><strong>Full Species & Flora List</strong></summary>
+<summary><strong>Full Active Species & Flora List</strong></summary>
 
-**Carnivores:** Tyrannosaurus · Spinosaurus · Allosaurus · Carnotaurus · Velociraptor · Dilophosaurus · Compsognathus · Dimetrodon  
-**Herbivores:** Triceratops · Brachiosaurus · Stegosaurus · Ankylosaurus · Parasaurolophus · Therizinosaurus · Pachycephalosaurus · Gallimimus · Dryosaurus · Dodo  
+**Carnivores:** Tyrannosaurus · Giganotosaurus · Spinosaurus · Allosaurus · Carnotaurus · Utahraptor · Velociraptor · Dilophosaurus · Compsognathus · Dimetrodon  
+**Herbivores:** Triceratops · Styracosaurus · Brachiosaurus · Stegosaurus · Kentrosaurus · Ankylosaurus · Parasaurolophus · Iguanodon · Therizinosaurus · Pachycephalosaurus · Oviraptor · Gallimimus · Dryosaurus · Dodo  
 **Flying:** Pteranodon · Quetzalcoatlus  
 **Aquatic:** Mosasaurus · Plesiosaurus · Dunkleosteus · Coelacanth · Trilobite  
 **Flora:** Ginkgo · Araucaria · Cycad · Giant Tree Fern · Tall Tree Fern · Prehistoric Horsetail · Ancient Clubmoss · Williamsonia · Archaefructus · Zamites Bush · Cooksonia Carpet
@@ -62,11 +62,11 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Park Tools, Eggs & Tranquilizer Arrow](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park_tools.png)
 
-Contain exhibits with **Electric Fence Poles**, **Wire Spools**, **Security Gates**, **Solar & Coal Power**, **Amber Lamps**, **Feeding Troughs**, **Tranquilizer Arrows**, and the **Ranger Whistle**.
+Build exhibits with **3D Fossil Pedestals**, **Skull Displays**, **Info Plaques**, **Viewing Railings**, **Electric Fences**, **Solar & Coal Power**, **Underwater Feeders**, and **Prehistoric Saddles**.
 
 ---
 
 **GameRules:** `/gamerule prehistorica:natural_dino_spawning` *(default `false`)* · `/gamerule prehistorica:dino_hunger` *(default `true`)*  
-**Requires:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6+` (`26.4`) / `5.5.3+` (`26.1–26.3`) *(+ [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric)*
+**Requires:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6+` (`26.4–26.4.1`) / `5.5.3+` (`26.1–26.3`) *(+ [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric)*
 
 </div>

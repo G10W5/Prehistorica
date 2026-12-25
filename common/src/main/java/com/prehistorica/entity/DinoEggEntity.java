@@ -58,6 +58,8 @@ public class DinoEggEntity extends Entity implements GeoEntity {
             SynchedEntityData.defineId(DinoEggEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DATA_PLACER_UUID =
             SynchedEntityData.defineId(DinoEggEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_MORPH_VARIANT =
+            SynchedEntityData.defineId(DinoEggEntity.class, EntityDataSerializers.INT);
 
     private static final RawAnimation ANIM_STAGE_0 = RawAnimation.begin().thenLoop("animation.dino_egg.stage0");
     private static final RawAnimation ANIM_STAGE_1 = RawAnimation.begin().thenLoop("animation.dino_egg.stage1");
@@ -72,11 +74,20 @@ public class DinoEggEntity extends Entity implements GeoEntity {
     }
 
     public void configureEgg(String speciesId, int dnaQuality, String placerUuid) {
+        configureEgg(speciesId, dnaQuality, -1, placerUuid);
+    }
+
+    public void configureEgg(String speciesId, int dnaQuality, int morphVariant, String placerUuid) {
         this.entityData.set(DATA_SPECIES_ID, speciesId == null ? "gallimimus" : speciesId);
         this.entityData.set(DATA_DNA_QUALITY, Math.clamp(dnaQuality, 1, 100));
+        this.entityData.set(DATA_MORPH_VARIANT, morphVariant >= 0 && morphVariant <= 3 ? morphVariant : -1);
         this.entityData.set(DATA_HATCH_TICKS, 0);
         this.entityData.set(DATA_CRACK_STAGE, 0);
         this.entityData.set(DATA_PLACER_UUID, placerUuid == null ? "" : placerUuid);
+    }
+
+    public int getMorphVariant() {
+        return this.entityData.get(DATA_MORPH_VARIANT);
     }
 
     public String getSpeciesId() {
@@ -102,6 +113,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         builder.define(DATA_HATCH_TICKS, 0);
         builder.define(DATA_CRACK_STAGE, 0);
         builder.define(DATA_PLACER_UUID, "");
+        builder.define(DATA_MORPH_VARIANT, -1);
     }
 
     @Override
@@ -187,17 +199,24 @@ public class DinoEggEntity extends Entity implements GeoEntity {
                 hatchling.setPos(this.getX(), this.getY() + 0.05, this.getZ());
                 hatchling.setYRot(this.getYRot());
                 hatchling.initializeSpawnedDino(GrowthStage.HATCHLING, getDnaQuality());
+                int morph = getMorphVariant();
+                if (morph >= 0 && morph <= 3) {
+                    hatchling.setColorVariant(morph);
+                }
                 serverLevel.addFreshEntity(hatchling);
 
-                // Notify placer if nearby!
+                // Notify placer & award species advancements!
                 String uuidStr = this.entityData.get(DATA_PLACER_UUID);
                 if (!uuidStr.isEmpty()) {
                     try {
                         Player placer = serverLevel.getPlayerByUUID(UUID.fromString(uuidStr));
+                        if (placer instanceof net.minecraft.server.level.ServerPlayer sp) {
+                            com.prehistorica.advancement.PrehistoricaAdvancements.grantSpecies(sp, sid);
+                        }
                         if (placer != null && placer.distanceToSqr(this) <= 100.0) {
                             SpeciesDefinition def = SpeciesRegistry.byId(sid);
                             String name = def != null ? def.displayName() : sid;
-                            placer.sendOverlayMessage(Component.literal("A baby " + name + " hatched! Feed it to imprint!")
+                            placer.sendOverlayMessage(Component.translatable("message.prehistorica.egg.hatched", name)
                                     .withStyle(ChatFormatting.GREEN));
                         }
                     } catch (IllegalArgumentException ignored) {
@@ -219,7 +238,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         // Shift+Right-click picks up the egg safely before it hatches!
         if (player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide()) {
-                ItemStack eggItem = IncubatedEggItem.createStack(getSpeciesId(), getDnaQuality());
+                ItemStack eggItem = IncubatedEggItem.createStack(new com.prehistorica.genetic.DnaData(getSpeciesId(), getDnaQuality(), getMorphVariant()));
                 if (!player.getInventory().add(eggItem)) {
                     player.drop(eggItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
@@ -235,7 +254,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
     public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         // Players punching the egg gently pick it up instead of destroying their hard-earned 100% DNA egg!
         if (source.getEntity() instanceof Player player) {
-            ItemStack eggItem = IncubatedEggItem.createStack(getSpeciesId(), getDnaQuality());
+            ItemStack eggItem = IncubatedEggItem.createStack(new com.prehistorica.genetic.DnaData(getSpeciesId(), getDnaQuality(), getMorphVariant()));
             if (!player.getAbilities().instabuild && !player.getInventory().add(eggItem)) {
                 player.drop(eggItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
@@ -253,6 +272,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         output.putInt("HatchTicks", getHatchTicks());
         output.putInt("CrackStage", getCrackStage());
         output.putString("PlacerUuid", this.entityData.get(DATA_PLACER_UUID));
+        output.putInt("MorphVariant", getMorphVariant());
     }
 
     @Override
@@ -262,6 +282,7 @@ public class DinoEggEntity extends Entity implements GeoEntity {
         this.entityData.set(DATA_HATCH_TICKS, Math.max(0, input.getIntOr("HatchTicks", 0)));
         this.entityData.set(DATA_CRACK_STAGE, Math.clamp(input.getIntOr("CrackStage", 0), 0, 3));
         this.entityData.set(DATA_PLACER_UUID, input.getString("PlacerUuid").orElse(""));
+        this.entityData.set(DATA_MORPH_VARIANT, input.getIntOr("MorphVariant", -1));
     }
 
     @Override

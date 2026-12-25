@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:perfect_sequence",
+  "display": {
+    "icon": {
+      "id": "prehistorica:incubated_egg"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.life_finds_a_way.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.life_finds_a_way.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hatched_dino": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "hatched_dino"
+    ]
+  ]
+}

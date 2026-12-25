@@ -76,37 +76,37 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
         String modeLine;
         int modeColor;
         if (statusId == 1) {
-            modeLine = "MODE: ACTIVE";
+            modeLine = net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.mode_active");
             modeColor = 0xFFFFA838;
         } else if (statusId == 2) {
-            modeLine = "MODE: STANDBY";
+            modeLine = net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.mode_standby");
             modeColor = 0xFF42DCFF;
         } else {
-            modeLine = "MODE: OFFLINE";
+            modeLine = net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.mode_offline");
             modeColor = 0xFF8C96A4;
         }
         graphics.text(this.font, modeLine, tx, y + 22, modeColor, false);
 
         GridSource src = this.menu.getGridSource();
-        String srcLabel = switch (src) {
-            case SOLAR -> "Solar (Paused)";
-            case COAL -> "Coal Backup";
-            case REDSTONE -> "Redstone";
-            case OFF -> "Unpowered";
-        };
-        graphics.text(this.font, "GRID: " + srcLabel, tx, y + 33, 0xFFD5DCE4, false);
+        String srcLabel = net.minecraft.client.resources.language.I18n.get(switch (src) {
+            case SOLAR -> "gui.prehistorica.grid.solar_paused";
+            case COAL -> "gui.prehistorica.grid.coal_backup";
+            case REDSTONE -> "gui.prehistorica.grid.redstone";
+            case OFF -> "gui.prehistorica.grid.unpowered";
+        });
+        graphics.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.grid", srcLabel), tx, y + 33, 0xFFD5DCE4, false);
 
         int poles = this.menu.getConnectedPoles();
-        graphics.text(this.font, "LOAD: " + poles + " Fence Pole" + (poles == 1 ? "" : "s"), tx, y + 44, 0xFFA6B6C8, false);
+        graphics.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.load", poles), tx, y + 44, 0xFFA6B6C8, false);
 
         if (burning) {
             int totalSecs = Math.max(1, this.menu.getBurnTime() / 20);
             String timer = String.format("%d:%02d", totalSecs / 60, totalSecs % 60);
-            graphics.text(this.font, "BURN: " + timer, tx, y + 55, 0xFFE6C878, false);
+            graphics.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.burn", timer), tx, y + 55, 0xFFE6C878, false);
         } else if (this.menu.hasFuelStored()) {
-            graphics.text(this.font, "READY (Auto-Backup)", tx, y + 55, 0xFF6CD4A0, false);
+            graphics.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.ready"), tx, y + 55, 0xFF6CD4A0, false);
         } else {
-            graphics.text(this.font, "NO FUEL LOADED", tx, y + 55, 0xFFE06868, false);
+            graphics.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.coal_gen.no_fuel"), tx, y + 55, 0xFFE06868, false);
         }
     }
 
@@ -128,9 +128,9 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
         int relY = mouseY - this.topPos;
         if (relX >= 28 && relX < 44 && relY >= 23 && relY < 39) {
             graphics.setComponentTooltipForNextFrame(this.font, List.of(
-                    Component.literal("Backup Turbine Combustion").withStyle(ChatFormatting.GOLD),
-                    Component.literal("Coal / Charcoal: 80s · Biotech Fuel: 160s").withStyle(ChatFormatting.GRAY),
-                    Component.literal("Coal Block: 800s (Auto-pauses when Solar is ON)").withStyle(ChatFormatting.AQUA)
+                    Component.translatable("gui.prehistorica.coal_gen.tooltip1").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gui.prehistorica.coal_gen.tooltip2").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("gui.prehistorica.coal_gen.tooltip3").withStyle(ChatFormatting.AQUA)
             ), mouseX, mouseY);
         }
     }

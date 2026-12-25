@@ -14,6 +14,13 @@ import com.prehistorica.machine.FeedingTroughBlock;
 import com.prehistorica.machine.FossilBenchBlock;
 import com.prehistorica.machine.GeneticLabBlock;
 import com.prehistorica.machine.IncubatorBlock;
+import com.prehistorica.museum.ConcreteParkPathBlock;
+import com.prehistorica.museum.ExhibitPlaqueBlock;
+import com.prehistorica.museum.FossilSkullDisplayBlock;
+import com.prehistorica.museum.MuseumPedestalBlock;
+import com.prehistorica.museum.ParkBenchBlock;
+import com.prehistorica.museum.UnderwaterFeederBlock;
+import com.prehistorica.museum.ViewingRailingBlock;
 import com.prehistorica.park.AbstractPowerNodeBlockEntity;
 import com.prehistorica.park.AmberLanternBlock;
 import com.prehistorica.park.CoalGeneratorBlock;
@@ -67,6 +74,15 @@ public final class ModBlocks {
     public static Supplier<Block> AMBER_LANTERN;
     public static Supplier<Block> STRAW_NEST;
     public static Supplier<Block> PARK_WARNING_SIGN;
+
+    // Museum & Visitor Center Kit (v1.2.0)
+    public static Supplier<Block> MUSEUM_PEDESTAL;
+    public static Supplier<Block> FOSSIL_SKULL_DISPLAY;
+    public static Supplier<Block> EXHIBIT_PLAQUE;
+    public static Supplier<Block> VIEWING_RAILING;
+    public static Supplier<Block> PARK_BENCH;
+    public static Supplier<Block> CONCRETE_PARK_PATH;
+    public static Supplier<Block> UNDERWATER_FEEDER;
 
     // Prehistoric Flora — Trees & Plants (v0.8.0 + v1.1.0)
     public static Supplier<Block> GINKGO_LOG;
@@ -159,6 +175,23 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6f).sound(BlockSoundSets.GRASS).noOcclusion());
         PARK_WARNING_SIGN = registerBlock(platform, "park_warning_sign", ParkWarningSignBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2.5f, 6.0f).sound(BlockSoundSets.METAL).noOcclusion());
+
+        // Museum & Visitor Center Kit (v1.2.0)
+        MUSEUM_PEDESTAL = registerBlock(platform, "museum_pedestal", MuseumPedestalBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.0f, 6.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.POLISHED_DEEPSLATE).noOcclusion());
+        FOSSIL_SKULL_DISPLAY = registerBlock(platform, "fossil_skull_display", FossilSkullDisplayBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(2.5f, 6.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
+        EXHIBIT_PLAQUE = registerBlock(platform, "exhibit_plaque", ExhibitPlaqueBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion());
+        VIEWING_RAILING = registerBlock(platform, "viewing_railing", ViewingRailingBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 10.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion()
+                        .isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, a) -> false));
+        PARK_BENCH = registerBlock(platform, "park_bench", ParkBenchBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f, 4.0f).sound(BlockSoundSets.WOOD).noOcclusion());
+        CONCRETE_PARK_PATH = registerBlock(platform, "concrete_park_path", ConcreteParkPathBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f, 6.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.STONE).noOcclusion().speedFactor(1.15f));
+        UNDERWATER_FEEDER = registerBlock(platform, "underwater_feeder", UnderwaterFeederBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 8.0f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion());
 
         // Ginkgo Tree (Golden Jurassic fan leaves & honey timber)
         GINKGO_LOG = registerBlock(platform, "ginkgo_log", RotatedPillarBlock::new,

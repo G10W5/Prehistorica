@@ -103,7 +103,8 @@ public class FeedingTroughBlockEntity extends BlockEntity {
     }
 
     public Component statusMessage() {
-        return Component.literal("Feeding Trough — " + statusSummary());
+        return Component.translatable("message.prehistorica.feeding_trough.status",
+                plantFood, MAX_PER_TYPE, meatFood, MAX_PER_TYPE);
     }
 
     private FeedingTroughBlock.TroughContent computeContentState() {

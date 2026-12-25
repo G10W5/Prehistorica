@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "prehistorica:fossil_bones"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.root.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "prehistorica:block/amber_block"
+  },
+  "criteria": {
+    "has_fossil": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "prehistorica:fossil_bones"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_fossil"
+    ]
+  ]
+}

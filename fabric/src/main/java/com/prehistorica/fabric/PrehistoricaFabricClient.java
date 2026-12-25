@@ -67,6 +67,9 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
         registerBlockEntityRenderer(ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
         registerBlockEntityRenderer(ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
         registerBlockEntityRenderer(ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
+        registerBlockEntityRenderer(ModBlockEntities.MUSEUM_PEDESTAL.get(), com.prehistorica.museum.client.MuseumPedestalBlockEntityRenderer::new);
+        registerBlockEntityRenderer(ModBlockEntities.FOSSIL_SKULL_DISPLAY.get(), com.prehistorica.museum.client.FossilSkullDisplayBlockEntityRenderer::new);
+        registerBlockEntityRenderer(ModBlockEntities.EXHIBIT_PLAQUE.get(), com.prehistorica.museum.client.ExhibitPlaqueBlockEntityRenderer::new);
 
         registerEntityRenderer(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
         registerEntityRenderer(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);

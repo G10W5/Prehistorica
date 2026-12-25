@@ -519,6 +519,69 @@ public class FieldJournalScreen extends Screen {
                         Items.STICK, Items.STICK, Items.STICK)
         ));
         parkEntries.add(Entry.crafted(
+                "Museum Pedestal",
+                new ItemStack(ModItems.MUSEUM_PEDESTAL.get()),
+                "Right-click with any Bone Chip, DNA Vial, or Egg to mount a 3D articulated fossil skeleton! Shift+Right-click empty hand to rotate pose.",
+                shaped3x3(new ItemStack(ModItems.MUSEUM_PEDESTAL.get()),
+                        Items.GOLD_INGOT, ModItems.FOSSIL_BONES.get(), Items.GOLD_INGOT,
+                        null, Items.POLISHED_DEEPSLATE, null,
+                        Items.POLISHED_DEEPSLATE, Items.POLISHED_DEEPSLATE, Items.POLISHED_DEEPSLATE)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Fossil Skull Display",
+                new ItemStack(ModItems.FOSSIL_SKULL_DISPLAY.get()),
+                "Brass-and-oak museum stand displaying a species' fossilized skull. Right-click with a Bone Chip or Egg to mount!",
+                shaped3x3(new ItemStack(ModItems.FOSSIL_SKULL_DISPLAY.get()),
+                        null, ModItems.FOSSIL_BONES.get(), null,
+                        null, Items.GOLD_INGOT, null,
+                        Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Exhibit Info Plaque",
+                new ItemStack(ModItems.EXHIBIT_PLAQUE.get()),
+                "Mounts on floors or walls and renders localized species name, diet, and danger rating. Shift+Right-click to cycle species!",
+                shaped3x3(new ItemStack(ModItems.EXHIBIT_PLAQUE.get(), 2),
+                        Items.IRON_INGOT, Items.GOLD_NUGGET, Items.IRON_INGOT,
+                        Items.STONE_SLAB, Items.PAPER, Items.STONE_SLAB,
+                        null, Items.IRON_INGOT, null)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Viewing Railing",
+                new ItemStack(ModItems.VIEWING_RAILING.get()),
+                "Waterloggable steel-and-glass viewing gallery railing with 1.5-block anti-jump collision.",
+                shaped3x3(new ItemStack(ModItems.VIEWING_RAILING.get(), 6),
+                        Items.IRON_NUGGET, Items.IRON_NUGGET, Items.IRON_NUGGET,
+                        Items.IRON_NUGGET, ModItems.REINFORCED_GLASS.get(), Items.IRON_NUGGET,
+                        Items.IRON_NUGGET, Items.IRON_NUGGET, Items.IRON_NUGGET)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Underwater Feeder",
+                new ItemStack(ModItems.UNDERWATER_FEEDER.get()),
+                "Waterlogged feeding grate for marine and semi-aquatic exhibits. Stock with meat, fish, or plants to feed nearby swimmers!",
+                shaped3x3(new ItemStack(ModItems.UNDERWATER_FEEDER.get()),
+                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
+                        Items.PRISMARINE, Items.CHEST, Items.PRISMARINE,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Prehistoric Saddle",
+                new ItemStack(ModItems.PREHISTORIC_SADDLE.get()),
+                "Equip on imprinted adult rideable species: Gallimimus (sprint), Triceratops (charge), Pteranodon (glide), and Plesiosaurus (swim)!",
+                shaped3x3(new ItemStack(ModItems.PREHISTORIC_SADDLE.get()),
+                        Items.LEATHER, Items.LEATHER, Items.LEATHER,
+                        ModItems.PREHISTORIC_SCALES.get(), Items.IRON_INGOT, ModItems.PREHISTORIC_SCALES.get(),
+                        Items.IRON_INGOT, null, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "DNA Syringe",
+                new ItemStack(ModItems.DNA_SYRINGE.get()),
+                "Non-lethal DNA sampler! Right-click any living dinosaur to extract a vial keeping its exact species, purity, and color morph.",
+                shaped3x3(new ItemStack(ModItems.DNA_SYRINGE.get()),
+                        null, null, Items.IRON_NUGGET,
+                        null, Items.GLASS, null,
+                        ModItems.EMPTY_VIAL.get(), null, null)
+        ));
+        parkEntries.add(Entry.crafted(
                 "Park Warning Sign",
                 new ItemStack(ModItems.PARK_WARNING_SIGN.get()),
                 "High-visibility black-and-amber Jurassic hazard plaque! Mount freestanding or beside Electric Park Fences to mark dangerous exhibits.",
@@ -839,8 +902,8 @@ public class FieldJournalScreen extends Screen {
 
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
-        g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v1.1.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.journal.title"), bx + 14, by + 20, COL_RIBBON_TITLE, true);
+        g.text(this.font, "Prehistorica v1.2.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -1276,7 +1339,7 @@ public class FieldJournalScreen extends Screen {
         int r2 = y + 17;
         int habCell = switch (sp.locomotion()) {
             case LAND -> 3;
-            case AQUATIC -> 4;
+            case AQUATIC, SEMI_AQUATIC -> 4;
             case FLYING -> 5;
         };
         drawStatIcon(g, habCell, 0, x + 3, r2);

@@ -1253,5 +1253,640 @@
         "volume": 0.78
       }
     ]
+  },
+  "entity.giganotosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.giganotosaurus.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_idle_1",
+        "volume": 0.9,
+        "pitch": 0.92
+      },
+      {
+        "name": "prehistorica:entity/apex/apex_idle_2",
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "prehistorica:entity/apex/apex_idle_3",
+        "volume": 0.9,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.giganotosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.giganotosaurus.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_hurt",
+        "volume": 0.9,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "entity.giganotosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.giganotosaurus.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_death",
+        "volume": 0.95,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.giganotosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.giganotosaurus.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_attack",
+        "volume": 0.9,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.styracosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.styracosaurus.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_idle_1",
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "prehistorica:entity/tank/tank_idle_2",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "prehistorica:entity/tank/tank_idle_3",
+        "volume": 0.9,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.styracosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.styracosaurus.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_hurt",
+        "volume": 0.9,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.styracosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.styracosaurus.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_death",
+        "volume": 0.95,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.styracosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.styracosaurus.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_attack",
+        "volume": 0.9,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.kentrosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.kentrosaurus.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_idle_1",
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "prehistorica:entity/tank/tank_idle_2",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "prehistorica:entity/tank/tank_idle_3",
+        "volume": 0.9,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.kentrosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.kentrosaurus.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_hurt",
+        "volume": 0.9,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.kentrosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.kentrosaurus.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_death",
+        "volume": 0.95,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.kentrosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.kentrosaurus.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/tank/tank_attack",
+        "volume": 0.9,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.utahraptor.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.utahraptor.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_1",
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_2",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_3",
+        "volume": 0.9,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.utahraptor.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.utahraptor.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_hurt",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.utahraptor.death": {
+    "subtitle": "subtitles.prehistorica.entity.utahraptor.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_death",
+        "volume": 0.95,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.utahraptor.attack": {
+    "subtitle": "subtitles.prehistorica.entity.utahraptor.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_attack",
+        "volume": 0.9,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.iguanodon.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.iguanodon.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/herb/herb_idle_1",
+        "volume": 0.9,
+        "pitch": 0.98
+      },
+      {
+        "name": "prehistorica:entity/herb/herb_idle_2",
+        "volume": 0.9,
+        "pitch": 1.02
+      },
+      {
+        "name": "prehistorica:entity/herb/herb_idle_3",
+        "volume": 0.9,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.iguanodon.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.iguanodon.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/herb/herb_hurt",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.iguanodon.death": {
+    "subtitle": "subtitles.prehistorica.entity.iguanodon.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/herb/herb_death",
+        "volume": 0.95,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.iguanodon.attack": {
+    "subtitle": "subtitles.prehistorica.entity.iguanodon.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/herb/herb_attack",
+        "volume": 0.9,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.oviraptor.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.oviraptor.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_1",
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_2",
+        "volume": 0.9,
+        "pitch": 1.0
+      },
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_3",
+        "volume": 0.9,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.oviraptor.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.oviraptor.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_hurt",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.oviraptor.death": {
+    "subtitle": "subtitles.prehistorica.entity.oviraptor.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_death",
+        "volume": 0.95,
+        "pitch": 0.96
+      }
+    ]
+  },
+  "entity.oviraptor.attack": {
+    "subtitle": "subtitles.prehistorica.entity.oviraptor.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_attack",
+        "volume": 0.9,
+        "pitch": 0.98
+      }
+    ]
+  },
+  "entity.sarcosuchus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.sarcosuchus.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_idle_1",
+        "volume": 0.9,
+        "pitch": 0.85
+      },
+      {
+        "name": "prehistorica:entity/apex/apex_idle_2",
+        "volume": 0.9,
+        "pitch": 0.89
+      },
+      {
+        "name": "prehistorica:entity/apex/apex_idle_3",
+        "volume": 0.9,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.sarcosuchus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.sarcosuchus.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_hurt",
+        "volume": 0.9,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.sarcosuchus.death": {
+    "subtitle": "subtitles.prehistorica.entity.sarcosuchus.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_death",
+        "volume": 0.95,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.sarcosuchus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.sarcosuchus.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/apex/apex_attack",
+        "volume": 0.9,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.megalodon.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.megalodon.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_idle_1",
+        "volume": 0.9,
+        "pitch": 0.72
+      },
+      {
+        "name": "prehistorica:entity/marine/marine_idle_2",
+        "volume": 0.9,
+        "pitch": 0.76
+      }
+    ]
+  },
+  "entity.megalodon.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.megalodon.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_hurt",
+        "volume": 0.9,
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.megalodon.death": {
+    "subtitle": "subtitles.prehistorica.entity.megalodon.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_death",
+        "volume": 0.95,
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.megalodon.attack": {
+    "subtitle": "subtitles.prehistorica.entity.megalodon.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_attack",
+        "volume": 0.9,
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.ichthyosaurus.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.ichthyosaurus.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_idle_1",
+        "volume": 0.9,
+        "pitch": 1.18
+      },
+      {
+        "name": "prehistorica:entity/marine/marine_idle_2",
+        "volume": 0.9,
+        "pitch": 1.22
+      }
+    ]
+  },
+  "entity.ichthyosaurus.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.ichthyosaurus.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_hurt",
+        "volume": 0.9,
+        "pitch": 1.18
+      }
+    ]
+  },
+  "entity.ichthyosaurus.death": {
+    "subtitle": "subtitles.prehistorica.entity.ichthyosaurus.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_death",
+        "volume": 0.95,
+        "pitch": 1.18
+      }
+    ]
+  },
+  "entity.ichthyosaurus.attack": {
+    "subtitle": "subtitles.prehistorica.entity.ichthyosaurus.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_attack",
+        "volume": 0.9,
+        "pitch": 1.18
+      }
+    ]
+  },
+  "entity.ammonite.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.ammonite.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_idle_1",
+        "volume": 0.9,
+        "pitch": 1.35
+      },
+      {
+        "name": "prehistorica:entity/marine/marine_idle_2",
+        "volume": 0.9,
+        "pitch": 1.39
+      }
+    ]
+  },
+  "entity.ammonite.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.ammonite.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_hurt",
+        "volume": 0.9,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "entity.ammonite.death": {
+    "subtitle": "subtitles.prehistorica.entity.ammonite.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_death",
+        "volume": 0.95,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "entity.ammonite.attack": {
+    "subtitle": "subtitles.prehistorica.entity.ammonite.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/marine/marine_attack",
+        "volume": 0.9,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "entity.tapejara.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.tapejara.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/pterosaur/pterosaur_idle_1",
+        "volume": 0.9,
+        "pitch": 1.12
+      },
+      {
+        "name": "prehistorica:entity/pterosaur/pterosaur_idle_2",
+        "volume": 0.9,
+        "pitch": 1.16
+      },
+      {
+        "name": "prehistorica:entity/pterosaur/pterosaur_idle_3",
+        "volume": 0.9,
+        "pitch": 1.12
+      }
+    ]
+  },
+  "entity.tapejara.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.tapejara.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/pterosaur/pterosaur_hurt",
+        "volume": 0.9,
+        "pitch": 1.12
+      }
+    ]
+  },
+  "entity.tapejara.death": {
+    "subtitle": "subtitles.prehistorica.entity.tapejara.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/pterosaur/pterosaur_death",
+        "volume": 0.95,
+        "pitch": 1.12
+      }
+    ]
+  },
+  "entity.tapejara.attack": {
+    "subtitle": "subtitles.prehistorica.entity.tapejara.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/pterosaur/pterosaur_attack",
+        "volume": 0.9,
+        "pitch": 1.12
+      }
+    ]
+  },
+  "entity.woolly_mammoth.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.woolly_mammoth.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/sauropod/sauropod_idle_1",
+        "volume": 0.9,
+        "pitch": 0.92
+      },
+      {
+        "name": "prehistorica:entity/sauropod/sauropod_idle_2",
+        "volume": 0.9,
+        "pitch": 0.96
+      },
+      {
+        "name": "prehistorica:entity/sauropod/sauropod_idle_3",
+        "volume": 0.9,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.woolly_mammoth.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.woolly_mammoth.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/sauropod/sauropod_hurt",
+        "volume": 0.9,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.woolly_mammoth.death": {
+    "subtitle": "subtitles.prehistorica.entity.woolly_mammoth.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/sauropod/sauropod_death",
+        "volume": 0.95,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.woolly_mammoth.attack": {
+    "subtitle": "subtitles.prehistorica.entity.woolly_mammoth.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/sauropod/sauropod_attack",
+        "volume": 0.9,
+        "pitch": 0.92
+      }
+    ]
+  },
+  "entity.smilodon.ambient": {
+    "subtitle": "subtitles.prehistorica.entity.smilodon.ambient",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_1",
+        "volume": 0.9,
+        "pitch": 0.84
+      },
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_2",
+        "volume": 0.9,
+        "pitch": 0.88
+      },
+      {
+        "name": "prehistorica:entity/raptor/raptor_idle_3",
+        "volume": 0.9,
+        "pitch": 0.84
+      }
+    ]
+  },
+  "entity.smilodon.hurt": {
+    "subtitle": "subtitles.prehistorica.entity.smilodon.hurt",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_hurt",
+        "volume": 0.9,
+        "pitch": 0.84
+      }
+    ]
+  },
+  "entity.smilodon.death": {
+    "subtitle": "subtitles.prehistorica.entity.smilodon.death",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_death",
+        "volume": 0.95,
+        "pitch": 0.84
+      }
+    ]
+  },
+  "entity.smilodon.attack": {
+    "subtitle": "subtitles.prehistorica.entity.smilodon.attack",
+    "sounds": [
+      {
+        "name": "prehistorica:entity/raptor/raptor_attack",
+        "volume": 0.9,
+        "pitch": 0.84
+      }
+    ]
   }
 }

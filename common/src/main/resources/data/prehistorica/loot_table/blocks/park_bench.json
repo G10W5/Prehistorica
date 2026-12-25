@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:park_bench"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "prehistorica:blocks/park_bench"
+}

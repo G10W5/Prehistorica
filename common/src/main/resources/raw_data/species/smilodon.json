@@ -1,0 +1,21 @@
+{
+  "id": "smilodon",
+  "name": "Smilodon",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "LAND",
+  "mountType": "none",
+  "maxHealth": 62.0,
+  "damage": 10.5,
+  "speed": 0.34,
+  "scale": 0.95,
+  "hitbox": [
+    1.3,
+    1.4
+  ],
+  "growth": {
+    "hatchling_ticks": 7800,
+    "juvenile_ticks": 12600,
+    "gestation_ticks": 2800
+  }
+}

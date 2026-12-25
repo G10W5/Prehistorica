@@ -3,6 +3,7 @@
   "name": "Triceratops",
   "diet": "PLANTS",
   "temperament": "TERRITORIAL",
+  "mountType": "charge",
   "maxHealth": 70.0,
   "damage": 10.0,
   "speed": 0.24,

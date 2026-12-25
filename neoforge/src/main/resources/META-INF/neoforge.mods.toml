@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="prehistorica"
-version="1.1.0"
+version="${version}"
 displayName="Prehistorica"
 logoFile="assets/prehistorica/icon.png"
 description="""
@@ -31,6 +31,6 @@ side="BOTH"
 [[dependencies.prehistorica]]
 modId="geckolib"
 type="required"
-versionRange="[5.5.0,)"
+versionRange="[5.6,)"
 ordering="NONE"
 side="BOTH"

@@ -119,7 +119,7 @@ public abstract class CreativeModeInventoryScreenMixin
             }
 
             // Crisp shadow title + subtle accent rule extending to right edge
-            String label = hdr.title();
+            String label = net.minecraft.client.resources.language.I18n.get(hdr.title());
             int textX = bx + 21;
             int textY = by + 5;
             graphics.text(this.font, label, textX, textY, 0xFFF7EBD2, true);

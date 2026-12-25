@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:amber_strike",
+  "display": {
+    "icon": {
+      "id": "prehistorica:dna_vial"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.perfect_sequence.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.perfect_sequence.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sequenced_100": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "sequenced_100"
+    ]
+  ]
+}

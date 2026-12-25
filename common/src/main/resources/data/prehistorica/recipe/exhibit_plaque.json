@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "SPS",
+    " I "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gold_nugget",
+    "S": "minecraft:stone_slab",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "prehistorica:exhibit_plaque",
+    "count": 2
+  }
+}

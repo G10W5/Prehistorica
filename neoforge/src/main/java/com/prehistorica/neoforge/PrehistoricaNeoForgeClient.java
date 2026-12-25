@@ -88,6 +88,26 @@ public final class PrehistoricaNeoForgeClient {
             registerBlockEntityRenderer(helper, ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
             registerBlockEntityRenderer(helper, ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
             registerBlockEntityRenderer(helper, ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
+            registerBlockEntityRenderer(helper, ModBlockEntities.EXHIBIT_PLAQUE.get(),
+                    com.prehistorica.museum.client.ExhibitPlaqueBlockEntityRenderer::new);
+            registerBlockEntityRenderer(helper, ModBlockEntities.MUSEUM_PEDESTAL.get(),
+                    ctx -> new com.prehistorica.museum.client.MuseumPedestalBlockEntityRenderer(ctx) {
+                        @Override
+                        public net.minecraft.world.phys.AABB getRenderBoundingBox(com.prehistorica.museum.MuseumPedestalBlockEntity be) {
+                            return net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
+                                    be.getBlockPos().offset(-2, 0, -2),
+                                    be.getBlockPos().offset(2, 4, 2));
+                        }
+                    });
+            registerBlockEntityRenderer(helper, ModBlockEntities.FOSSIL_SKULL_DISPLAY.get(),
+                    ctx -> new com.prehistorica.museum.client.FossilSkullDisplayBlockEntityRenderer(ctx) {
+                        @Override
+                        public net.minecraft.world.phys.AABB getRenderBoundingBox(com.prehistorica.museum.FossilSkullDisplayBlockEntity be) {
+                            return net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
+                                    be.getBlockPos().offset(-1, 0, -1),
+                                    be.getBlockPos().offset(1, 2, 1));
+                        }
+                    });
         });
 
         event.register(ClientRegistries.ENTITY_RENDERER, helper -> {

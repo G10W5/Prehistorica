@@ -3,11 +3,13 @@ package com.prehistorica.registry;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.DinoSpawnEggItem;
 import com.prehistorica.item.DinoWhistleItem;
+import com.prehistorica.item.DnaSyringeItem;
 import com.prehistorica.item.DnaVialItem;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FertilizedEggItem;
 import com.prehistorica.item.FieldJournalItem;
 import com.prehistorica.item.IncubatedEggItem;
+import com.prehistorica.item.PrehistoricSaddleItem;
 import com.prehistorica.item.SporeDishItem;
 import com.prehistorica.item.VetKitItem;
 import com.prehistorica.platform.Platform;
@@ -15,6 +17,7 @@ import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
@@ -99,6 +102,24 @@ public final class ModItems {
     public static Supplier<Item> VET_KIT;
     public static Supplier<Item> TRANQ_ARROW;
 
+    // Museum & Visitor Center Block Items (v1.2.0)
+    public static Supplier<Item> MUSEUM_PEDESTAL;
+    public static Supplier<Item> FOSSIL_SKULL_DISPLAY;
+    public static Supplier<Item> EXHIBIT_PLAQUE;
+    public static Supplier<Item> VIEWING_RAILING;
+    public static Supplier<Item> PARK_BENCH;
+    public static Supplier<Item> CONCRETE_PARK_PATH;
+    public static Supplier<Item> UNDERWATER_FEEDER;
+
+    // Gameplay Depth Items (v1.2.0)
+    public static Supplier<Item> PREHISTORIC_SADDLE;
+    public static Supplier<Item> DNA_SYRINGE;
+    public static Supplier<Item> RAW_PREHISTORIC_MEAT;
+    public static Supplier<Item> COOKED_PREHISTORIC_MEAT;
+    public static Supplier<Item> DODO_FEATHER;
+    public static Supplier<Item> DODO_EGG;
+    public static Supplier<Item> PREHISTORIC_SCALES;
+
     private static final Map<String, Supplier<Item>> BONE_CHIPS = new LinkedHashMap<>();
     private static final Map<String, Supplier<Item>> SPAWN_EGGS = new LinkedHashMap<>();
 
@@ -177,6 +198,26 @@ public final class ModItems {
         BIOTECH_FUEL = registerItem(platform, "biotech_fuel", Item::new, new Item.Properties());
         VET_KIT = registerItem(platform, "vet_kit", VetKitItem::new, new Item.Properties().stacksTo(16));
         TRANQ_ARROW = registerItem(platform, "tranq_arrow", com.prehistorica.item.TranqArrowItem::new, new Item.Properties());
+
+        // Museum & Visitor Center Block Items (v1.2.0)
+        MUSEUM_PEDESTAL = registerBlockItem(platform, "museum_pedestal", ModBlocks.MUSEUM_PEDESTAL);
+        FOSSIL_SKULL_DISPLAY = registerBlockItem(platform, "fossil_skull_display", ModBlocks.FOSSIL_SKULL_DISPLAY);
+        EXHIBIT_PLAQUE = registerBlockItem(platform, "exhibit_plaque", ModBlocks.EXHIBIT_PLAQUE);
+        VIEWING_RAILING = registerBlockItem(platform, "viewing_railing", ModBlocks.VIEWING_RAILING);
+        PARK_BENCH = registerBlockItem(platform, "park_bench", ModBlocks.PARK_BENCH);
+        CONCRETE_PARK_PATH = registerBlockItem(platform, "concrete_park_path", ModBlocks.CONCRETE_PARK_PATH);
+        UNDERWATER_FEEDER = registerBlockItem(platform, "underwater_feeder", ModBlocks.UNDERWATER_FEEDER);
+
+        // Gameplay Depth Items (v1.2.0)
+        PREHISTORIC_SADDLE = registerItem(platform, "prehistoric_saddle", PrehistoricSaddleItem::new, new Item.Properties().stacksTo(1));
+        DNA_SYRINGE = registerItem(platform, "dna_syringe", DnaSyringeItem::new, new Item.Properties().stacksTo(1).durability(32));
+        RAW_PREHISTORIC_MEAT = registerItem(platform, "raw_prehistoric_meat", Item::new,
+                new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).build()));
+        COOKED_PREHISTORIC_MEAT = registerItem(platform, "cooked_prehistoric_meat", Item::new,
+                new Item.Properties().food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.85f).build()));
+        DODO_FEATHER = registerItem(platform, "dodo_feather", Item::new, new Item.Properties());
+        DODO_EGG = registerItem(platform, "dodo_egg", Item::new, new Item.Properties().stacksTo(16));
+        PREHISTORIC_SCALES = registerItem(platform, "prehistoric_scales", Item::new, new Item.Properties());
 
         BONE_CHIPS.clear();
         SPAWN_EGGS.clear();

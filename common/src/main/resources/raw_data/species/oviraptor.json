@@ -1,0 +1,21 @@
+{
+  "id": "oviraptor",
+  "name": "Oviraptor",
+  "diet": "PLANTS",
+  "temperament": "SKITTISH",
+  "locomotion": "LAND",
+  "mountType": "none",
+  "maxHealth": 26.0,
+  "damage": 3.5,
+  "speed": 0.35,
+  "scale": 0.95,
+  "hitbox": [
+    0.95,
+    1.35
+  ],
+  "growth": {
+    "hatchling_ticks": 6000,
+    "juvenile_ticks": 9600,
+    "gestation_ticks": 2000
+  }
+}

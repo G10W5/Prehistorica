@@ -34,8 +34,8 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
                 72, 35, 28,
                 0xFFF5EBDC, 0xFF423A30, 0xFFE6A432,
                 0, -1, 1, -1,
-                "Brushing fossil matrix...",
-                "Insert Coal, Wood, or Bio-Fuel"
+                "gui.prehistorica.machine.fossil_bench.working",
+                "gui.prehistorica.machine.fossil_bench.fuel"
         ),
         GENETIC_LAB(
                 "textures/gui/machine_genetic_lab.png",
@@ -44,8 +44,8 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
                 74, 35, 28,
                 0xFFF0F4F8, 0xFF3A4048, 0xFF2ED1BA,
                 0, 1, 2, -1,
-                "Extracting prehistoric DNA...",
-                "Insert Coal, Blaze, or Bio-Fuel"
+                "gui.prehistorica.machine.genetic_lab.working",
+                "gui.prehistorica.machine.genetic_lab.fuel"
         ),
         BIO_SPLICER(
                 "textures/gui/machine_bio_splicer.png",
@@ -54,8 +54,8 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
                 74, 35, 28,
                 0xFFF0F4F8, 0xFF3A4048, 0xFF4DA6FF,
                 0, 1, 2, -1,
-                "Splicing genome sequence...",
-                "Insert Coal, Blaze, or Bio-Fuel"
+                "gui.prehistorica.machine.bio_splicer.working",
+                "gui.prehistorica.machine.bio_splicer.fuel"
         ),
         INCUBATOR(
                 "textures/gui/machine_incubator.png",
@@ -64,8 +64,8 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
                 78, 35, 32,
                 0xFFF4EFE8, 0xFF423D37, 0xFFE89B35,
                 0, -1, 1, 2,
-                "Warming embryo gently...",
-                "Insert Coal, Blaze, or Heat Fuel"
+                "gui.prehistorica.machine.incubator.working",
+                "gui.prehistorica.machine.incubator.fuel"
         ),
         BOTANICAL_CULTIVATOR(
                 "textures/gui/machine_cultivator.png",
@@ -74,8 +74,8 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
                 72, 35, 28,
                 0xFFF0F5F1, 0xFF39423B, 0xFF4CC76A,
                 0, -1, 1, -1,
-                "Sprouting ancient flora...",
-                "Insert Bone Meal or Organic Fuel"
+                "gui.prehistorica.machine.cultivator.working",
+                "gui.prehistorica.machine.cultivator.fuel"
         );
 
         final Identifier texture;
@@ -133,6 +133,31 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         this.theme = theme;
         this.inventoryLabelX = 8;
         this.inventoryLabelY = 75;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (this.menu instanceof com.prehistorica.machine.BioSplicerMenu) {
+            this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    morphButtonLabel(),
+                    btn -> {
+                        if (this.minecraft != null && this.minecraft.gameMode != null) {
+                            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 0);
+                        }
+                    }
+            ).bounds(this.leftPos + 70, this.topPos + 55, 34, 14).build());
+        }
+    }
+
+    private Component morphButtonLabel() {
+        if (this.menu instanceof com.prehistorica.machine.BioSplicerMenu bm) {
+            int m = bm.getSelectedMorph();
+            return m < 0
+                    ? Component.translatable("gui.prehistorica.bio_splicer.morph_auto")
+                    : Component.translatable("gui.prehistorica.bio_splicer.morph_num", m + 1);
+        }
+        return Component.empty();
     }
 
     @Override
@@ -221,6 +246,15 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
             graphics.fill(pillX - 2, pillY - 1, pillX + textW + 2, pillY + 8, 0xFF1B1917);
             graphics.text(this.font, label, pillX, pillY, progress > 0.0f ? 0xFFF2A83B : 0xFF7D7469, false);
         }
+
+        // Keep Bio-Splicer morph button label live as ContainerData syncs
+        if (this.menu instanceof com.prehistorica.machine.BioSplicerMenu) {
+            for (var child : this.children()) {
+                if (child instanceof net.minecraft.client.gui.components.Button btn) {
+                    btn.setMessage(morphButtonLabel());
+                }
+            }
+        }
     }
 
     private void drawGhostHint(GuiGraphicsExtractor graphics, int baseX, int baseY, int slotIdx, int u, int v) {
@@ -255,18 +289,27 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
 
+        // Bio-Splicer morph selector hover tooltip
+        if (this.menu instanceof com.prehistorica.machine.BioSplicerMenu && relX >= 70 && relX < 104 && relY >= 55 && relY < 69) {
+            graphics.setComponentTooltipForNextFrame(this.font, List.of(
+                    Component.translatable("gui.prehistorica.bio_splicer.morph_tooltip").withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.translatable("gui.prehistorica.bio_splicer.morph_hint").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
+            return;
+        }
+
         // Fuel gauge hover tooltip
         if (relX >= theme.fuelX && relX < theme.fuelX + 16 && relY >= theme.fuelY && relY < theme.fuelY + 14) {
             if (this.menu.isLit()) {
                 int pct = Math.round(this.menu.getBurnProgress() * 100.0f);
                 graphics.setComponentTooltipForNextFrame(this.font, List.of(
-                        Component.literal("Power Active: " + pct + "%").withStyle(ChatFormatting.GOLD),
-                        Component.literal("Machine is energized and ready!").withStyle(ChatFormatting.GRAY)
+                        Component.translatable("gui.prehistorica.machine.power_active", pct).withStyle(ChatFormatting.GOLD),
+                        Component.translatable("gui.prehistorica.machine.energized").withStyle(ChatFormatting.GRAY)
                 ), mouseX, mouseY);
             } else {
                 graphics.setComponentTooltipForNextFrame(this.font, List.of(
-                        Component.literal("No Power").withStyle(ChatFormatting.YELLOW),
-                        Component.literal(theme.fuelHint).withStyle(ChatFormatting.GRAY)
+                        Component.translatable("gui.prehistorica.machine.no_power").withStyle(ChatFormatting.YELLOW),
+                        Component.translatable(theme.fuelHint).withStyle(ChatFormatting.GRAY)
                 ), mouseX, mouseY);
             }
             return;
@@ -278,13 +321,13 @@ public class PrehistoricaMachineScreen<T extends PrehistoricaMachineMenu> extend
             int pct = Math.round(progress * 100.0f);
             if (progress > 0.0f) {
                 graphics.setComponentTooltipForNextFrame(this.font, List.of(
-                        Component.literal("Progress: " + pct + "%").withStyle(ChatFormatting.AQUA),
-                        Component.literal(theme.workingHint).withStyle(ChatFormatting.GRAY)
+                        Component.translatable("gui.prehistorica.machine.progress", pct).withStyle(ChatFormatting.AQUA),
+                        Component.translatable(theme.workingHint).withStyle(ChatFormatting.GRAY)
                 ), mouseX, mouseY);
             } else {
                 graphics.setComponentTooltipForNextFrame(this.font, List.of(
-                        Component.literal("Idle (0%)").withStyle(ChatFormatting.WHITE),
-                        Component.literal("Add ingredients and fuel to begin!").withStyle(ChatFormatting.GRAY)
+                        Component.translatable("gui.prehistorica.machine.idle").withStyle(ChatFormatting.WHITE),
+                        Component.translatable("gui.prehistorica.machine.idle_hint").withStyle(ChatFormatting.GRAY)
                 ), mouseX, mouseY);
             }
         }

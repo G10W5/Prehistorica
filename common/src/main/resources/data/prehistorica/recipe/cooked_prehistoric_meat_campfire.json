@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "prehistorica:raw_prehistoric_meat",
+  "result": {
+    "id": "prehistorica:cooked_prehistoric_meat"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}
