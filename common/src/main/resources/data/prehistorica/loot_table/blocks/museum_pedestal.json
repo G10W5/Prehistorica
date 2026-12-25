@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:museum_pedestal",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "minecraft:custom_name",
+              "prehistorica:exhibit_species",
+              "prehistorica:exhibit_pose"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "prehistorica:blocks/museum_pedestal"
+}

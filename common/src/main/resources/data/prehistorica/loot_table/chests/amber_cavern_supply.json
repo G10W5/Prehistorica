@@ -1,0 +1,100 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "prehistorica:chests/amber_cavern_supply",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:amber_chunk",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:fossil_bones",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:plant_fossil",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:biotech_fuel",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:empty_vial",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:tyrannosaurus_bone_chip",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:giganotosaurus_bone_chip",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:utahraptor_bone_chip",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:host_egg",
+          "weight": 4
+        }
+      ]
+    }
+  ]
+}

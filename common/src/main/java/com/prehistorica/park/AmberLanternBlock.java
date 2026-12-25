@@ -59,7 +59,6 @@ public class AmberLanternBlock extends Block {
                 .setValue(FACING, Direction.NORTH));
     }
 
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(MOUNT, FACING);

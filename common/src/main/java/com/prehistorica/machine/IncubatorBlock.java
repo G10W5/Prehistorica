@@ -26,7 +26,6 @@ public class IncubatorBlock extends AbstractPrehistoricaMachineBlock {
                 .setValue(HAS_EGG, false));
     }
 
-
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return super.getStateForPlacement(context).setValue(HAS_EGG, false);

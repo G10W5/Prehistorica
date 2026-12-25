@@ -20,7 +20,6 @@ public class TallTreeFernBlock extends DoublePlantBlock implements BonemealableB
         super(properties);
     }
 
-
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
         return true;

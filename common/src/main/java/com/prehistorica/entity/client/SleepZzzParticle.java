@@ -47,7 +47,7 @@ public class SleepZzzParticle extends SingleQuadParticle {
         this.z += this.zd;
         // Grow gently as it rises, fade out smoothly near end of life
         this.quadSize = Mth.lerp(Math.min(1.0f, progress * 1.4f), 0.13f, 0.25f);
-        this.alpha = progress > 0.72f ? Mth.clamp(1.0f - (progress - 0.72f) / 0.28f, 0.0f, 1.0f) : 0.95f;
+        this.alpha = progress > 0.72f ? Math.clamp(1.0f - (progress - 0.72f) / 0.28f, 0.0f, 1.0f) : 0.95f;
         this.setSpriteFromAge(this.sprites);
     }
 

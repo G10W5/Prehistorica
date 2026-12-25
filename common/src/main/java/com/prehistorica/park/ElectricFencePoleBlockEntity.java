@@ -50,7 +50,7 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
     }
 
     public void setPoleHeight(int height) {
-        int clamped = Mth.clamp(height, 1, ElectricFencePoleBlock.MAX_HEIGHT);
+        int clamped = Math.clamp(height, 1, ElectricFencePoleBlock.MAX_HEIGHT);
         if (this.poleHeight != clamped) {
             this.poleHeight = clamped;
             syncToClients();
@@ -202,6 +202,6 @@ public class ElectricFencePoleBlockEntity extends AbstractPowerNodeBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        poleHeight = Mth.clamp(input.getIntOr("PoleHeight", ElectricFencePoleBlock.DEFAULT_HEIGHT), 1, ElectricFencePoleBlock.MAX_HEIGHT);
+        poleHeight = Math.clamp(input.getIntOr("PoleHeight", ElectricFencePoleBlock.DEFAULT_HEIGHT), 1, ElectricFencePoleBlock.MAX_HEIGHT);
     }
 }

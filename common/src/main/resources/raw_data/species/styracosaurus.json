@@ -1,0 +1,21 @@
+{
+  "id": "styracosaurus",
+  "name": "Styracosaurus",
+  "diet": "PLANTS",
+  "temperament": "TERRITORIAL",
+  "locomotion": "LAND",
+  "mountType": "none",
+  "maxHealth": 92.0,
+  "damage": 10.0,
+  "speed": 0.23,
+  "scale": 2.05,
+  "hitbox": [
+    2.5,
+    2.7
+  ],
+  "growth": {
+    "hatchling_ticks": 9600,
+    "juvenile_ticks": 14400,
+    "gestation_ticks": 3200
+  }
+}

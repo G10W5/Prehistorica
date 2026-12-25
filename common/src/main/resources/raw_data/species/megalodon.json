@@ -1,0 +1,21 @@
+{
+  "id": "megalodon",
+  "name": "Megalodon",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "AQUATIC",
+  "mountType": "none",
+  "maxHealth": 150.0,
+  "damage": 16.0,
+  "speed": 0.36,
+  "scale": 1.55,
+  "hitbox": [
+    2.8,
+    2.2
+  ],
+  "growth": {
+    "hatchling_ticks": 11400,
+    "juvenile_ticks": 18000,
+    "gestation_ticks": 4200
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:root",
+  "display": {
+    "icon": {
+      "id": "prehistorica:ginkgo_sapling"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.paleobotanist.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.paleobotanist.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cultivated_flora": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "cultivated_flora"
+    ]
+  ]
+}

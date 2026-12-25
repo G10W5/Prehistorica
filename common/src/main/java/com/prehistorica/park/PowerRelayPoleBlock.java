@@ -1,7 +1,5 @@
 package com.prehistorica.park;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.prehistorica.Prehistorica;
 import com.prehistorica.item.ElectricWireSpoolItem;
 import com.prehistorica.item.FieldJournalItem;
@@ -82,7 +80,6 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
                 .setValue(PART, PolePart.BASE)
                 .setValue(FACING, Direction.NORTH));
     }
-
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
@@ -217,8 +214,15 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
             for (int i = 0; i < height; i++) {
                 BlockPos segPos = basePos.above(i);
                 if (!segPos.equals(pos) && level.getBlockState(segPos).is(this)) {
-                    level.setBlock(segPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.setBlock(segPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                 }
+            }
+
+            BlockPos aboveTop = basePos.above(height);
+            BlockState topNeighbor = level.getBlockState(aboveTop);
+            if (topNeighbor.getBlock() instanceof AmberLanternBlock
+                    && topNeighbor.getValue(AmberLanternBlock.MOUNT) == AmberLanternBlock.LampMount.POLE) {
+                level.setBlock(aboveTop, topNeighbor.setValue(AmberLanternBlock.MOUNT, AmberLanternBlock.LampMount.FLOOR), Block.UPDATE_CLIENTS);
             }
 
             if (!creative) {
@@ -272,7 +276,7 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
                         ParkPowerGrid.recompute(sl, basePos);
                     }
                 }
-                level.playSound(null, newTop, metal ? SoundEvents.METAL_PLACE : SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.9f, 1.1f);
+                level.playSound(null, newTop, metal ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.CHISELED_BOOKSHELF_INSERT, SoundSource.BLOCKS, 0.9f, 1.1f);
                 player.sendOverlayMessage(Component.literal("Power pole extended to " + (height + 1) + " blocks tall"));
             }
             return InteractionResult.SUCCESS;
@@ -290,7 +294,7 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    level.playSound(null, lampPos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                    level.playSound(null, lampPos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -317,15 +321,6 @@ public class PowerRelayPoleBlock extends BaseEntityBlock {
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level instanceof ServerLevel serverLevel) {
-            BlockPos basePos = findBasePos(level, pos);
-            player.sendOverlayMessage(Component.literal(ParkPowerGrid.describeGrid(serverLevel, basePos)));
-        }
-        return InteractionResult.SUCCESS;
     }
 
     @Override

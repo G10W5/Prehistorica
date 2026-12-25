@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GBG",
+    " D ",
+    "DDD"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "B": "prehistorica:fossil_bones",
+    "D": "minecraft:polished_deepslate"
+  },
+  "result": {
+    "id": "prehistorica:museum_pedestal",
+    "count": 1
+  }
+}

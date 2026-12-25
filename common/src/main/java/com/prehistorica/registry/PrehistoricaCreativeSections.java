@@ -63,7 +63,6 @@ public final class PrehistoricaCreativeSections {
         machines.add(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()));
         machines.add(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()));
         machines.add(new ItemStack(ModItems.PARK_SECURITY_GATE.get()));
-        machines.add(new ItemStack(ModItems.PARK_GATE_FILLER.get()));
         machines.add(new ItemStack(ModItems.WOODEN_POWER_POLE.get()));
         machines.add(new ItemStack(ModItems.METAL_POWER_POLE.get()));
         machines.add(new ItemStack(ModItems.SOLAR_GENERATOR.get()));
@@ -75,7 +74,15 @@ public final class PrehistoricaCreativeSections {
         machines.add(new ItemStack(ModItems.PARK_WARNING_SIGN.get()));
         machines.add(new ItemStack(ModItems.DINO_WHISTLE.get()));
         machines.add(new ItemStack(ModItems.TRANQ_ARROW.get()));
-        sections.add(new SectionDef("Machinery & Park", new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()), 0xFFD49838, machines));
+        machines.add(new ItemStack(ModItems.PREHISTORIC_SADDLE.get()));
+        machines.add(new ItemStack(ModItems.MUSEUM_PEDESTAL.get()));
+        machines.add(new ItemStack(ModItems.FOSSIL_SKULL_DISPLAY.get()));
+        machines.add(new ItemStack(ModItems.EXHIBIT_PLAQUE.get()));
+        machines.add(new ItemStack(ModItems.VIEWING_RAILING.get()));
+        machines.add(new ItemStack(ModItems.PARK_BENCH.get()));
+        machines.add(new ItemStack(ModItems.CONCRETE_PARK_PATH.get()));
+        machines.add(new ItemStack(ModItems.UNDERWATER_FEEDER.get()));
+        sections.add(new SectionDef("creative.prehistorica.section.park", new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()), 0xFFD49838, machines));
 
         // 2. Fossils & Lab Gear
         List<ItemStack> fossils = new ArrayList<>();
@@ -92,10 +99,16 @@ public final class PrehistoricaCreativeSections {
         fossils.add(new ItemStack(ModItems.EMPTY_VIAL.get()));
         fossils.add(new ItemStack(ModItems.PETRI_DISH.get()));
         fossils.add(new ItemStack(ModItems.HOST_EGG.get()));
+        fossils.add(new ItemStack(ModItems.DODO_EGG.get()));
+        fossils.add(new ItemStack(ModItems.DODO_FEATHER.get()));
+        fossils.add(new ItemStack(ModItems.PREHISTORIC_SCALES.get()));
+        fossils.add(new ItemStack(ModItems.RAW_PREHISTORIC_MEAT.get()));
+        fossils.add(new ItemStack(ModItems.COOKED_PREHISTORIC_MEAT.get()));
         fossils.add(new ItemStack(ModItems.NUTRIENT_PASTE.get()));
         fossils.add(new ItemStack(ModItems.BIOTECH_FUEL.get()));
+        fossils.add(new ItemStack(ModItems.DNA_SYRINGE.get()));
         fossils.add(new ItemStack(ModItems.VET_KIT.get()));
-        sections.add(new SectionDef("Fossils & Lab Gear", new ItemStack(ModItems.AMBER_CHUNK.get()), 0xFFC29B64, fossils));
+        sections.add(new SectionDef("creative.prehistorica.section.fossils", new ItemStack(ModItems.AMBER_CHUNK.get()), 0xFFC29B64, fossils));
 
         // 3. Prehistoric Flora
         List<ItemStack> flora = new ArrayList<>();
@@ -122,27 +135,27 @@ public final class PrehistoricaCreativeSections {
         for (PrehistoricFlora pf : PrehistoricFlora.all()) {
             flora.add(SporeDishItem.createStack(pf.id()));
         }
-        sections.add(new SectionDef("Prehistoric Flora", new ItemStack(ModItems.GINKGO_SAPLING.get()), 0xFF62B454, flora));
+        sections.add(new SectionDef("creative.prehistorica.section.flora", new ItemStack(ModItems.GINKGO_SAPLING.get()), 0xFF62B454, flora));
 
-        // 4. Dinosaurs (20 species)
+        // 4. Dinosaurs
         List<ItemStack> dinos = new ArrayList<>();
         List<ItemStack> ancientFauna = new ArrayList<>();
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             var egg = ModItems.allSpawnEggs().get(species.id());
             if (egg != null) {
-                if (NON_DINO_FAUNA.contains(species.id())) {
+                if (com.prehistorica.species.SpeciesTraits.isNonDinoFauna(species.id())) {
                     ancientFauna.add(new ItemStack(egg.get()));
                 } else {
                     dinos.add(new ItemStack(egg.get()));
                 }
             }
         }
-        sections.add(new SectionDef("Dinosaurs", new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), 0xFFD45A46, dinos));
+        sections.add(new SectionDef("creative.prehistorica.section.dinosaurs", new ItemStack(ModItems.allSpawnEggs().get("tyrannosaurus").get()), 0xFFD45A46, dinos));
 
-        // 5. Ancient Fish & Fauna (Coelacanth, Trilobite, Dunkleosteus, Dodo, Dimetrodon)
+        // 5. Ancient Fish & Fauna
         var coelEgg = ModItems.allSpawnEggs().get("coelacanth");
         ItemStack faunaIcon = coelEgg != null ? new ItemStack(coelEgg.get()) : new ItemStack(ModItems.AMBER_CHUNK.get());
-        sections.add(new SectionDef("Ancient Fish & Fauna", faunaIcon, 0xFF3E98C8, ancientFauna));
+        sections.add(new SectionDef("creative.prehistorica.section.fauna", faunaIcon, 0xFF3E98C8, ancientFauna));
 
         // 6. Genetics & Eggs (Bone Chips, 100% DNA Vials, Fertilized Eggs, 3D Incubated Eggs)
         List<ItemStack> genetics = new ArrayList<>();
@@ -161,7 +174,7 @@ public final class PrehistoricaCreativeSections {
         for (SpeciesDefinition species : SpeciesRegistry.all()) {
             genetics.add(IncubatedEggItem.createStack(species.id(), 100));
         }
-        sections.add(new SectionDef("Genetics & Eggs", DnaVialItem.createStack("velociraptor", 100), 0xFF42B8C6, genetics));
+        sections.add(new SectionDef("creative.prehistorica.section.genetics", DnaVialItem.createStack("velociraptor", 100), 0xFF42B8C6, genetics));
 
         return sections;
     }

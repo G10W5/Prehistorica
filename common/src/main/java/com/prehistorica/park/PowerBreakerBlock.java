@@ -68,7 +68,6 @@ public class PowerBreakerBlock extends BaseEntityBlock {
                 .setValue(POWER_SOURCE, GridSource.OFF));
     }
 
-
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;

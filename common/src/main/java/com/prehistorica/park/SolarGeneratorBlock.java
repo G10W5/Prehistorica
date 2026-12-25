@@ -59,7 +59,6 @@ public class SolarGeneratorBlock extends BaseEntityBlock {
                 .setValue(ACTIVE, false));
     }
 
-
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;

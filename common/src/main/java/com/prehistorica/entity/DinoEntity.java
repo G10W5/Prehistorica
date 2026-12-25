@@ -81,7 +81,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class DinoEntity extends Animal implements GeoEntity {
+public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world.entity.PlayerRideableJumping {
     private static final EntityDataAccessor<Integer> DATA_GROWTH_STAGE =
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_GROWTH_TICKS =
@@ -108,6 +108,8 @@ public class DinoEntity extends Animal implements GeoEntity {
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_SEDATED_TICKS =
             SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_SADDLED =
+            SynchedEntityData.defineId(DinoEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Number of natural color morphs every species ships with (textures: id.png, id_v1.png .. id_v3.png). */
     public static final int COLOR_VARIANT_COUNT = 4;
@@ -147,7 +149,13 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     public static boolean isMeatFood(ItemStack stack) {
-        return !stack.isEmpty() && MEAT_FOODS.contains(stack.getItem());
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Item item = stack.getItem();
+        return MEAT_FOODS.contains(item)
+                || item == com.prehistorica.registry.ModItems.RAW_PREHISTORIC_MEAT.get()
+                || item == com.prehistorica.registry.ModItems.COOKED_PREHISTORIC_MEAT.get();
     }
 
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
@@ -168,6 +176,9 @@ public class DinoEntity extends Animal implements GeoEntity {
     private int fenceRepelTicks = 0;
     private double fenceRepelX = 0.0;
     private double fenceRepelZ = 0.0;
+    private int syringeCooldownTicks = 0;
+    private int mountChargeTicks = 0;
+    private int mountBoostTicks = 0;
 
     public DinoEntity(EntityType<? extends Animal> type, Level level, String speciesId) {
         super(type, level);
@@ -205,11 +216,31 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     public boolean isPrehistoricFish() {
-        return "coelacanth".equals(this.speciesId) || "dunkleosteus".equals(this.speciesId);
+        return com.prehistorica.species.SpeciesTraits.isPrehistoricFish(this.speciesId);
     }
 
     public boolean isSmallAquaticSpecies() {
-        return isPrehistoricFish() || "trilobite".equals(this.speciesId);
+        return com.prehistorica.species.SpeciesTraits.isSmallAquatic(this.speciesId);
+    }
+
+    public boolean isSaddled() {
+        return this.entityData.get(DATA_SADDLED);
+    }
+
+    public void setSaddled(boolean saddled) {
+        this.entityData.set(DATA_SADDLED, saddled);
+    }
+
+    public boolean canBeSampledBySyringe() {
+        return this.syringeCooldownTicks <= 0;
+    }
+
+    public int getSyringeCooldownTicks() {
+        return this.syringeCooldownTicks;
+    }
+
+    public void markSyringeSampled(int ticks) {
+        this.syringeCooldownTicks = Math.max(0, ticks);
     }
 
     private int getAquaticMaxAir() {
@@ -244,7 +275,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         setFemale(this.random.nextBoolean());
         setColorVariant(this.random.nextInt(COLOR_VARIANT_COUNT));
         setHunger(100);
-        setDnaQuality(Mth.clamp(dnaQuality, 1, 100));
+        setDnaQuality(Math.clamp(dnaQuality, 1, 100));
         setHealth(getMaxHealth());
         refreshDimensions();
     }
@@ -265,6 +296,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         builder.define(DATA_SLEEPING, false);
         builder.define(DATA_LANDED, false);
         builder.define(DATA_SEDATED_TICKS, 0);
+        builder.define(DATA_SADDLED, false);
     }
 
     @Override
@@ -409,8 +441,141 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
+    public boolean dismountsUnderwater() {
+        return this.species == null || !this.species.locomotion().isAquaticLike();
+    }
+
+    @Override
+    public boolean isFlyingVehicle() {
+        return this.hasControllingPassenger() && this.species != null
+                && "glide".equals(this.species.mountType()) && !this.onGround();
+    }
+
+    @Nullable
+    @Override
+    public LivingEntity getControllingPassenger() {
+        if (this.isSaddled() && this.getFirstPassenger() instanceof Player player) {
+            return player;
+        }
+        return null;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(net.minecraft.world.entity.Entity passenger, EntityDimensions dims, float scale) {
+        return new Vec3(0.0, dims.height() * 0.78, 0.0);
+    }
+
+    @Override
+    public boolean canJump() {
+        return this.isSaddled() && this.species != null && this.species.isRideable();
+    }
+
+    @Override
+    public void onPlayerJump(int power) {
+        if (!this.isSaddled() || this.species == null) {
+            return;
+        }
+        float frac = Math.clamp(power / 100.0f, 0.1f, 1.0f);
+        String mt = this.species.mountType();
+        if ("glide".equals(mt)) {
+            this.setDinoLanded(false);
+            this.setNoGravity(false);
+            this.setDeltaMovement(this.getDeltaMovement().x, 0.55 + frac * 0.45, this.getDeltaMovement().z);
+            this.setOnGround(false);
+        } else if ("charge".equals(mt)) {
+            this.mountChargeTicks = 28 + Math.round(frac * 20);
+            Vec3 look = this.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
+            this.setDeltaMovement(look.scale(0.8 + frac * 0.45).add(0.0, 0.12, 0.0));
+        } else if ("sprint".equals(mt)) {
+            this.mountBoostTicks = 40 + Math.round(frac * 35);
+            if (this.onGround()) {
+                this.jumpFromGround();
+            }
+        } else if ("swim".equals(mt) && this.isInWater()) {
+            Vec3 look = this.getLookAngle();
+            this.setDeltaMovement(this.getDeltaMovement().add(look.scale(0.35 + frac * 0.3)));
+        }
+    }
+
+    @Override
+    public void handleStartJump(int power) {
+    }
+
+    @Override
+    public void handleStopJump() {
+    }
+
+    @Override
+    protected void tickRidden(Player player, Vec3 travelVector) {
+        super.tickRidden(player, travelVector);
+        this.setRot(player.getYRot(), player.getXRot() * 0.5f);
+        this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
+
+        if (!this.level().isClientSide() && this.species != null) {
+            if ("swim".equals(this.species.mountType()) && player.isInWater()) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WATER_BREATHING, 40, 0, true, false, false));
+            }
+            if (this.mountChargeTicks > 0 && this.level() instanceof ServerLevel sl) {
+                for (LivingEntity hit : sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(1.1),
+                        e -> e != this && e != player && e.isAlive())) {
+                    hit.hurtServer(sl, this.damageSources().mobAttack(this), (float) (this.species.damage() * 1.35));
+                    Vec3 push = hit.position().subtract(this.position()).normalize().scale(1.15);
+                    hit.push(push.x, 0.32, push.z);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
+        float xxa = player.xxa * 0.5f;
+        float zza = player.zza;
+        if (zza <= 0.0f) {
+            zza *= 0.25f;
+        }
+        return new Vec3(xxa, 0.0, zza);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player player) {
+        float base = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        String mt = this.species != null ? this.species.mountType() : "none";
+        if ("sprint".equals(mt)) {
+            return base * (this.mountBoostTicks > 0 ? 1.75f : 1.35f);
+        }
+        if ("charge".equals(mt)) {
+            return base * (this.mountChargeTicks > 0 ? 1.55f : 1.05f);
+        }
+        if ("swim".equals(mt)) {
+            return base * (this.isInWater() ? 1.6f : 0.7f);
+        }
+        return base * 1.15f;
+    }
+
+    @Override
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
+        if (this.isSaddled()) {
+            this.spawnAtLocation(level, new ItemStack(com.prehistorica.registry.ModItems.PREHISTORIC_SADDLE.get()));
+            this.setSaddled(false);
+        }
+    }
+
+    @Override
     protected void travelInWater(Vec3 travelVector, double gravity, boolean isFalling, double oldY) {
-        if (this.species != null && this.species.locomotion() == Locomotion.AQUATIC && this.isEffectiveAi()) {
+        if (this.getControllingPassenger() instanceof Player player && this.species != null && this.species.locomotion().isAquaticLike()) {
+            float thrust = Math.max(0.06f, this.getRiddenSpeed(player) * 0.55f);
+            this.moveRelative(thrust, travelVector);
+            double dy = travelVector.z > 0.05 ? -Math.sin(Math.toRadians(player.getXRot())) * 0.14 : 0.0;
+            Vec3 vel = this.getDeltaMovement();
+            this.setDeltaMovement(vel.x, vel.y * 0.75 + dy, vel.z);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.86));
+            this.calculateEntityAnimation(false);
+            return;
+        }
+        if (this.species != null && this.species.locomotion().isAquaticLike() && this.isEffectiveAi()) {
             // Smooth, steady 3D underwater propulsion driven by DinoAquaticMoveControl (no bobbing, no spinning!)
             float thrust = Math.max(0.03f, this.getSpeed());
             this.moveRelative(thrust, travelVector);
@@ -424,6 +589,19 @@ public class DinoEntity extends Animal implements GeoEntity {
 
     @Override
     public void travel(Vec3 travelVector) {
+        if (this.getControllingPassenger() instanceof Player player && this.species != null && "glide".equals(this.species.mountType()) && !this.onGround()) {
+            float speed = Math.max(0.05f, this.getRiddenSpeed(player) * 0.35f);
+            this.moveRelative(speed, travelVector);
+            Vec3 vel = this.getDeltaMovement();
+            double vy = Math.max(-0.14, vel.y - 0.035);
+            if (travelVector.z > 0.05 && player.getXRot() < -12.0f) {
+                vy = Math.min(0.18, vy + 0.045);
+            }
+            this.setDeltaMovement(vel.x * 0.94, vy, vel.z * 0.94);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.calculateEntityAnimation(false);
+            return;
+        }
         if (this.species != null && this.species.locomotion() == Locomotion.FLYING && this.isEffectiveAi() && !this.isInWater() && this.isNoGravity()) {
             this.moveRelative(this.getSpeed() * 0.22f, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -513,8 +691,14 @@ public class DinoEntity extends Animal implements GeoEntity {
         super.aiStep();
 
         if (!this.level().isClientSide()) {
-            if (getGrowthStage() == GrowthStage.HATCHLING && this.getAge() > -12000) {
-                this.setAge(-24000);
+            if (syringeCooldownTicks > 0) {
+                syringeCooldownTicks--;
+            }
+            if (mountChargeTicks > 0) {
+                mountChargeTicks--;
+            }
+            if (mountBoostTicks > 0) {
+                mountBoostTicks--;
             }
             if (fenceRepelTicks > 0) {
                 fenceRepelTicks--;
@@ -976,7 +1160,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         if (diet.eatsPlants() && isPlantFood(stack)) {
             return true;
         }
-        return diet.eatsMeat() && MEAT_FOODS.contains(stack.getItem());
+        return diet.eatsMeat() && isMeatFood(stack);
     }
 
     @Override
@@ -988,6 +1172,37 @@ public class DinoEntity extends Animal implements GeoEntity {
                 com.prehistorica.item.FieldJournalItem.setOpenVisual(stack, true);
                 player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
                 com.prehistorica.Prehistorica.openFieldJournalForDinoClient(hand, this);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        if (stack.getItem() instanceof com.prehistorica.item.PrehistoricSaddleItem) {
+            if (!this.level().isClientSide()) {
+                if (this.species == null || !this.species.isRideable()) {
+                    player.sendOverlayMessage(Component.translatable("message.prehistorica.mount.not_rideable")
+                            .withStyle(ChatFormatting.YELLOW));
+                    return InteractionResult.FAIL;
+                }
+                if (getGrowthStage() != GrowthStage.ADULT) {
+                    player.sendOverlayMessage(Component.translatable("message.prehistorica.mount.not_adult")
+                            .withStyle(ChatFormatting.YELLOW));
+                    return InteractionResult.FAIL;
+                }
+                if (!isImprinted()) {
+                    player.sendOverlayMessage(Component.translatable("message.prehistorica.mount.not_imprinted")
+                            .withStyle(ChatFormatting.YELLOW));
+                    return InteractionResult.FAIL;
+                }
+                if (!isSaddled()) {
+                    setSaddled(true);
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    playSound(SoundEvents.HORSE_SADDLE.value(), 1.0f, 1.0f);
+                    player.sendOverlayMessage(Component.translatable("message.prehistorica.mount.saddled", species.displayName())
+                            .withStyle(ChatFormatting.GREEN));
+                    return InteractionResult.SUCCESS;
+                }
             }
             return InteractionResult.SUCCESS;
         }
@@ -1019,9 +1234,12 @@ public class DinoEntity extends Animal implements GeoEntity {
                             if (this.level() instanceof ServerLevel serverLevel) {
                                 serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 10, 0.4, 0.4, 0.4, 0.05);
                             }
-                            player.sendOverlayMessage(Component.literal(species.displayName() + " imprinted on you!").withStyle(ChatFormatting.GREEN));
+                            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                                com.prehistorica.advancement.PrehistoricaAdvancements.grantSpecies(sp, this.speciesId);
+                            }
+                            player.sendOverlayMessage(Component.translatable("message.prehistorica.dino.imprinted", species.displayName()).withStyle(ChatFormatting.GREEN));
                         } else {
-                            player.sendOverlayMessage(Component.literal("Imprinting progress: " + count + "/3").withStyle(ChatFormatting.AQUA));
+                            player.sendOverlayMessage(Component.translatable("message.prehistorica.dino.imprint_progress", count).withStyle(ChatFormatting.AQUA));
                         }
                     }
                 } else if (getHunger() >= 60 && canFallInLove()) {
@@ -1035,7 +1253,21 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (!this.level().isClientSide()) {
                 boolean nextSit = !isDinoSitting();
                 setDinoSitting(nextSit);
-                player.sendOverlayMessage(Component.literal(species.displayName() + (nextSit ? " is now staying." : " is now following you.")).withStyle(ChatFormatting.YELLOW));
+                player.sendOverlayMessage(Component.translatable(
+                        nextSit ? "message.prehistorica.dino.staying" : "message.prehistorica.dino.following",
+                        species.displayName()).withStyle(ChatFormatting.YELLOW));
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND && !player.isShiftKeyDown()
+                && isSaddled() && getGrowthStage() == GrowthStage.ADULT
+                && !isDinoSleeping() && getSedatedTicks() == 0 && !this.isVehicle()) {
+            if (!this.level().isClientSide()) {
+                player.startRiding(this);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.prehistorica.advancement.PrehistoricaAdvancements.grant(sp, "dino_rider", "rode_dino");
+                }
             }
             return InteractionResult.SUCCESS;
         }
@@ -1083,6 +1315,11 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     @Override
+    public boolean canAgeUp() {
+        return false;
+    }
+
+    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (DATA_GROWTH_STAGE.equals(key) || DATA_GROWTH_TICKS.equals(key)) {
@@ -1096,10 +1333,10 @@ public class DinoEntity extends Animal implements GeoEntity {
             return 1.0f;
         }
         if (stage == GrowthStage.HATCHLING) {
-            float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
+            float t = Math.clamp((float) getGrowthTicks() / Math.max(1, species.hatchlingTicks()), 0.0f, 1.0f);
             return Mth.lerp(t, GrowthStage.HATCHLING.scaleMultiplier(), GrowthStage.JUVENILE.scaleMultiplier());
         }
-        float t = Mth.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
+        float t = Math.clamp((float) getGrowthTicks() / Math.max(1, species.juvenileTicks()), 0.0f, 1.0f);
         return Mth.lerp(t, GrowthStage.JUVENILE.scaleMultiplier(), GrowthStage.ADULT.scaleMultiplier());
     }
 
@@ -1155,7 +1392,7 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     public void setHunger(int hunger) {
-        this.entityData.set(DATA_HUNGER, Mth.clamp(hunger, 0, 100));
+        this.entityData.set(DATA_HUNGER, Math.clamp(hunger, 0, 100));
     }
 
     public void restoreHunger(int amount) {
@@ -1167,7 +1404,7 @@ public class DinoEntity extends Animal implements GeoEntity {
     }
 
     public void setDnaQuality(int quality) {
-        this.entityData.set(DATA_DNA_QUALITY, Mth.clamp(quality, 1, 100));
+        this.entityData.set(DATA_DNA_QUALITY, Math.clamp(quality, 1, 100));
     }
 
     public int getImprintCount() {
@@ -1183,7 +1420,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         int elapsed = stage == GrowthStage.HATCHLING
                 ? getGrowthTicks()
                 : species.hatchlingTicks() + getGrowthTicks();
-        return Mth.clamp(Math.round((elapsed * 100.0f) / total), 0, 99);
+        return Math.clamp(Math.round((elapsed * 100.0f) / total), 0, 99);
     }
 
     public String getOwnerUuidString() {
@@ -1266,20 +1503,18 @@ public class DinoEntity extends Animal implements GeoEntity {
     );
 
     public int getColorVariant() {
-        return Mth.clamp(this.entityData.get(DATA_COLOR_VARIANT), 0, COLOR_VARIANT_COUNT - 1);
+        return Math.clamp((int) this.entityData.get(DATA_COLOR_VARIANT), 0, COLOR_VARIANT_COUNT - 1);
     }
 
     public void setColorVariant(int variant) {
-        this.entityData.set(DATA_COLOR_VARIANT, Mth.clamp(variant, 0, COLOR_VARIANT_COUNT - 1));
+        this.entityData.set(DATA_COLOR_VARIANT, Math.clamp(variant, 0, COLOR_VARIANT_COUNT - 1));
     }
 
     public String getColorVariantName() {
-        String[] names = MORPH_NAMES.get(speciesId);
-        int v = getColorVariant();
-        return names != null && v < names.length ? names[v] : "Morph " + (v + 1);
+        return com.prehistorica.species.SpeciesTraits.morphName(speciesId, getColorVariant());
     }
 
-    // --- Persistence (MC 26.1.2 ValueInput / ValueOutput) ---
+    // --- Persistence (MC 26.4 ValueInput / ValueOutput) ---
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
@@ -1299,6 +1534,7 @@ public class DinoEntity extends Animal implements GeoEntity {
         output.putInt("StarvationTicks", this.starvationTickCounter);
         output.putInt("SedatedTicks", getSedatedTicks());
         output.putInt("TranqBuildup", this.tranqBuildup);
+        output.putBoolean("Saddled", isSaddled());
     }
 
     @Override
@@ -1323,7 +1559,8 @@ public class DinoEntity extends Animal implements GeoEntity {
         this.wildSpawned = input.getBooleanOr("WildSpawned", false);
         this.starvationTickCounter = Math.max(0, input.getIntOr("StarvationTicks", 0));
         this.entityData.set(DATA_SEDATED_TICKS, Math.max(0, input.getIntOr("SedatedTicks", 0)));
-        this.tranqBuildup = Mth.clamp(input.getIntOr("TranqBuildup", 0), 0, 99);
+        this.tranqBuildup = Math.clamp(input.getIntOr("TranqBuildup", 0), 0, 99);
+        setSaddled(input.getBooleanOr("Saddled", false));
         refreshDimensions();
     }
 
@@ -1673,15 +1910,15 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (this.dino.isInWater()) {
                 float baseSpeed = (float) (this.speedModifier * this.dino.getAttributeValue(Attributes.MOVEMENT_SPEED));
                 // Slow forward glide slightly during sharper turns so it pivots smoothly without orbiting!
-                float turnFactor = Mth.clamp(1.0f - (yawDiff - 18.0f) / 110.0f, 0.25f, 1.0f);
-                float swimSpeed = Mth.clamp(baseSpeed * 0.22f * turnFactor, 0.025f, 0.14f);
+                float turnFactor = Math.clamp(1.0f - (yawDiff - 18.0f) / 110.0f, 0.25f, 1.0f);
+                float swimSpeed = Math.clamp(baseSpeed * 0.22f * turnFactor, 0.025f, 0.14f);
                 this.dino.setSpeed(swimSpeed);
                 this.dino.setZza(horizDist > 0.65 ? 1.0f : 0.2f);
-                this.dino.setYya(Mth.clamp((float) (dy * 0.35), -0.45f, 0.45f));
+                this.dino.setYya(Math.clamp((float) (dy * 0.35), -0.45f, 0.45f));
                 this.dino.setXxa(0.0f);
                 // Keep pitch subtle and graceful (never ±85° vertical nose-dives!)
                 float targetPitch = horizDist > 0.5
-                        ? Mth.clamp((float) (-(Mth.atan2(dy, horizDist) * (180.0 / Math.PI))), -18.0f, 18.0f)
+                        ? Math.clamp((float) (-(Mth.atan2(dy, horizDist) * (180.0 / Math.PI))), -18.0f, 18.0f)
                         : 0.0f;
                 this.dino.setXRot(this.rotlerp(this.dino.getXRot(), targetPitch, 2.5f));
             } else {
@@ -1849,12 +2086,18 @@ public class DinoEntity extends Animal implements GeoEntity {
             if (dino.isDinoSitting() || dino.getTarget() != null || dino.getHunger() >= 95 || troughPos == null) {
                 return false;
             }
-            if (!(dino.level().getBlockEntity(troughPos) instanceof FeedingTroughBlockEntity trough)
-                    || !trough.hasFoodFor(dino.species().diet())) {
+            var be = dino.level().getBlockEntity(troughPos);
+            boolean stocked = (be instanceof FeedingTroughBlockEntity trough && trough.hasFoodFor(dino.species().diet()))
+                    || (be instanceof com.prehistorica.museum.UnderwaterFeederBlockEntity uf && uf.hasFoodFor(dino.species().diet()));
+            if (!stocked) {
                 return false;
             }
-            return dino.distanceToSqr(troughPos.getX() + 0.5, troughPos.getY() + 0.5, troughPos.getZ() + 0.5) > 9.0
-                    && !dino.getNavigation().isDone();
+            double distSq = dino.distanceToSqr(troughPos.getX() + 0.5, troughPos.getY() + 0.5, troughPos.getZ() + 0.5);
+            if (distSq <= 9.0 && be instanceof com.prehistorica.museum.UnderwaterFeederBlockEntity uf) {
+                uf.tryFeed(dino);
+                return false;
+            }
+            return distSq > 9.0 && !dino.getNavigation().isDone();
         }
 
         @Override
@@ -1870,9 +2113,13 @@ public class DinoEntity extends Animal implements GeoEntity {
             BlockPos nearest = null;
             double bestDistSq = Double.MAX_VALUE;
             int radius = 12;
+            boolean aquaticLike = dino.species().locomotion().isAquaticLike();
             for (BlockPos check : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 3, radius))) {
-                if (dino.level().getBlockEntity(check) instanceof FeedingTroughBlockEntity trough
-                        && trough.hasFoodFor(dino.species().diet())) {
+                var be = dino.level().getBlockEntity(check);
+                boolean match = (!aquaticLike && be instanceof FeedingTroughBlockEntity trough && trough.hasFoodFor(dino.species().diet()))
+                        || (aquaticLike && be instanceof com.prehistorica.museum.UnderwaterFeederBlockEntity uf && uf.hasFoodFor(dino.species().diet()))
+                        || (dino.species().locomotion() == Locomotion.SEMI_AQUATIC && be instanceof FeedingTroughBlockEntity t2 && t2.hasFoodFor(dino.species().diet()));
+                if (match) {
                     double d2 = check.distSqr(origin);
                     if (d2 < bestDistSq) {
                         bestDistSq = d2;
@@ -2055,7 +2302,7 @@ public class DinoEntity extends Animal implements GeoEntity {
                 level.destroyBlock(pos, false);
                 dino.restoreHunger(12);
                 dino.heal(1.0f);
-                dino.playSound(SoundEvents.GRASS_BREAK, 0.8f, 1.0f);
+                dino.playSound(SoundEvents.CROP_BREAK, 0.8f, 1.0f);
                 dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
                 ate = true;
             } else if (block == Blocks.GRASS_BLOCK && level.isEmptyBlock(pos.above())) {
@@ -2063,7 +2310,7 @@ public class DinoEntity extends Animal implements GeoEntity {
                 level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3);
                 dino.restoreHunger(10);
                 dino.heal(1.0f);
-                dino.playSound(SoundEvents.GRASS_BREAK, 0.8f, 0.95f);
+                dino.playSound(SoundEvents.CROP_BREAK, 0.8f, 0.95f);
                 dino.playSound(SoundEvents.GENERIC_EAT.value(), 0.9f, 1.0f);
                 ate = true;
             }

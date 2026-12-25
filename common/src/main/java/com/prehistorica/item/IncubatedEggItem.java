@@ -39,8 +39,12 @@ public class IncubatedEggItem extends Item {
     }
 
     public static ItemStack createStack(String speciesId, int quality) {
+        return createStack(new DnaData(speciesId, quality, -1));
+    }
+
+    public static ItemStack createStack(DnaData data) {
         ItemStack stack = new ItemStack(ModItems.INCUBATED_EGG.get());
-        stack.set(ModDataComponents.DNA_DATA.get(), new DnaData(speciesId, quality));
+        stack.set(ModDataComponents.DNA_DATA.get(), data);
         return stack;
     }
 
@@ -59,7 +63,7 @@ public class IncubatedEggItem extends Item {
         if (data != null) {
             SpeciesDefinition def = SpeciesRegistry.byId(data.speciesId());
             String speciesName = def != null ? def.displayName() : data.speciesId();
-            return Component.literal("Incubated " + speciesName + " Egg");
+            return Component.translatable("item.prehistorica.incubated_egg.named", speciesName);
         }
         return super.getName(stack);
     }
@@ -110,8 +114,7 @@ public class IncubatedEggItem extends Item {
             if (!hasWater) {
                 Player player = context.getPlayer();
                 if (!level.isClientSide() && player != null) {
-                    player.sendOverlayMessage(Component.literal("Aquatic eggs must be placed in water!").withStyle(ChatFormatting.AQUA));
-                    level.playSound(null, clicked, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.45f, 1.2f);
+                    player.sendOverlayMessage(Component.translatable("message.prehistorica.egg.water_only").withStyle(ChatFormatting.AQUA));
                 }
                 return InteractionResult.FAIL;
             }
@@ -129,7 +132,7 @@ public class IncubatedEggItem extends Item {
             float yRot = player != null ? player.getYRot() + 180.0f : 0.0f;
             egg.setPos(spawnX, spawnY, spawnZ);
             egg.setYRot(yRot);
-            egg.configureEgg(dna.speciesId(), dna.quality(), player != null ? player.getUUID().toString() : "");
+            egg.configureEgg(dna.speciesId(), dna.quality(), dna.morphVariant(), player != null ? player.getUUID().toString() : "");
             serverLevel.addFreshEntity(egg);
             serverLevel.playSound(null, BlockPos.containing(spawnX, spawnY, spawnZ),
                     SoundEvents.SNIFFER_EGG_PLOP, SoundSource.BLOCKS, 1.0f, 1.05f);
@@ -143,19 +146,24 @@ public class IncubatedEggItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         DnaData data = getDna(stack);
         if (data == null) {
-            tooltip.accept(Component.literal("Empty shell").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("tooltip.prehistorica.incubated_egg.empty").withStyle(ChatFormatting.GRAY));
             return;
         }
         SpeciesDefinition def = SpeciesRegistry.byId(data.speciesId());
         String speciesName = def != null ? def.displayName() : data.speciesId();
-        tooltip.accept(Component.literal("Species: ").withStyle(ChatFormatting.GRAY)
+        tooltip.accept(Component.translatable("tooltip.prehistorica.species").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(speciesName).withStyle(ChatFormatting.AQUA)));
-        tooltip.accept(Component.literal("DNA Purity: ").withStyle(ChatFormatting.GRAY)
+        tooltip.accept(Component.translatable("tooltip.prehistorica.dna_purity").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(data.quality() + "%").withStyle(ChatFormatting.GREEN)));
+        if (data.hasMorph()) {
+            tooltip.accept(Component.translatable("tooltip.prehistorica.morph").withStyle(ChatFormatting.GRAY)
+                    .append(Component.translatable("morph.prehistorica." + data.speciesId() + "." + data.morphVariant())
+                            .withStyle(ChatFormatting.LIGHT_PURPLE)));
+        }
         if (def != null && def.locomotion() == Locomotion.AQUATIC) {
-            tooltip.accept(Component.literal("Must be placed in water (10s) to hatch!").withStyle(ChatFormatting.AQUA));
+            tooltip.accept(Component.translatable("tooltip.prehistorica.incubated_egg.water").withStyle(ChatFormatting.AQUA));
         } else {
-            tooltip.accept(Component.literal("Place on ground (10s) or in a Straw Nest (5s!) to hatch!").withStyle(ChatFormatting.GOLD));
+            tooltip.accept(Component.translatable("tooltip.prehistorica.incubated_egg.land").withStyle(ChatFormatting.GOLD));
         }
     }
 }

@@ -115,7 +115,7 @@ public class FieldJournalScreen extends Screen {
     }
 
     private void playPageSound() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f));
     }
 
     @Override
@@ -392,6 +392,24 @@ public class FieldJournalScreen extends Screen {
                         null, Items.PAPER, null)
         ));
         itemEntries.add(Entry.crafted(
+                "Ranger Command Whistle",
+                new ItemStack(ModItems.DINO_WHISTLE.get()),
+                "Park ranger brass whistle! Right-click to call all your nearby imprinted dinosaurs (within 32 blocks) to Follow you, or Shift+Right-click to order them all to Stay!",
+                shaped3x3(new ItemStack(ModItems.DINO_WHISTLE.get()),
+                        null, Items.GOLD_INGOT, null,
+                        Items.GOLD_INGOT, ModItems.AMBER_CHUNK.get(), Items.GOLD_INGOT,
+                        null, Items.BONE, null)
+        ));
+        itemEntries.add(Entry.crafted(
+                "Tranquilizer Arrow",
+                new ItemStack(ModItems.TRANQ_ARROW.get()),
+                "Non-lethal sedative dart fired from any Bow or Crossbow! Knock out escaped dinosaurs safely for 60 seconds (1-4 darts depending on species size) to repair fences or heal them with a Vet Kit.",
+                shaped3x3(new ItemStack(ModItems.TRANQ_ARROW.get(), 4),
+                        null, Items.ARROW, null,
+                        Items.ARROW, ModItems.NUTRIENT_PASTE.get(), Items.ARROW,
+                        null, Items.SPIDER_EYE, null)
+        ));
+        itemEntries.add(Entry.crafted(
                 "Field Journal",
                 new ItemStack(ModItems.FIELD_JOURNAL.get()),
                 "Your interactive paleontologist's guide. Right-click a dino for a live Field Scan, or Shift+Right-click any Prehistorica machine to jump to its guide!",
@@ -404,7 +422,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Electric Fence Pole",
                 new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()),
-                "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Connect poles with an Electric Wire Spool (diagonals & slopes OK) for a 3D multi-strand containment barrier that smart dinosaurs actively avoid!",
+                "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Place beside a Park Security Gate to auto-merge into a seamless zero-gap connector (drops a regular pole when broken).",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get(), 4),
                         null, Items.IRON_INGOT, null,
                         Items.DYE.yellow(), Items.IRON_INGOT, Items.REDSTONE,
@@ -413,7 +431,7 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Electric Wire Spool",
                 new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
-                "Right-click any Pole, Power Relay Pole, Solar/Coal Generator, or Breaker to anchor a 1-cable preview (<=14m fence / <=24m relays). Blocks/walls prevent wiring through them. Switching items resets anchor; Shift+Right-click any node removes its wires.",
+                "Right-click any Pole, Power Relay Pole, Solar/Coal Generator, or Breaker to anchor a 1-cable preview (<=14m fence / <=24m relays). Solid walls block wiring. Switching items resets anchor; Shift+Right-click any node removes its wires.",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_WIRE_SPOOL.get()),
                         Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT,
                         Items.REDSTONE, Items.IRON_INGOT, Items.REDSTONE,
@@ -422,19 +440,10 @@ public class FieldJournalScreen extends Screen {
         parkEntries.add(Entry.crafted(
                 "Park Security Gate",
                 new ItemStack(ModItems.PARK_SECURITY_GATE.get()),
-                "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Right-click or power with Redstone to open and close both leaves together cleanly.",
+                "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Adjacent Electric Fence Poles automatically merge to bridge the gap seamlessly!",
                 shaped3x3(new ItemStack(ModItems.PARK_SECURITY_GATE.get(), 2),
                         Items.IRON_BARS, Items.DYE.yellow(), Items.IRON_BARS,
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
-                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
-        ));
-        parkEntries.add(Entry.crafted(
-                "Gate-Fence Connector",
-                new ItemStack(ModItems.PARK_GATE_FILLER.get()),
-                "Full-width structural steel pillar that snaps flush alongside Park Security Gates so electric fence wires meet gates with zero gap! Extendable to 6 blocks tall with top Amber Lamp support.",
-                shaped3x3(new ItemStack(ModItems.PARK_GATE_FILLER.get(), 4),
-                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
-                        Items.DYE.yellow(), Items.IRON_INGOT, Items.DYE.yellow(),
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
@@ -510,6 +519,69 @@ public class FieldJournalScreen extends Screen {
                         Items.STICK, Items.STICK, Items.STICK)
         ));
         parkEntries.add(Entry.crafted(
+                "Museum Pedestal",
+                new ItemStack(ModItems.MUSEUM_PEDESTAL.get()),
+                "Right-click with any Bone Chip, DNA Vial, or Egg to mount a 3D articulated fossil skeleton! Shift+Right-click empty hand to rotate pose.",
+                shaped3x3(new ItemStack(ModItems.MUSEUM_PEDESTAL.get()),
+                        Items.GOLD_INGOT, ModItems.FOSSIL_BONES.get(), Items.GOLD_INGOT,
+                        null, Items.POLISHED_DEEPSLATE, null,
+                        Items.POLISHED_DEEPSLATE, Items.POLISHED_DEEPSLATE, Items.POLISHED_DEEPSLATE)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Fossil Skull Display",
+                new ItemStack(ModItems.FOSSIL_SKULL_DISPLAY.get()),
+                "Brass-and-oak museum stand displaying a species' fossilized skull. Right-click with a Bone Chip or Egg to mount!",
+                shaped3x3(new ItemStack(ModItems.FOSSIL_SKULL_DISPLAY.get()),
+                        null, ModItems.FOSSIL_BONES.get(), null,
+                        null, Items.GOLD_INGOT, null,
+                        Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Exhibit Info Plaque",
+                new ItemStack(ModItems.EXHIBIT_PLAQUE.get()),
+                "Mounts on floors or walls and renders localized species name, diet, and danger rating. Shift+Right-click to cycle species!",
+                shaped3x3(new ItemStack(ModItems.EXHIBIT_PLAQUE.get(), 2),
+                        Items.IRON_INGOT, Items.GOLD_NUGGET, Items.IRON_INGOT,
+                        Items.STONE_SLAB, Items.PAPER, Items.STONE_SLAB,
+                        null, Items.IRON_INGOT, null)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Viewing Railing",
+                new ItemStack(ModItems.VIEWING_RAILING.get()),
+                "Waterloggable steel-and-glass viewing gallery railing with 1.5-block anti-jump collision.",
+                shaped3x3(new ItemStack(ModItems.VIEWING_RAILING.get(), 6),
+                        Items.IRON_NUGGET, Items.IRON_NUGGET, Items.IRON_NUGGET,
+                        Items.IRON_NUGGET, ModItems.REINFORCED_GLASS.get(), Items.IRON_NUGGET,
+                        Items.IRON_NUGGET, Items.IRON_NUGGET, Items.IRON_NUGGET)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Underwater Feeder",
+                new ItemStack(ModItems.UNDERWATER_FEEDER.get()),
+                "Waterlogged feeding grate for marine and semi-aquatic exhibits. Stock with meat, fish, or plants to feed nearby swimmers!",
+                shaped3x3(new ItemStack(ModItems.UNDERWATER_FEEDER.get()),
+                        Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
+                        Items.PRISMARINE, Items.CHEST, Items.PRISMARINE,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "Prehistoric Saddle",
+                new ItemStack(ModItems.PREHISTORIC_SADDLE.get()),
+                "Equip on imprinted adult rideable species: Gallimimus (sprint), Triceratops (charge), Pteranodon (glide), and Plesiosaurus (swim)!",
+                shaped3x3(new ItemStack(ModItems.PREHISTORIC_SADDLE.get()),
+                        Items.LEATHER, Items.LEATHER, Items.LEATHER,
+                        ModItems.PREHISTORIC_SCALES.get(), Items.IRON_INGOT, ModItems.PREHISTORIC_SCALES.get(),
+                        Items.IRON_INGOT, null, Items.IRON_INGOT)
+        ));
+        parkEntries.add(Entry.crafted(
+                "DNA Syringe",
+                new ItemStack(ModItems.DNA_SYRINGE.get()),
+                "Non-lethal DNA sampler! Right-click any living dinosaur to extract a vial keeping its exact species, purity, and color morph.",
+                shaped3x3(new ItemStack(ModItems.DNA_SYRINGE.get()),
+                        null, null, Items.IRON_NUGGET,
+                        null, Items.GLASS, null,
+                        ModItems.EMPTY_VIAL.get(), null, null)
+        ));
+        parkEntries.add(Entry.crafted(
                 "Park Warning Sign",
                 new ItemStack(ModItems.PARK_WARNING_SIGN.get()),
                 "High-visibility black-and-amber Jurassic hazard plaque! Mount freestanding or beside Electric Park Fences to mark dangerous exhibits.",
@@ -518,25 +590,6 @@ public class FieldJournalScreen extends Screen {
                         Items.IRON_INGOT, ModItems.FOSSIL_BONES.get(), Items.IRON_INGOT,
                         null, Items.IRON_INGOT, null)
         ));
-        parkEntries.add(Entry.crafted(
-                "Ranger Command Whistle",
-                new ItemStack(ModItems.DINO_WHISTLE.get()),
-                "Park ranger brass whistle! Right-click to call all your nearby imprinted dinosaurs (within 32 blocks) to Follow you, or Shift+Right-click to order them all to Stay!",
-                shaped3x3(new ItemStack(ModItems.DINO_WHISTLE.get()),
-                        null, Items.GOLD_INGOT, null,
-                        Items.GOLD_INGOT, ModItems.AMBER_CHUNK.get(), Items.GOLD_INGOT,
-                        null, Items.BONE, null)
-        ));
-        parkEntries.add(Entry.crafted(
-                "Tranquilizer Arrow",
-                new ItemStack(ModItems.TRANQ_ARROW.get()),
-                "Non-lethal sedative dart fired from any Bow or Crossbow! Knock out escaped dinosaurs safely for 60 seconds (1-4 darts depending on species size) to repair fences or heal them with a Vet Kit.",
-                shaped3x3(new ItemStack(ModItems.TRANQ_ARROW.get(), 4),
-                        null, Items.ARROW, null,
-                        Items.ARROW, ModItems.NUTRIENT_PASTE.get(), Items.ARROW,
-                        null, Items.SPIDER_EYE, null)
-        ));
-
         // --- Category 5: Prehistoric Flora (Paleobotany!) ---
         List<Entry> floraEntries = new ArrayList<>();
         for (PrehistoricFlora flora : PrehistoricFlora.all()) {
@@ -567,7 +620,7 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.FOSSIL_BENCH.get()), machineEntries);
         addCategory("Park Builder", "Fence poles, wires, generators & gates",
                 new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get()), parkEntries);
-        addCategory("Genetics & Gear", "Vials, Petri dishes, eggs & kits",
+        addCategory("Genetics & Gear", "Vials, eggs, kits, whistle & tranq",
                 DnaVialItem.createStack("velociraptor", 100), itemEntries);
         addCategory("Prehistoric Flora", "Revived Jurassic trees & ferns",
                 new ItemStack(ModItems.GINKGO_SAPLING.get()), floraEntries);
@@ -622,7 +675,7 @@ public class FieldJournalScreen extends Screen {
         int by = (this.height - BOOK_H) / 2;
 
         double elapsedMs = (System.nanoTime() - openStartNanos) / 1_000_000.0;
-        float rawT = (float) Mth.clamp(elapsedMs / OPEN_ANIM_MS, 0.0, 1.0);
+        float rawT = (float) Math.clamp(elapsedMs / OPEN_ANIM_MS, 0.0, 1.0);
         if (rawT < 1.0f) {
             renderOpeningBookAnimation(graphics, bx, by, rawT);
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
@@ -737,7 +790,7 @@ public class FieldJournalScreen extends Screen {
 
         // Auto-scale so Hatchlings AND giant 12-block Mosasaurus/Brachiosaurus frame nicely inside the viewport
         float maxExtent = Math.max(1.1f, Math.max(dino.getBbWidth() * 1.35f, dino.getBbHeight() * 1.15f));
-        int renderScale = Mth.clamp(Math.round(52.0f / maxExtent), 9, 34);
+        int renderScale = Math.clamp(Math.round(52.0f / maxExtent), 9, 34);
         InventoryScreen.extractEntityInInventoryFollowsMouse(
                 g, vx1 + 2, vy1 + 2, vx2 - 2, vy2 - 2,
                 renderScale, 0.08f, (float) mouseX, (float) mouseY, dino
@@ -839,7 +892,7 @@ public class FieldJournalScreen extends Screen {
     private void drawStatBar(GuiGraphicsExtractor g, int x, int y, int w, int h, float ratio, int fillColor) {
         g.fill(x, y, x + w, y + h, COL_SLOT_BORDER);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFDFD1B0);
-        int fillW = Math.round(Mth.clamp(ratio, 0.0f, 1.0f) * (w - 2));
+        int fillW = Math.round(Math.clamp(ratio, 0.0f, 1.0f) * (w - 2));
         if (fillW > 0) {
             g.fill(x + 1, y + 1, x + 1 + fillW, y + h - 1, fillColor);
         }
@@ -847,8 +900,8 @@ public class FieldJournalScreen extends Screen {
 
     private void renderHomeSpread(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY) {
         // Left page leather ribbon banner
-        g.text(this.font, "Field Journal", bx + 14, by + 20, COL_RIBBON_TITLE, true);
-        g.text(this.font, "Prehistorica v1.1.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
+        g.text(this.font, net.minecraft.client.resources.language.I18n.get("gui.prehistorica.journal.title"), bx + 14, by + 20, COL_RIBBON_TITLE, true);
+        g.text(this.font, "Prehistorica v1.2.0", bx + 14, by + 30, COL_RIBBON_SUB, false);
 
         // Scrollable intro & quick progression cleanly bounded ABOVE the Roster bar!
         List<StyledLine> introLines = new ArrayList<>();
@@ -859,10 +912,6 @@ public class FieldJournalScreen extends Screen {
         appendWrapped(introLines, "2. Fossil Bench -> Genetic Lab -> Bio-Splicer (100% DNA) -> Incubator.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "3. Hatch Incubated Eggs in-world (10s) or in a Straw Nest (5s)! Aquatic eggs must be placed in water.", PAGE_W - 6, COL_INK);
         appendWrapped(introLines, "4. Build exhibits with Fence Poles, Wire Spools, Security Gates & Hybrid Solar/Coal Generators! (Right-click anytime to go back.)", PAGE_W - 6, COL_INK);
-        introLines.add(new StyledLine(FormattedCharSequence.EMPTY, COL_INK, 5));
-        appendWrapped(introLines, "GameRules (/gamerule):", PAGE_W - 6, COL_ACCENT);
-        appendWrapped(introLines, "- prehistorica:natural_dino_spawning (default false)", PAGE_W - 6, COL_INK);
-        appendWrapped(introLines, "- prehistorica:dino_hunger (default true)", PAGE_W - 6, COL_INK);
 
         leftMaxScroll = drawScrollableLines(g, introLines, bx + LEFT_X, by + 48, PAGE_W, by + BOOK_H - 44, leftScroll);
 
@@ -1288,7 +1337,7 @@ public class FieldJournalScreen extends Screen {
         int r2 = y + 17;
         int habCell = switch (sp.locomotion()) {
             case LAND -> 3;
-            case AQUATIC -> 4;
+            case AQUATIC, SEMI_AQUATIC -> 4;
             case FLYING -> 5;
         };
         drawStatIcon(g, habCell, 0, x + 3, r2);

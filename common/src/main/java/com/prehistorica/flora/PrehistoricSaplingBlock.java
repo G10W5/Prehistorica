@@ -1,7 +1,5 @@
 package com.prehistorica.flora;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.prehistorica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +38,6 @@ public class PrehistoricSaplingBlock extends VegetationBlock implements Bonemeal
         this.treeKind = treeKind;
         this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 0));
     }
-
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

@@ -1,0 +1,21 @@
+{
+  "id": "woolly_mammoth",
+  "name": "Woolly Mammoth",
+  "diet": "PLANTS",
+  "temperament": "TERRITORIAL",
+  "locomotion": "LAND",
+  "mountType": "charge",
+  "maxHealth": 135.0,
+  "damage": 13.0,
+  "speed": 0.22,
+  "scale": 1.35,
+  "hitbox": [
+    2.6,
+    3.2
+  ],
+  "growth": {
+    "hatchling_ticks": 12000,
+    "juvenile_ticks": 18000,
+    "gestation_ticks": 4200
+  }
+}

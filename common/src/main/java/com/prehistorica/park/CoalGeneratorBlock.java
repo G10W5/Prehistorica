@@ -70,7 +70,6 @@ public class CoalGeneratorBlock extends BaseEntityBlock {
                 .setValue(STATUS, GeneratorStatus.OFF));
     }
 
-
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;

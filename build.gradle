@@ -11,7 +11,9 @@ configure(subprojects) {
     apply plugin: 'java-library'
 
     repositories {
-        maven { name = "NeoForgedProxy"; url = uri("https://maven.neoforged.net/releases") }
+        def nfProxy = maven { name = "NeoForgedProxy"; url = uri("https://maven.neoforged.net/releases") }
+        repositories.remove(nfProxy)
+        repositories.add(0, nfProxy)
         mavenCentral()
         maven {
             name = 'GeckoLib'

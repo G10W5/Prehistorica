@@ -85,7 +85,6 @@ public class ParkSecurityGateBlock extends Block {
                 .setValue(POWERED, false));
     }
 
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, PART, HINGE, OPEN, POWERED);
@@ -194,6 +193,7 @@ public class ParkSecurityGateBlock extends Block {
         if (!level.isClientSide() && state.getValue(PART) == GatePart.LOWER) {
             level.setBlock(pos.above(1), state.setValue(PART, GatePart.MIDDLE), Block.UPDATE_ALL);
             level.setBlock(pos.above(2), state.setValue(PART, GatePart.TOP), Block.UPDATE_ALL);
+            ElectricFencePoleBlock.syncAdjacentPoles(level, pos, false);
         }
     }
 
@@ -233,9 +233,10 @@ public class ParkSecurityGateBlock extends Block {
             for (int i = 0; i < 3; i++) {
                 BlockPos seg = basePos.above(i);
                 if (!seg.equals(pos) && level.getBlockState(seg).is(this)) {
-                    level.setBlock(seg, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.setBlock(seg, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                 }
             }
+            ElectricFencePoleBlock.syncAdjacentPoles(level, basePos, true);
             if (!creative && broken != GatePart.LOWER) {
                 Block.popResource(level, basePos, new ItemStack(this));
             }

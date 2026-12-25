@@ -56,7 +56,6 @@ public class ElectricFenceBlock extends CrossCollisionBlock {
                 .setValue(CHARGE, 0));
     }
 
-
     public boolean connectsTo(BlockState state, boolean isSideSolid, Direction direction) {
         Block block = state.getBlock();
         return block instanceof ElectricFenceBlock

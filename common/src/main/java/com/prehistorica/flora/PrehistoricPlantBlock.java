@@ -25,7 +25,6 @@ public class PrehistoricPlantBlock extends VegetationBlock implements Bonemealab
         super(properties);
     }
 
-
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;

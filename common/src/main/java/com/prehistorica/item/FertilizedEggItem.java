@@ -20,8 +20,12 @@ public class FertilizedEggItem extends Item {
     }
 
     public static ItemStack createStack(String speciesId, int quality) {
+        return createStack(new DnaData(speciesId, quality, -1));
+    }
+
+    public static ItemStack createStack(DnaData data) {
         ItemStack stack = new ItemStack(ModItems.FERTILIZED_EGG.get());
-        stack.set(ModDataComponents.DNA_DATA.get(), new DnaData(speciesId, quality));
+        stack.set(ModDataComponents.DNA_DATA.get(), data);
         return stack;
     }
 
@@ -35,7 +39,7 @@ public class FertilizedEggItem extends Item {
         if (data != null) {
             SpeciesDefinition def = SpeciesRegistry.byId(data.speciesId());
             String speciesName = def != null ? def.displayName() : data.speciesId();
-            return Component.literal("Fertilized " + speciesName + " Egg");
+            return Component.translatable("item.prehistorica.fertilized_egg.named", speciesName);
         }
         return super.getName(stack);
     }
@@ -44,15 +48,20 @@ public class FertilizedEggItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         DnaData data = getDna(stack);
         if (data == null) {
-            tooltip.accept(Component.literal("Empty embryo").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("tooltip.prehistorica.fertilized_egg.empty").withStyle(ChatFormatting.GRAY));
             return;
         }
         SpeciesDefinition def = SpeciesRegistry.byId(data.speciesId());
         String speciesName = def != null ? def.displayName() : data.speciesId();
-        tooltip.accept(Component.literal("Species: ").withStyle(ChatFormatting.GRAY)
+        tooltip.accept(Component.translatable("tooltip.prehistorica.species").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(speciesName).withStyle(ChatFormatting.AQUA)));
-        tooltip.accept(Component.literal("DNA Purity: ").withStyle(ChatFormatting.GRAY)
+        tooltip.accept(Component.translatable("tooltip.prehistorica.dna_purity").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(data.quality() + "%").withStyle(ChatFormatting.GREEN)));
-        tooltip.accept(Component.literal("Place in an Incubator with Biotech Fuel to hatch!").withStyle(ChatFormatting.YELLOW));
+        if (data.hasMorph()) {
+            tooltip.accept(Component.translatable("tooltip.prehistorica.morph").withStyle(ChatFormatting.GRAY)
+                    .append(Component.translatable("morph.prehistorica." + data.speciesId() + "." + data.morphVariant())
+                            .withStyle(ChatFormatting.LIGHT_PURPLE)));
+        }
+        tooltip.accept(Component.translatable("tooltip.prehistorica.fertilized_egg.hint").withStyle(ChatFormatting.YELLOW));
     }
 }

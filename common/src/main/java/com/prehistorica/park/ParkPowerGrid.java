@@ -166,6 +166,11 @@ public final class ParkPowerGrid {
                 }
             }
         }
+        if (source != AbstractPowerNodeBlockEntity.GridSource.OFF) {
+            for (var sp : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, new net.minecraft.world.phys.AABB(seedPos).inflate(16.0))) {
+                com.prehistorica.advancement.PrehistoricaAdvancements.grant(sp, "hybrid_grid", "powered_grid");
+            }
+        }
     }
 
     public static String describeGrid(ServerLevel level, BlockPos seedPos) {

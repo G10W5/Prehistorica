@@ -116,7 +116,7 @@ public class IncubatorBlockEntity extends AbstractPrehistoricaMachineBlockEntity
         }
 
         egg.shrink(1);
-        items.set(SLOT_OUTPUT, IncubatedEggItem.createStack(dna.speciesId(), dna.quality()));
+        items.set(SLOT_OUTPUT, IncubatedEggItem.createStack(dna));
         syncEggBlockState();
 
         serverLevel.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9f, 1.15f);

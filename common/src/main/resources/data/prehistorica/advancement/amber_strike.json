@@ -1,0 +1,35 @@
+{
+  "parent": "prehistorica:root",
+  "display": {
+    "icon": {
+      "id": "prehistorica:amber_chunk"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.amber_strike.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.amber_strike.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_amber": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "prehistorica:amber_chunk"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_amber"
+    ]
+  ]
+}

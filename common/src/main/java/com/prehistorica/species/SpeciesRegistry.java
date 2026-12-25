@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class SpeciesRegistry {
@@ -67,14 +68,17 @@ public final class SpeciesRegistry {
         JsonObject growth = json.getAsJsonObject("growth");
         float[] hitbox = parseVec2(json.getAsJsonArray("hitbox"));
         Locomotion locomotion = json.has("locomotion") && !json.get("locomotion").isJsonNull()
-                ? Locomotion.valueOf(json.get("locomotion").getAsString().toUpperCase())
+                ? Locomotion.fromString(json.get("locomotion").getAsString())
                 : Locomotion.LAND;
+        String mountType = json.has("mountType") && !json.get("mountType").isJsonNull()
+                ? json.get("mountType").getAsString()
+                : SpeciesDefinition.DEFAULT_MOUNT_TYPE;
 
         return new SpeciesDefinition(
                 id,
                 requiredString(json, "name"),
-                Diet.valueOf(json.get("diet").getAsString().toUpperCase()),
-                Temperament.valueOf(json.get("temperament").getAsString().toUpperCase()),
+                Diet.valueOf(json.get("diet").getAsString().trim().toUpperCase(Locale.ROOT)),
+                Temperament.valueOf(json.get("temperament").getAsString().trim().toUpperCase(Locale.ROOT)),
                 locomotion,
                 json.get("maxHealth").getAsFloat(),
                 json.get("damage").getAsFloat(),
@@ -84,7 +88,8 @@ public final class SpeciesRegistry {
                 hitbox[1],
                 growth.get("hatchling_ticks").getAsInt(),
                 growth.get("juvenile_ticks").getAsInt(),
-                growth.get("gestation_ticks").getAsInt()
+                growth.get("gestation_ticks").getAsInt(),
+                mountType
         );
     }
 

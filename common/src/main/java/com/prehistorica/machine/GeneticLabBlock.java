@@ -16,7 +16,6 @@ public class GeneticLabBlock extends AbstractPrehistoricaMachineBlock {
         super(properties);
     }
 
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

@@ -30,7 +30,6 @@ public class BotanicalCultivatorBlock extends AbstractPrehistoricaMachineBlock {
                 .setValue(HAS_PLANT, false));
     }
 
-
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return super.getStateForPlacement(context).setValue(HAS_PLANT, false);
