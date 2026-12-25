@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:underwater_feeder"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "prehistorica:blocks/underwater_feeder"
+}

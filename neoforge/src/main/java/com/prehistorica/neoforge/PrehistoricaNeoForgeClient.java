@@ -67,6 +67,26 @@ public final class PrehistoricaNeoForgeClient {
         event.registerBlockEntityRenderer(ModBlockEntities.COAL_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SOLAR_GENERATOR.get(), PowerNodeBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.POWER_BREAKER.get(), PowerNodeBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.EXHIBIT_PLAQUE.get(),
+                com.prehistorica.museum.client.ExhibitPlaqueBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MUSEUM_PEDESTAL.get(),
+                ctx -> new com.prehistorica.museum.client.MuseumPedestalBlockEntityRenderer(ctx) {
+                    @Override
+                    public net.minecraft.world.phys.AABB getRenderBoundingBox(com.prehistorica.museum.MuseumPedestalBlockEntity be) {
+                        return net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
+                                be.getBlockPos().offset(-2, 0, -2),
+                                be.getBlockPos().offset(2, 4, 2));
+                    }
+                });
+        event.registerBlockEntityRenderer(ModBlockEntities.FOSSIL_SKULL_DISPLAY.get(),
+                ctx -> new com.prehistorica.museum.client.FossilSkullDisplayBlockEntityRenderer(ctx) {
+                    @Override
+                    public net.minecraft.world.phys.AABB getRenderBoundingBox(com.prehistorica.museum.FossilSkullDisplayBlockEntity be) {
+                        return net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
+                                be.getBlockPos().offset(-1, 0, -1),
+                                be.getBlockPos().offset(1, 2, 1));
+                    }
+                });
         event.registerEntityRenderer(ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
         event.registerEntityRenderer(ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
         ModEntities.allSpecies().forEach((speciesId, entityType) ->

@@ -48,7 +48,7 @@ public final class FieldJournalAnimator {
             float eased = screenOpen
                     ? 1.0f - (1.0f - openProgress) * (1.0f - openProgress)
                     : openProgress * openProgress;
-            float clamped = Mth.clamp(eased, 0.0f, 1.0f);
+            float clamped = Math.clamp(eased, 0.0f, 1.0f);
             for (InteractionHand hand : InteractionHand.values()) {
                 ItemStack held = mc.player.getItemInHand(hand);
                 if (held.getItem() instanceof FieldJournalItem) {

@@ -1,0 +1,28 @@
+{
+  "parent": "prehistorica:root",
+  "display": {
+    "icon": {
+      "id": "prehistorica:electric_fence_pole"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.hybrid_grid.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.hybrid_grid.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "powered_grid": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "powered_grid"
+    ]
+  ]
+}

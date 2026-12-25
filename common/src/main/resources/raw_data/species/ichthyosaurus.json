@@ -1,0 +1,21 @@
+{
+  "id": "ichthyosaurus",
+  "name": "Ichthyosaurus",
+  "diet": "FISH",
+  "temperament": "DOCILE",
+  "locomotion": "AQUATIC",
+  "mountType": "swim",
+  "maxHealth": 42.0,
+  "damage": 5.5,
+  "speed": 0.38,
+  "scale": 1.0,
+  "hitbox": [
+    1.5,
+    1.1
+  ],
+  "growth": {
+    "hatchling_ticks": 8400,
+    "juvenile_ticks": 13200,
+    "gestation_ticks": 3000
+  }
+}

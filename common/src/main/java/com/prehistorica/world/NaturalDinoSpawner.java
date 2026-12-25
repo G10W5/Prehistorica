@@ -39,28 +39,38 @@ public final class NaturalDinoSpawner {
 
     private static final String[] JUNGLE_POOL = {
             "spinosaurus", "dilophosaurus", "velociraptor", "compsognathus",
-            "therizinosaurus", "dimetrodon", "dodo", "parasaurolophus", "brachiosaurus"
+            "therizinosaurus", "dimetrodon", "dodo", "parasaurolophus", "brachiosaurus",
+            "iguanodon", "oviraptor", "tapejara"
     };
     private static final String[] ARID_POOL = {
             "tyrannosaurus", "allosaurus", "carnotaurus", "gallimimus",
             "triceratops", "ankylosaurus", "pachycephalosaurus", "dimetrodon",
-            "pteranodon", "quetzalcoatlus"
+            "pteranodon", "quetzalcoatlus", "giganotosaurus", "styracosaurus", "kentrosaurus", "oviraptor"
     };
     private static final String[] COAST_POOL = {
             "dodo", "spinosaurus", "pteranodon", "gallimimus",
-            "dimetrodon", "compsognathus", "quetzalcoatlus"
+            "dimetrodon", "compsognathus", "quetzalcoatlus", "sarcosuchus", "tapejara"
+    };
+    private static final String[] SWAMP_POOL = {
+            "spinosaurus", "dimetrodon", "dilophosaurus", "sarcosuchus", "compsognathus", "dodo"
+    };
+    private static final String[] COLD_POOL = {
+            "utahraptor", "woolly_mammoth", "smilodon", "triceratops", "ankylosaurus", "pachycephalosaurus"
     };
     private static final String[] TEMPERATE_POOL = {
             "triceratops", "stegosaurus", "parasaurolophus", "dryosaurus",
             "ankylosaurus", "brachiosaurus", "pachycephalosaurus", "therizinosaurus",
             "allosaurus", "tyrannosaurus", "velociraptor", "gallimimus",
-            "pteranodon", "quetzalcoatlus", "compsognathus", "dodo"
+            "pteranodon", "quetzalcoatlus", "compsognathus", "dodo",
+            "iguanodon", "kentrosaurus", "styracosaurus", "utahraptor", "giganotosaurus", "smilodon"
     };
     private static final String[] DEEP_WATER_POOL = {
-            "coelacanth", "trilobite", "dunkleosteus", "plesiosaurus", "mosasaurus"
+            "coelacanth", "trilobite", "dunkleosteus", "plesiosaurus", "mosasaurus",
+            "megalodon", "ichthyosaurus", "ammonite"
     };
     private static final String[] SHALLOW_WATER_POOL = {
-            "coelacanth", "trilobite", "coelacanth", "dunkleosteus", "plesiosaurus"
+            "coelacanth", "trilobite", "coelacanth", "dunkleosteus", "plesiosaurus",
+            "ichthyosaurus", "ammonite"
     };
 
     private NaturalDinoSpawner() {
@@ -168,7 +178,7 @@ public final class NaturalDinoSpawner {
 
         boolean deep = depth >= 7 || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_OCEAN);
         String[] pool = deep ? DEEP_WATER_POOL : SHALLOW_WATER_POOL;
-        String speciesId = pool[rand.nextInt(pool.length)];
+        String speciesId = pickFromRegistered(pool, rand);
 
         int spawnDepth = "trilobite".equals(speciesId)
                 ? Math.max(1, depth - 1)
@@ -204,18 +214,41 @@ public final class NaturalDinoSpawner {
         level.addFreshEntity(dino);
     }
 
+    private static String pickFromRegistered(String[] pool, RandomSource rand) {
+        int count = 0;
+        for (String id : pool) {
+            if (SpeciesRegistry.byId(id) != null) {
+                count++;
+            }
+        }
+        if (count == 0) {
+            return "gallimimus";
+        }
+        int pick = rand.nextInt(count);
+        for (String id : pool) {
+            if (SpeciesRegistry.byId(id) != null && pick-- == 0) {
+                return id;
+            }
+        }
+        return "gallimimus";
+    }
+
     private static String pickLandSpecies(Holder<Biome> biome, RandomSource rand) {
         String[] pool;
         if (biome.is(BiomeTags.IS_JUNGLE)) {
             pool = JUNGLE_POOL;
         } else if (biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS)) {
             pool = ARID_POOL;
+        } else if (biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)) {
+            pool = COLD_POOL;
+        } else if (biome.is(BiomeTags.SPAWNS_WHITE_RABBITS)) {
+            pool = COLD_POOL;
         } else if (biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_RIVER)) {
             pool = COAST_POOL;
         } else {
             pool = TEMPERATE_POOL;
         }
-        return pool[rand.nextInt(pool.length)];
+        return pickFromRegistered(pool, rand);
     }
 
     private static boolean isNaturalGround(BlockState state) {
@@ -224,6 +257,7 @@ public final class NaturalDinoSpawner {
                 || block == Blocks.DIRT
                 || block == Blocks.COARSE_DIRT
                 || block == Blocks.PODZOL
+                || block == Blocks.SNOW_BLOCK
                 || block == Blocks.SAND
                 || block == Blocks.RED_SAND
                 || block == Blocks.GRAVEL

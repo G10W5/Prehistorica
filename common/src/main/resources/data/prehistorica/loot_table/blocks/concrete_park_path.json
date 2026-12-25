@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prehistorica:concrete_park_path"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "prehistorica:blocks/concrete_park_path"
+}

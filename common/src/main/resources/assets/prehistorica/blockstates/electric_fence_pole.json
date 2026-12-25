@@ -1,22 +1,64 @@
 {
   "variants": {
-    "part=base,powered=false": {
+    "gate_axis=none,part=base,powered=false": {
       "model": "prehistorica:block/electric_fence_pole_base_off"
     },
-    "part=base,powered=true": {
+    "gate_axis=none,part=base,powered=true": {
       "model": "prehistorica:block/electric_fence_pole_base_on"
     },
-    "part=middle,powered=false": {
+    "gate_axis=none,part=middle,powered=false": {
       "model": "prehistorica:block/electric_fence_pole_middle_off"
     },
-    "part=middle,powered=true": {
+    "gate_axis=none,part=middle,powered=true": {
       "model": "prehistorica:block/electric_fence_pole_middle_on"
     },
-    "part=top,powered=false": {
+    "gate_axis=none,part=top,powered=false": {
       "model": "prehistorica:block/electric_fence_pole_top_off"
     },
-    "part=top,powered=true": {
+    "gate_axis=none,part=top,powered=true": {
       "model": "prehistorica:block/electric_fence_pole_top_on"
+    },
+    "gate_axis=ew,part=base,powered=false": {
+      "model": "prehistorica:block/park_gate_filler_base_off"
+    },
+    "gate_axis=ew,part=base,powered=true": {
+      "model": "prehistorica:block/park_gate_filler_base_on"
+    },
+    "gate_axis=ew,part=middle,powered=false": {
+      "model": "prehistorica:block/park_gate_filler_middle_off"
+    },
+    "gate_axis=ew,part=middle,powered=true": {
+      "model": "prehistorica:block/park_gate_filler_middle_on"
+    },
+    "gate_axis=ew,part=top,powered=false": {
+      "model": "prehistorica:block/park_gate_filler_top_off"
+    },
+    "gate_axis=ew,part=top,powered=true": {
+      "model": "prehistorica:block/park_gate_filler_top_on"
+    },
+    "gate_axis=ns,part=base,powered=false": {
+      "model": "prehistorica:block/park_gate_filler_base_off",
+      "y": 90
+    },
+    "gate_axis=ns,part=base,powered=true": {
+      "model": "prehistorica:block/park_gate_filler_base_on",
+      "y": 90
+    },
+    "gate_axis=ns,part=middle,powered=false": {
+      "model": "prehistorica:block/park_gate_filler_middle_off",
+      "y": 90
+    },
+    "gate_axis=ns,part=middle,powered=true": {
+      "model": "prehistorica:block/park_gate_filler_middle_on",
+      "y": 90
+    },
+    "gate_axis=ns,part=top,powered=false": {
+      "model": "prehistorica:block/park_gate_filler_top_off",
+      "y": 90
+    },
+    "gate_axis=ns,part=top,powered=true": {
+      "model": "prehistorica:block/park_gate_filler_top_on",
+      "y": 90
     }
   }
 }

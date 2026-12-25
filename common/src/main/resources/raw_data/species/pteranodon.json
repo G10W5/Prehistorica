@@ -4,6 +4,7 @@
   "diet": "FISH",
   "temperament": "SKITTISH",
   "locomotion": "FLYING",
+  "mountType": "glide",
   "maxHealth": 28.0,
   "damage": 6.0,
   "speed": 0.3,

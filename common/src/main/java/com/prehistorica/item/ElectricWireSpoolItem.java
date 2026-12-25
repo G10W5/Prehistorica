@@ -120,7 +120,6 @@ public class ElectricWireSpoolItem extends Item {
         double dist = Math.sqrt(anchorPos.distSqr(clickedPos));
         if (dist > maxRange) {
             if (!level.isClientSide()) {
-                level.playSound(null, clickedPos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.45f, 1.15f);
                 player.sendOverlayMessage(Component.literal(String.format("Span too long (%.1fm / max %dm)", dist, (int) maxRange))
                         .withStyle(ChatFormatting.RED));
             }
@@ -138,7 +137,6 @@ public class ElectricWireSpoolItem extends Item {
         BlockPos obstacle = FenceWireRegistry.findObstructingBlock(level, anchorNode, targetNode);
         if (obstacle != null) {
             if (!level.isClientSide()) {
-                level.playSound(null, clickedPos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.5f, 1.0f);
                 player.sendOverlayMessage(Component.literal("Wire path blocked by a block or wall!").withStyle(ChatFormatting.RED));
             }
             return InteractionResult.SUCCESS;

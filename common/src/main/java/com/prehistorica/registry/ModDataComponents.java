@@ -14,6 +14,8 @@ public final class ModDataComponents {
     public static Supplier<DataComponentType<DnaData>> DNA_DATA;
     public static Supplier<DataComponentType<String>> PLANT_SPECIES;
     public static Supplier<DataComponentType<BlockPos>> WIRE_ANCHOR;
+    public static Supplier<DataComponentType<String>> EXHIBIT_SPECIES;
+    public static Supplier<DataComponentType<Integer>> EXHIBIT_POSE;
 
     private ModDataComponents() {
     }
@@ -35,6 +37,18 @@ public final class ModDataComponents {
                 DataComponentType.<BlockPos>builder()
                         .persistent(BlockPos.CODEC)
                         .networkSynchronized(BlockPos.STREAM_CODEC)
+                        .build()
+        );
+        EXHIBIT_SPECIES = platform.register(Registries.DATA_COMPONENT_TYPE, "exhibit_species", () ->
+                DataComponentType.<String>builder()
+                        .persistent(Codec.STRING)
+                        .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                        .build()
+        );
+        EXHIBIT_POSE = platform.register(Registries.DATA_COMPONENT_TYPE, "exhibit_pose", () ->
+                DataComponentType.<Integer>builder()
+                        .persistent(Codec.INT)
+                        .networkSynchronized(ByteBufCodecs.VAR_INT)
                         .build()
         );
     }

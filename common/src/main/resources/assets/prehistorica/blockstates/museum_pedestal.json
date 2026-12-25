@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "prehistorica:block/museum_pedestal"
+    },
+    "facing=east": {
+      "model": "prehistorica:block/museum_pedestal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "prehistorica:block/museum_pedestal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "prehistorica:block/museum_pedestal",
+      "y": 270
+    }
+  }
+}

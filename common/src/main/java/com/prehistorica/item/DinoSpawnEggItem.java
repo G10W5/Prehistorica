@@ -37,6 +37,10 @@ public class DinoSpawnEggItem extends Item {
         this.speciesId = speciesId;
     }
 
+    public String speciesId() {
+        return this.speciesId;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();

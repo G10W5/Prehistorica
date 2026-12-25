@@ -1,0 +1,21 @@
+{
+  "id": "sarcosuchus",
+  "name": "Sarcosuchus",
+  "diet": "MEAT",
+  "temperament": "AGGRESSIVE",
+  "locomotion": "SEMI_AQUATIC",
+  "mountType": "none",
+  "maxHealth": 95.0,
+  "damage": 12.0,
+  "speed": 0.25,
+  "scale": 1.35,
+  "hitbox": [
+    2.2,
+    1.3
+  ],
+  "growth": {
+    "hatchling_ticks": 9600,
+    "juvenile_ticks": 15600,
+    "gestation_ticks": 3400
+  }
+}

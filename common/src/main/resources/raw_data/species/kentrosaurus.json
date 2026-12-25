@@ -1,0 +1,21 @@
+{
+  "id": "kentrosaurus",
+  "name": "Kentrosaurus",
+  "diet": "PLANTS",
+  "temperament": "TERRITORIAL",
+  "locomotion": "LAND",
+  "mountType": "none",
+  "maxHealth": 74.0,
+  "damage": 9.5,
+  "speed": 0.24,
+  "scale": 1.65,
+  "hitbox": [
+    1.9,
+    2.3
+  ],
+  "growth": {
+    "hatchling_ticks": 8400,
+    "juvenile_ticks": 13200,
+    "gestation_ticks": 2800
+  }
+}

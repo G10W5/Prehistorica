@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "face=floor,facing=north": {
+      "model": "prehistorica:block/exhibit_plaque_floor"
+    },
+    "face=floor,facing=east": {
+      "model": "prehistorica:block/exhibit_plaque_floor",
+      "y": 90
+    },
+    "face=floor,facing=south": {
+      "model": "prehistorica:block/exhibit_plaque_floor",
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "model": "prehistorica:block/exhibit_plaque_floor",
+      "y": 270
+    },
+    "face=wall,facing=north": {
+      "model": "prehistorica:block/exhibit_plaque_wall"
+    },
+    "face=wall,facing=east": {
+      "model": "prehistorica:block/exhibit_plaque_wall",
+      "y": 90
+    },
+    "face=wall,facing=south": {
+      "model": "prehistorica:block/exhibit_plaque_wall",
+      "y": 180
+    },
+    "face=wall,facing=west": {
+      "model": "prehistorica:block/exhibit_plaque_wall",
+      "y": 270
+    }
+  }
+}

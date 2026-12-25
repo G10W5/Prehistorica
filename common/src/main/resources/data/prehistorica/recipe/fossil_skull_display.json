@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " G ",
+    "OOO"
+  ],
+  "key": {
+    "B": "prehistorica:fossil_bones",
+    "G": "minecraft:gold_ingot",
+    "O": "#minecraft:planks"
+  },
+  "result": {
+    "id": "prehistorica:fossil_skull_display",
+    "count": 1
+  }
+}

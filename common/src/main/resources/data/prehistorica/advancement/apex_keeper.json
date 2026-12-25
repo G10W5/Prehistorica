@@ -1,0 +1,31 @@
+{
+  "parent": "prehistorica:life_finds_a_way",
+  "display": {
+    "icon": {
+      "id": "prehistorica:tyrannosaurus_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.prehistorica.apex_keeper.title"
+    },
+    "description": {
+      "translate": "advancements.prehistorica.apex_keeper.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tamed_apex": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "tamed_apex"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

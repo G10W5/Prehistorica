@@ -1,6 +1,7 @@
 package com.prehistorica.machine;
 
 import com.mojang.serialization.MapCodec;
+
 import com.prehistorica.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -17,11 +18,6 @@ public class GeneticLabBlock extends AbstractPrehistoricaMachineBlock {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -32,5 +28,10 @@ public class GeneticLabBlock extends AbstractPrehistoricaMachineBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createMachineTicker(level, type, ModBlockEntities.GENETIC_LAB.get());
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
     }
 }

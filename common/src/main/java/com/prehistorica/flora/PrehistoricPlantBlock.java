@@ -1,6 +1,7 @@
 package com.prehistorica.flora;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -23,11 +24,6 @@ public class PrehistoricPlantBlock extends VegetationBlock implements Bonemealab
 
     public PrehistoricPlantBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends VegetationBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override
@@ -55,5 +51,10 @@ public class PrehistoricPlantBlock extends VegetationBlock implements Bonemealab
                 placed++;
             }
         }
+    }
+
+    @Override
+    protected MapCodec<? extends VegetationBlock> codec() {
+        return MapCodec.unit(this);
     }
 }
