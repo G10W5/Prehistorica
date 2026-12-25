@@ -4,14 +4,14 @@
 
 # Prehistorica
 
-**Excavate fossils, revive prehistoric creatures & 11 ancient plants, build museums, ride dinosaurs, and design your park in Minecraft 26.x.**
+**Excavate fossils, revive 38 prehistoric creatures & 11 ancient plants, build museums, ride dinosaurs, and design your park in Minecraft 26.x.**
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.4.1%20%7C%2026.1.2--26.3-52a535?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.1.2--26.4.1-52a535?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-e09f3e?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 [![GeckoLib](https://img.shields.io/badge/Requires-GeckoLib%205.5.3%2B%20%2F%205.6%2B-3a86ff?style=for-the-badge)](https://modrinth.com/mod/geckolib)
-[![Latest Release](https://img.shields.io/badge/Version-v1.2.0%20(WIP)%20%7C%20v1.1.1-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
+[![Latest Release](https://img.shields.io/badge/Release-v1.2.0-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 
-[Download MC 26.1.2–26.3 Hotfix (v1.1.1)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.1.1-mc26.1.2-26.3-fabric-neoforge.jar) · [Wiki](https://github.com/G10W5/Prehistorica/wiki) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
+[Download MC 26.4–26.4.1 (v1.2.0)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.2.0-mc26.4-26.4.1-fabric-neoforge.jar) · [Wiki](https://github.com/G10W5/Prehistorica/wiki) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 ## Overview
 
-**Prehistorica** is a multi-loader paleontology, genetics, paleobotany, museum, and park-building mod for **Minecraft 26.4 / 26.4.1** (with a companion `v1.1.1` hotfix for **26.1.2 – 26.3**) built from a single shared codebase for **Fabric** and **NeoForge** (merged into one universal `.jar` via Forgix).
+**Prehistorica** is a multi-loader paleontology, genetics, paleobotany, museum, and park-building mod for **Minecraft 26.4 / 26.4.1** (with dedicated `v1.2.0` builds for **26.3**, **26.2**, and **26.1.2** on their branches) built from a single shared codebase for **Fabric** and **NeoForge** (merged into one universal `.jar` via Forgix).
 
 Mine seamless fossil deposits, **Sunken Fossil Reefs**, and **Deep Amber Caverns**, extract DNA in brushed-steel biotech lab consoles, sample living dinosaurs with the **DNA Syringe**, choose color morphs in the **Bio-Splicer**, ride saddled prehistoric mounts, build 3D articulated fossil museum exhibits, unlock the 13-advancement progression tree, and play in English or full Russian (`ru_ru`).
 
