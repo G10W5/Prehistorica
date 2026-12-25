@@ -30,7 +30,7 @@ public final class FieldJournalAnimator {
             dirty = false;
             return;
         }
-        boolean screenOpen = mc.screen instanceof FieldJournalScreen;
+        boolean screenOpen = mc.gui.screen() instanceof FieldJournalScreen;
         float target = screenOpen ? 1.0f : 0.0f;
 
         if (Math.abs(openProgress - target) > 0.001f) {

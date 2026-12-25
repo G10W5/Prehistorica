@@ -407,7 +407,7 @@ public class FieldJournalScreen extends Screen {
                 "Places 3 blocks tall automatically — right-click with another pole to extend up to 6 blocks high! Connect poles with an Electric Wire Spool (diagonals & slopes OK) for a 3D multi-strand containment barrier that smart dinosaurs actively avoid!",
                 shaped3x3(new ItemStack(ModItems.ELECTRIC_FENCE_POLE.get(), 4),
                         null, Items.IRON_INGOT, null,
-                        Items.YELLOW_DYE, Items.IRON_INGOT, Items.REDSTONE,
+                        Items.DYE.yellow(), Items.IRON_INGOT, Items.REDSTONE,
                         Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
@@ -424,7 +424,7 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.PARK_SECURITY_GATE.get()),
                 "3-block-tall armored enclosure gate! Place two side-by-side to auto-pair into a 2-wide x 3-tall double gate. Right-click or power with Redstone to open and close both leaves together cleanly.",
                 shaped3x3(new ItemStack(ModItems.PARK_SECURITY_GATE.get(), 2),
-                        Items.IRON_BARS, Items.YELLOW_DYE, Items.IRON_BARS,
+                        Items.IRON_BARS, Items.DYE.yellow(), Items.IRON_BARS,
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
@@ -434,7 +434,7 @@ public class FieldJournalScreen extends Screen {
                 "Full-width structural steel pillar that snaps flush alongside Park Security Gates so electric fence wires meet gates with zero gap! Extendable to 6 blocks tall with top Amber Lamp support.",
                 shaped3x3(new ItemStack(ModItems.PARK_GATE_FILLER.get(), 4),
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT,
-                        Items.YELLOW_DYE, Items.IRON_INGOT, Items.YELLOW_DYE,
+                        Items.DYE.yellow(), Items.IRON_INGOT, Items.DYE.yellow(),
                         Items.IRON_INGOT, Items.IRON_BARS, Items.IRON_INGOT)
         ));
         parkEntries.add(Entry.crafted(
@@ -514,7 +514,7 @@ public class FieldJournalScreen extends Screen {
                 new ItemStack(ModItems.PARK_WARNING_SIGN.get()),
                 "High-visibility black-and-amber Jurassic hazard plaque! Mount freestanding or beside Electric Park Fences to mark dangerous exhibits.",
                 shaped3x3(new ItemStack(ModItems.PARK_WARNING_SIGN.get(), 2),
-                        Items.IRON_INGOT, Items.YELLOW_DYE, Items.IRON_INGOT,
+                        Items.IRON_INGOT, Items.DYE.yellow(), Items.IRON_INGOT,
                         Items.IRON_INGOT, ModItems.FOSSIL_BONES.get(), Items.IRON_INGOT,
                         null, Items.IRON_INGOT, null)
         ));

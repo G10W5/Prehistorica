@@ -1,0 +1,48 @@
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:dino_egg
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:tranq_arrow
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:gallimimus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:triceratops
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:velociraptor
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:tyrannosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:stegosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:brachiosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:spinosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:ankylosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:parasaurolophus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:dilophosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:carnotaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:dryosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:pteranodon
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:quetzalcoatlus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:plesiosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:mosasaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:coelacanth
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:trilobite
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:dunkleosteus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:dodo
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:dimetrodon
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:pachycephalosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:therizinosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:allosaurus
+[13:13:50] [main/ERROR]: No data fixer registered for prehistorica:compsognathus
+[13:13:51] [main/INFO]: [STDOUT]: Namespaces loaded: [minecraft, prehistorica]
+[13:13:52] [main/INFO]: [STDERR]: FAIL missing structure: prehistorica:sunken_fossil_reef
+[13:13:52] [main/INFO]: [STDERR]: FAIL missing structure: prehistorica:deep_amber_cavern
+[13:13:52] [main/INFO]: [STDERR]: FAIL missing structure_set: prehistorica:sunken_fossil_reefs
+[13:13:52] [main/INFO]: [STDERR]: FAIL missing structure_set: prehistorica:deep_amber_caverns
+[13:13:52] [main/INFO]: [STDERR]: FAIL missing template_pool: prehistorica:sunken_fossil_reef/start_pool
+[13:13:52] [main/INFO]: [STDERR]: FAIL missing template_pool: prehistorica:deep_amber_cavern/start_pool
+[13:13:52] [main/INFO]: [STDOUT]: WorldDimensions created successfully with 3 dimensions.
+[13:13:54] [Worker-Main-1/INFO]: Loaded 1618 recipes
+[13:13:54] [Worker-Main-1/INFO]: Loaded 1688 advancements
+[13:13:54] [main/INFO]: [STDOUT]: Checking 46 Prehistorica loot tables...
+[13:13:54] [main/INFO]: [STDERR]: FAIL expected >= 85 loot tables, found 46
+[13:13:54] [main/INFO]: [STDOUT]: Recipes on disk=33, loaded=33
+[13:13:54] [main/INFO]: [STDOUT]: Advancements loaded=0, treeNodes=0, hasRoot=false
+[13:13:54] [main/INFO]: [STDERR]: FAIL expected 13 prehistorica advancements, found 0
+[13:13:54] [main/INFO]: [STDERR]: FAIL missing advancement tree root: prehistorica:root
+[13:13:54] [main/INFO]: [STDERR]: FAIL expected 13 prehistorica advancement tree nodes, found 0
+[13:13:54] [main/INFO]: [STDOUT]: Structure dig_site.nbt loaded cleanly: size=Vec3i{x=11, y=7, z=11}
+[13:13:54] [main/INFO]: [STDERR]: FAIL missing prehistorica:structure/sunken_fossil_reef.nbt
+[13:13:54] [main/INFO]: [STDERR]: FAIL missing prehistorica:structure/deep_amber_cavern.nbt
+[13:13:54] [main/INFO]: [STDERR]: VALIDATION FAILED with 12 errors.

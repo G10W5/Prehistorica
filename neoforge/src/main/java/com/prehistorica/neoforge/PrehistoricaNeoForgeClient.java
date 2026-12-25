@@ -38,15 +38,15 @@ public final class PrehistoricaNeoForgeClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         Prehistorica.setFieldJournalOpener(hand -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(new FieldJournalScreen(hand));
+            Minecraft.getInstance().gui.setScreen(new FieldJournalScreen(hand));
         });
         Prehistorica.setFieldJournalDinoOpener((hand, dino) -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(FieldJournalScreen.forDino(hand, dino));
+            Minecraft.getInstance().gui.setScreen(FieldJournalScreen.forDino(hand, dino));
         });
         Prehistorica.setFieldJournalItemOpener((hand, item) -> {
             FieldJournalAnimator.triggerOpen();
-            Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
+            Minecraft.getInstance().gui.setScreen(FieldJournalScreen.forItem(hand, item));
         });
     }
 
