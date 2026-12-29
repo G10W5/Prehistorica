@@ -2,7 +2,7 @@
   "id": "styracosaurus",
   "name": "Styracosaurus",
   "diet": "PLANTS",
-  "temperament": "TERRITORIAL",
+  "temperament": "NEUTRAL",
   "locomotion": "LAND",
   "mountType": "none",
   "maxHealth": 92.0,

@@ -2,7 +2,7 @@
   "id": "kentrosaurus",
   "name": "Kentrosaurus",
   "diet": "PLANTS",
-  "temperament": "TERRITORIAL",
+  "temperament": "NEUTRAL",
   "locomotion": "LAND",
   "mountType": "none",
   "maxHealth": 74.0,
