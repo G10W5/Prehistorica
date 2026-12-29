@@ -249,7 +249,23 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return this.wildSpawned && !this.isImprinted() && !this.hasCustomName() && distanceToClosestPlayer > 128.0 * 128.0;
+        return this.wildSpawned && !this.isImprinted() && !this.hasCustomName() && !this.isLeashed()
+                && distanceToClosestPlayer > 128.0 * 128.0;
+    }
+
+    @Override
+    protected net.minecraft.world.phys.AABB getAttackBoundingBox(double reach) {
+        net.minecraft.world.phys.AABB base = super.getAttackBoundingBox(reach);
+        double extraHoriz = species != null ? Math.max(0.0, (species.scale() - 1.2) * 0.45) : 0.0;
+        double extraDown = species != null && species.scale() >= 1.3 ? 1.35 : 0.5;
+        return new net.minecraft.world.phys.AABB(
+                base.minX - extraHoriz,
+                base.minY - extraDown,
+                base.minZ - extraHoriz,
+                base.maxX + extraHoriz,
+                base.maxY + 0.4,
+                base.maxZ + extraHoriz
+        );
     }
 
     public static AttributeSupplier.Builder createAttributes(SpeciesDefinition def) {
@@ -309,7 +325,7 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
 
     private void registerSpeciesGoals() {
         Locomotion loco = species.locomotion();
-        if (loco == Locomotion.LAND) {
+        if (loco == Locomotion.LAND || loco == Locomotion.SEMI_AQUATIC) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
             this.goalSelector.addGoal(1, new DinoAvoidElectricFenceGoal(this, 1.15));
             this.goalSelector.addGoal(4, new DinoSeekTroughGoal(this, 1.0));
@@ -343,6 +359,10 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
                     e -> e instanceof Player p && p.isSprinting() && !isOwnedBy(p)));
         } else {
             this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25, true));
+            if (species.diet().eatsMeat() && species.scale() <= 0.70f) {
+                this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, DinoEntity.class, 10.0f, 1.15, 1.4,
+                        other -> other instanceof DinoEntity d && d.getVisualScale() >= 1.5f));
+            }
             HurtByTargetGoal hurtGoal = new HurtByTargetGoal(this);
             if (species.temperament() == Temperament.AGGRESSIVE) {
                 hurtGoal.setAlertOthers(DinoEntity.class);
@@ -372,10 +392,8 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
                             (target, level) -> shouldAggroMob(target) && (loco != Locomotion.AQUATIC || target.isInWater())));
                 }
             } else if (species.temperament() == Temperament.TERRITORIAL) {
-                // Territorial herbivores charge hostile mobs, rival predators, and close personal-space intruders!
-                this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                        (target, level) -> shouldTerritorialHerbivoreAggro(target)));
-                this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
+                // Territorial herbivores defend themselves against hostile mobs and encroaching carnivores (players only via HurtByTargetGoal).
+                this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
                         (target, level) -> shouldTerritorialHerbivoreAggro(target)));
             }
         }
@@ -612,6 +630,16 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
         super.travel(travelVector);
     }
 
+    private boolean canTargetDinoBySize(DinoEntity other, float maxScaleRatio) {
+        float myScale = Math.max(0.25f, this.getVisualScale());
+        float otherScale = Math.max(0.25f, other.getVisualScale());
+        // Tiny predators (e.g. Compsognathus) only hunt tiny critters / hatchlings, never medium or giant dinos!
+        if (this.species.scale() <= 0.70f) {
+            return otherScale <= 0.90f;
+        }
+        return otherScale <= myScale * maxScaleRatio;
+    }
+
     private boolean shouldHuntPrey(LivingEntity target) {
         int hunger = getHunger();
         if (target == this || !target.isAlive() || getGrowthStage() == GrowthStage.HATCHLING || hunger >= 75) {
@@ -627,11 +655,10 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
                     && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
                 return false;
             }
-            // Starving predators (< 35) will challenge anything; hungry predators hunt up to 1.45x their own scale!
-            if (hunger < 35) {
-                return true;
-            }
-            return other.species().scale() <= this.species().scale() * 1.45f;
+            return canTargetDinoBySize(other, hunger < 40 ? 1.35f : 1.25f);
+        }
+        if (this.species.scale() <= 0.70f && (target.getBbWidth() > 0.9f || target.getBbHeight() > 1.2f)) {
+            return false;
         }
         return true;
     }
@@ -1070,11 +1097,18 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
             if (species.locomotion() == Locomotion.AQUATIC && !other.isInWater()) {
                 return false;
             }
+            if (!canTargetDinoBySize(other, 1.25f)) {
+                return false;
+            }
         }
         if (target instanceof Enemy) {
             return true;
         }
         if (this.isImprinted()) {
+            return false;
+        }
+        if (!(target instanceof DinoEntity) && this.species.scale() <= 0.70f
+                && (target.getBbWidth() > 0.9f || target.getBbHeight() > 1.2f)) {
             return false;
         }
         if (species.temperament() == Temperament.TERRITORIAL) {
@@ -1090,14 +1124,8 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
         if (this.getGrowthStage() == GrowthStage.HATCHLING || species == null) {
             return false;
         }
-        if (target instanceof Creeper) {
+        if (target instanceof Creeper || target instanceof Player) {
             return false;
-        }
-        if (target instanceof Player player) {
-            if (player.isCreative() || player.isSpectator() || isOwnedBy(player) || isImprinted()) {
-                return false;
-            }
-            return this.distanceToSqr(player) <= 6.0 * 6.0;
         }
         if (target instanceof DinoEntity other) {
             if (this.speciesId.equals(other.speciesId())) {
@@ -1107,21 +1135,15 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
                     && this.getOwnerUuidString().equals(other.getOwnerUuidString())) {
                 return false;
             }
-            if (other.species != null
-                    && !other.species.diet().eatsMeat()
-                    && other.species.temperament() != Temperament.AGGRESSIVE
-                    && other.species.temperament() != Temperament.TERRITORIAL) {
+            if (other.species == null || !other.species.diet().eatsMeat()) {
                 return false;
             }
-            return !isImprinted() && this.distanceToSqr(other) <= 10.0 * 10.0;
+            return !isImprinted() && this.distanceToSqr(other) <= 8.0 * 8.0;
         }
         if (target instanceof Enemy) {
-            return this.distanceToSqr(target) <= 14.0 * 14.0;
+            return this.distanceToSqr(target) <= 12.0 * 12.0;
         }
-        if (this.isImprinted() || target instanceof WaterAnimal) {
-            return false;
-        }
-        return this.distanceToSqr(target) <= 7.0 * 7.0;
+        return false;
     }
 
     @Override

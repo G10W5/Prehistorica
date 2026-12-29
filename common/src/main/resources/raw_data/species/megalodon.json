@@ -5,13 +5,13 @@
   "temperament": "AGGRESSIVE",
   "locomotion": "AQUATIC",
   "mountType": "none",
-  "maxHealth": 150.0,
-  "damage": 16.0,
+  "maxHealth": 175.0,
+  "damage": 18.0,
   "speed": 0.36,
-  "scale": 1.55,
+  "scale": 2.85,
   "hitbox": [
-    2.8,
-    2.2
+    3.8,
+    2.6
   ],
   "growth": {
     "hatchling_ticks": 11400,
