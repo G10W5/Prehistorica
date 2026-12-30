@@ -12,6 +12,7 @@ import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
+import com.prehistorica.museum.client.ExhibitPlaqueScreen;
 import com.prehistorica.park.CoalGeneratorMenu;
 import com.prehistorica.park.client.CoalGeneratorScreen;
 import com.prehistorica.park.client.PowerNodeBlockEntityRenderer;
@@ -21,6 +22,7 @@ import com.prehistorica.registry.ModMenus;
 import com.prehistorica.registry.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.Minecraft;
@@ -42,6 +44,15 @@ public final class PrehistoricaFabricClient implements ClientModInitializer {
             FieldJournalAnimator.triggerOpen();
             Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
         });
+
+        Prehistorica.setExhibitPlaqueOpener((pos, expectedUuid) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (expectedUuid != null && (mc.player == null || !expectedUuid.equals(mc.player.getUUID()))) {
+                return;
+            }
+            mc.setScreen(new ExhibitPlaqueScreen(pos));
+        });
+        Prehistorica.setExhibitPlaqueSender(ClientPlayNetworking::send);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> FieldJournalAnimator.clientTick());
 

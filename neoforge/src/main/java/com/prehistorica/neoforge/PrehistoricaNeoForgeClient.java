@@ -12,6 +12,7 @@ import com.prehistorica.machine.FossilBenchMenu;
 import com.prehistorica.machine.GeneticLabMenu;
 import com.prehistorica.machine.IncubatorMenu;
 import com.prehistorica.machine.client.PrehistoricaMachineScreen;
+import com.prehistorica.museum.client.ExhibitPlaqueScreen;
 import com.prehistorica.park.CoalGeneratorMenu;
 import com.prehistorica.park.client.CoalGeneratorScreen;
 import com.prehistorica.park.client.PowerNodeBlockEntityRenderer;
@@ -25,6 +26,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -48,6 +50,14 @@ public final class PrehistoricaNeoForgeClient {
             FieldJournalAnimator.triggerOpen();
             Minecraft.getInstance().setScreen(FieldJournalScreen.forItem(hand, item));
         });
+        Prehistorica.setExhibitPlaqueOpener((pos, expectedUuid) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (expectedUuid != null && (mc.player == null || !expectedUuid.equals(mc.player.getUUID()))) {
+                return;
+            }
+            mc.setScreen(new ExhibitPlaqueScreen(pos));
+        });
+        Prehistorica.setExhibitPlaqueSender(ClientPacketDistributor::sendToServer);
     }
 
     @SubscribeEvent

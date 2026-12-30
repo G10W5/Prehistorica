@@ -63,7 +63,7 @@ public class MuseumPedestalBlockEntityRenderer implements BlockEntityRenderer<Mu
         SpeciesDefinition def = SpeciesRegistry.byId(state.speciesId);
         float maxDim = def != null ? Math.max(def.hitboxWidth(), def.hitboxHeight()) : 2.0f;
         float scale = Math.clamp(0.95f / Math.max(0.8f, maxDim), 0.28f, 0.85f);
-        float yaw = -state.facing.toYRot() + state.poseIndex * 90.0f;
+        float yaw = 180.0f - state.facing.toYRot() + state.poseIndex * 90.0f;
         int light = state.lightCoords;
 
         poseStack.pushPose();

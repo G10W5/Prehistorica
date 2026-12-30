@@ -47,6 +47,10 @@ public class AbstractExhibitBlockEntity extends BlockEntity {
         syncToClients();
     }
 
+    protected void setSpeciesIdQuiet(@Nullable String speciesId) {
+        this.speciesId = speciesId == null ? "" : speciesId;
+    }
+
     public void cyclePose() {
         this.poseIndex = (this.poseIndex + 1) % POSE_COUNT;
         syncToClients();

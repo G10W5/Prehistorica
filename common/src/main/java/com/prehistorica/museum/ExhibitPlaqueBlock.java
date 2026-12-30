@@ -2,6 +2,7 @@ package com.prehistorica.museum;
 
 import com.mojang.serialization.MapCodec;
 
+import com.prehistorica.Prehistorica;
 import com.prehistorica.advancement.PrehistoricaAdvancements;
 import com.prehistorica.registry.ModDataComponents;
 import com.prehistorica.species.SpeciesDefinition;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -39,6 +41,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class ExhibitPlaqueBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock, SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -66,7 +70,7 @@ public class ExhibitPlaqueBlock extends FaceAttachedHorizontalDirectionalBlock i
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
-        if (state == null || state.getValue(FACE) == AttachFace.CEILING) {
+        if (state == null || state.getValue(FACE) == AttachFace.CEILING || state.getValue(FACE) == AttachFace.FLOOR) {
             state = this.defaultBlockState()
                     .setValue(FACE, AttachFace.FLOOR)
                     .setValue(FACING, context.getHorizontalDirection().getOpposite());
@@ -76,6 +80,17 @@ public class ExhibitPlaqueBlock extends FaceAttachedHorizontalDirectionalBlock i
         }
         boolean wl = context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER);
         return state.setValue(WATERLOGGED, wl);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide() && placer instanceof Player player && !player.isShiftKeyDown()) {
+            if (level.getBlockEntity(pos) instanceof ExhibitPlaqueBlockEntity be
+                    && !be.hasCustomText() && !be.hasSpecies()) {
+                Prehistorica.openExhibitPlaqueClient(pos, player.getUUID());
+            }
+        }
     }
 
     @Override
@@ -120,7 +135,7 @@ public class ExhibitPlaqueBlock extends FaceAttachedHorizontalDirectionalBlock i
         String sid = MuseumSpeciesHelper.extractSpecies(stack);
         if (sid != null && level.getBlockEntity(pos) instanceof ExhibitPlaqueBlockEntity be) {
             if (!level.isClientSide()) {
-                be.setSpeciesId(sid);
+                be.applySpeciesPreset(sid);
                 level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.6f, 1.2f);
                 if (player instanceof ServerPlayer sp) {
                     PrehistoricaAdvancements.grant(sp, "museum_curator", "built_exhibit");
@@ -138,40 +153,11 @@ public class ExhibitPlaqueBlock extends FaceAttachedHorizontalDirectionalBlock i
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof ExhibitPlaqueBlockEntity be)) {
+        if (!(level.getBlockEntity(pos) instanceof ExhibitPlaqueBlockEntity)) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
-            if (player.isShiftKeyDown()) {
-                String next = MuseumSpeciesHelper.nextSpecies(be.getSpeciesId());
-                if (!next.isEmpty()) {
-                    be.setSpeciesId(next);
-                    level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.6f, 1.1f);
-                    if (player instanceof ServerPlayer sp) {
-                        PrehistoricaAdvancements.grant(sp, "museum_curator", "built_exhibit");
-                    }
-                    SpeciesDefinition def = SpeciesRegistry.byId(next);
-                    String name = def != null ? def.displayName() : next;
-                    player.sendOverlayMessage(Component.translatable("message.prehistorica.exhibit_plaque.set", name)
-                            .withStyle(ChatFormatting.GOLD));
-                }
-                return InteractionResult.SUCCESS;
-            }
-            if (!be.hasSpecies()) {
-                player.sendOverlayMessage(Component.translatable("message.prehistorica.exhibit_plaque.empty")
-                        .withStyle(ChatFormatting.GRAY));
-            } else {
-                SpeciesDefinition def = SpeciesRegistry.byId(be.getSpeciesId());
-                if (def != null) {
-                    player.sendSystemMessage(Component.translatable(
-                            "message.prehistorica.exhibit_plaque.detail",
-                            Component.translatable("entity.prehistorica." + def.id()),
-                            Component.translatable("diet.prehistorica." + def.diet().name().toLowerCase()),
-                            Component.translatable("temperament.prehistorica." + def.temperament().name().toLowerCase()),
-                            Component.translatable("locomotion.prehistorica." + def.locomotion().name().toLowerCase())
-                    ).withStyle(ChatFormatting.GOLD));
-                }
-            }
+        if (level.isClientSide()) {
+            Prehistorica.openExhibitPlaqueClient(pos, player.getUUID());
         }
         return InteractionResult.SUCCESS;
     }
@@ -179,8 +165,13 @@ public class ExhibitPlaqueBlock extends FaceAttachedHorizontalDirectionalBlock i
     @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         ItemStack stack = super.getCloneItemStack(level, pos, state, includeData);
-        if (level.getBlockEntity(pos) instanceof ExhibitPlaqueBlockEntity be && be.hasSpecies()) {
-            stack.set(ModDataComponents.EXHIBIT_SPECIES.get(), be.getSpeciesId());
+        if (level.getBlockEntity(pos) instanceof ExhibitPlaqueBlockEntity be) {
+            if (be.hasCustomText()) {
+                String[] lines = be.getLinesCopy();
+                stack.set(ModDataComponents.PLAQUE_LINES.get(), List.of(lines[0], lines[1], lines[2], lines[3]));
+            } else if (be.hasSpecies()) {
+                stack.set(ModDataComponents.EXHIBIT_SPECIES.get(), be.getSpeciesId());
+            }
         }
         return stack;
     }
