@@ -191,7 +191,10 @@ public final class ModBlocks {
         CONCRETE_PARK_PATH = registerBlock(platform, "concrete_park_path", ConcreteParkPathBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0f, 6.0f).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion().speedFactor(1.15f));
         UNDERWATER_FEEDER = registerBlock(platform, "underwater_feeder", UnderwaterFeederBlock::new,
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 8.0f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 8.0f)
+                        .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
+                        .isRedstoneConductor((s, l, p) -> false)
+                        .lightLevel(state -> state.getValue(UnderwaterFeederBlock.CONTENT) == UnderwaterFeederBlock.FeederContent.EMPTY ? 0 : 6));
 
         // Ginkgo Tree (Golden Jurassic fan leaves & honey timber)
         GINKGO_LOG = registerBlock(platform, "ginkgo_log", RotatedPillarBlock::new,
