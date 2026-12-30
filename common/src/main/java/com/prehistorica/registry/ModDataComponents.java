@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public final class ModDataComponents {
@@ -16,6 +17,7 @@ public final class ModDataComponents {
     public static Supplier<DataComponentType<BlockPos>> WIRE_ANCHOR;
     public static Supplier<DataComponentType<String>> EXHIBIT_SPECIES;
     public static Supplier<DataComponentType<Integer>> EXHIBIT_POSE;
+    public static Supplier<DataComponentType<List<String>>> PLAQUE_LINES;
 
     private ModDataComponents() {
     }
@@ -49,6 +51,12 @@ public final class ModDataComponents {
                 DataComponentType.<Integer>builder()
                         .persistent(Codec.INT)
                         .networkSynchronized(ByteBufCodecs.VAR_INT)
+                        .build()
+        );
+        PLAQUE_LINES = platform.register(Registries.DATA_COMPONENT_TYPE, "plaque_lines", () ->
+                DataComponentType.<List<String>>builder()
+                        .persistent(Codec.STRING.listOf())
+                        .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
                         .build()
         );
     }

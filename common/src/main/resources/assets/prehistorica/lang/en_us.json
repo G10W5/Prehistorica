@@ -147,7 +147,7 @@
   "message.prehistorica.fossil_skull.info": "%s Fossil Skull",
   "message.prehistorica.exhibit.pose": "Pose %s/4",
   "message.prehistorica.exhibit_plaque.set": "Plaque updated: %s",
-  "message.prehistorica.exhibit_plaque.empty": "Right-click with a species item or Shift+Right-click to cycle.",
+  "message.prehistorica.exhibit_plaque.empty": "Right-click to write text, or use a species item to auto-fill.",
   "message.prehistorica.exhibit_plaque.detail": "%1$s · %2$s · %3$s (%4$s)",
   "gui.prehistorica.journal.title": "Field Journal",
   "gui.prehistorica.bio_splicer.morph_auto": "Auto",
@@ -631,5 +631,11 @@
   "morph.prehistorica.smilodon.0": "La Brea Tawny",
   "morph.prehistorica.smilodon.1": "Snow Leopard",
   "morph.prehistorica.smilodon.2": "Pampas Tiger",
-  "morph.prehistorica.smilodon.3": "Tar Pit Panther"
+  "morph.prehistorica.smilodon.3": "Tar Pit Panther",
+  "gui.prehistorica.plaque.title": "Edit Exhibit Plaque",
+  "gui.prehistorica.plaque.title_label": "Title",
+  "gui.prehistorica.plaque.lines_label": "Description",
+  "gui.prehistorica.plaque.title_hint": "Exhibit title...",
+  "gui.prehistorica.plaque.line_hint": "Write text...",
+  "gui.prehistorica.plaque.clear": "Clear"
 }

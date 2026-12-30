@@ -8,14 +8,14 @@
   "elements": [
     {
       "from": [
-        2,
-        0,
-        2
+        2.0,
+        0.0,
+        2.0
       ],
       "to": [
-        14,
-        3,
-        14
+        14.0,
+        2.5,
+        14.0
       ],
       "faces": {
         "down": {
@@ -41,16 +41,51 @@
     },
     {
       "from": [
-        3,
-        3,
-        3
+        3.0,
+        2.5,
+        3.0
       ],
       "to": [
-        13,
-        4,
-        13
+        13.0,
+        4.2,
+        13.0
       ],
       "faces": {
+        "down": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        4.2,
+        6.2
+      ],
+      "to": [
+        9.8,
+        5.4,
+        9.8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
         "up": {
           "texture": "#brass"
         },
@@ -70,23 +105,52 @@
     },
     {
       "from": [
-        7,
-        4,
-        7
+        7.2,
+        5.4,
+        7.2
       ],
       "to": [
-        9,
-        10,
-        9
+        8.8,
+        11.5,
+        8.8
       ],
       "faces": {
-        "up": {
-          "texture": "#brass"
-        },
         "north": {
           "texture": "#brass"
         },
         "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        5.0,
+        0.5,
+        1.6
+      ],
+      "to": [
+        11.0,
+        2.3,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
           "texture": "#brass"
         },
         "west": {

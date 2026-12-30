@@ -147,7 +147,7 @@
   "message.prehistorica.fossil_skull.info": "Череп: %s",
   "message.prehistorica.exhibit.pose": "Поза %s/4",
   "message.prehistorica.exhibit_plaque.set": "Табличка обновлена: %s",
-  "message.prehistorica.exhibit_plaque.empty": "Нажмите ПКМ предметом вида или Shift+ПКМ для переключения.",
+  "message.prehistorica.exhibit_plaque.empty": "Нажмите ПКМ для ввода текста или используйте предмет вида.",
   "message.prehistorica.exhibit_plaque.detail": "%1$s · %2$s · %3$s (%4$s)",
   "gui.prehistorica.journal.title": "Полевой дневник",
   "gui.prehistorica.bio_splicer.morph_auto": "Авто",
@@ -631,5 +631,11 @@
   "morph.prehistorica.smilodon.0": "Рыжий Ла-Бреа",
   "morph.prehistorica.smilodon.1": "Снежный барс",
   "morph.prehistorica.smilodon.2": "Тигр пампасов",
-  "morph.prehistorica.smilodon.3": "Чёрная пантера"
+  "morph.prehistorica.smilodon.3": "Чёрная пантера",
+  "gui.prehistorica.plaque.title": "Редактировать табличку экспоната",
+  "gui.prehistorica.plaque.title_label": "Заголовок",
+  "gui.prehistorica.plaque.lines_label": "Описание",
+  "gui.prehistorica.plaque.title_hint": "Название экспоната...",
+  "gui.prehistorica.plaque.line_hint": "Введите текст...",
+  "gui.prehistorica.plaque.clear": "Очистить"
 }
