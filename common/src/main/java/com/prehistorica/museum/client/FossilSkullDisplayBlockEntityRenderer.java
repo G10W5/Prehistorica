@@ -61,7 +61,7 @@ public class FossilSkullDisplayBlockEntityRenderer implements BlockEntityRendere
             return;
         }
         GeoBone headBone = findHeadBone(model);
-        float yaw = -state.facing.toYRot() + state.poseIndex * 90.0f;
+        float yaw = 180.0f - state.facing.toYRot() + state.poseIndex * 90.0f;
         int light = state.lightCoords;
 
         poseStack.pushPose();
@@ -69,10 +69,11 @@ public class FossilSkullDisplayBlockEntityRenderer implements BlockEntityRendere
         poseStack.rotateDegrees(Axis.YP, yaw);
 
         if (headBone != null) {
+            float pivotX = headBone.pivotX() / 16.0f;
             float pivotY = headBone.pivotY() / 16.0f;
             float pivotZ = headBone.pivotZ() / 16.0f;
             poseStack.scale(0.85f, 0.85f, 0.85f);
-            poseStack.translate(0.0f, -pivotY + 0.12f, -pivotZ);
+            poseStack.translate(-pivotX, -pivotY + 0.12f, -pivotZ + 0.12f);
             collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(FOSSIL_TEXTURE), (pose, consumer) -> {
                 PoseStack local = new PoseStack();
                 local.last().set(pose);

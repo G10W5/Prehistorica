@@ -2,6 +2,7 @@ package com.prehistorica.fabric;
 
 import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEntity;
+import com.prehistorica.museum.UpdateExhibitPlaquePayload;
 import com.prehistorica.registry.ModEntities;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
@@ -10,7 +11,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -27,6 +30,11 @@ public final class PrehistoricaFabric implements ModInitializer {
                 FabricDefaultAttributeRegistry.register(entitySupplier.get(), DinoEntity.createAttributes(species));
             }
         }
+
+        PayloadTypeRegistry.serverboundPlay().register(UpdateExhibitPlaquePayload.TYPE, UpdateExhibitPlaquePayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(UpdateExhibitPlaquePayload.TYPE, (payload, context) ->
+                context.server().execute(() -> UpdateExhibitPlaquePayload.handleOnServer(payload, context.player()))
+        );
 
         // First-join Field Journal delivery
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

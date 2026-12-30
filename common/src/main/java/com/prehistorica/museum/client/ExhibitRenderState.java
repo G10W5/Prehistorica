@@ -9,4 +9,6 @@ public class ExhibitRenderState extends BlockEntityRenderState {
     public int poseIndex = 0;
     public Direction facing = Direction.NORTH;
     public AttachFace face = AttachFace.FLOOR;
+    public String[] lines = new String[]{"", "", "", ""};
+    public boolean hasCustomText = false;
 }
