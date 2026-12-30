@@ -349,13 +349,14 @@ class CoreContractsTest {
         Supplier<DataComponentType<BlockPos>> prevWire = ModDataComponents.WIRE_ANCHOR;
         Supplier<DataComponentType<String>> prevExhibitSpecies = ModDataComponents.EXHIBIT_SPECIES;
         Supplier<DataComponentType<Integer>> prevExhibitPose = ModDataComponents.EXHIBIT_POSE;
+        Supplier<DataComponentType<List<String>>> prevPlaqueLines = ModDataComponents.PLAQUE_LINES;
 
         RecordingPlatform stub = new RecordingPlatform();
         try {
             ModDataComponents.register(stub);
 
             assertEquals(
-                    Set.of("dna_data", "plant_species", "wire_anchor", "exhibit_species", "exhibit_pose"),
+                    Set.of("dna_data", "plant_species", "wire_anchor", "exhibit_species", "exhibit_pose", "plaque_lines"),
                     stub.registeredPaths.keySet()
             );
             for (ResourceKey<? extends Registry<?>> key : stub.registeredPaths.values()) {
@@ -367,6 +368,7 @@ class CoreContractsTest {
             assertNotNull(ModDataComponents.WIRE_ANCHOR);
             assertNotNull(ModDataComponents.EXHIBIT_SPECIES);
             assertNotNull(ModDataComponents.EXHIBIT_POSE);
+            assertNotNull(ModDataComponents.PLAQUE_LINES);
 
             // IMPORTANT: Never call DataComponentType.toString() or pass a DataComponentType
             // to assertEquals, as MC's SimpleType.toString() triggers BuiltInRegistries.<clinit>.
@@ -381,6 +383,12 @@ class CoreContractsTest {
             assertCodecAndStreamRoundTrip(exhibitPoseType.codec(), exhibitPoseType.streamCodec(), 0);
             assertCodecAndStreamRoundTrip(exhibitPoseType.codec(), exhibitPoseType.streamCodec(), 2);
 
+            DataComponentType<List<String>> plaqueLinesType = ModDataComponents.PLAQUE_LINES.get();
+            assertNotNull(plaqueLinesType);
+            assertFalse(plaqueLinesType.isTransient());
+            assertCodecAndStreamRoundTrip(plaqueLinesType.codec(), plaqueLinesType.streamCodec(),
+                    List.of("T. rex", "Apex Carnivore", "Aggressive", "Late Cretaceous"));
+
             DataComponentType<DnaData> dnaDataType = ModDataComponents.DNA_DATA.get();
             assertNotNull(dnaDataType);
             assertFalse(dnaDataType.isTransient());
@@ -391,6 +399,7 @@ class CoreContractsTest {
             ModDataComponents.WIRE_ANCHOR = prevWire;
             ModDataComponents.EXHIBIT_SPECIES = prevExhibitSpecies;
             ModDataComponents.EXHIBIT_POSE = prevExhibitPose;
+            ModDataComponents.PLAQUE_LINES = prevPlaqueLines;
         }
     }
 

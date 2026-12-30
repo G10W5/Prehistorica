@@ -24,20 +24,20 @@ public class ParkBenchBlock extends HorizontalDirectionalBlock implements Simple
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static final VoxelShape SHAPE_NS = Shapes.or(
-            Block.box(0, 0, 2, 16, 9, 13),
-            Block.box(0, 9, 11, 16, 16, 14)
+            Block.box(0, 0, 2.5, 16, 9, 13),
+            Block.box(0, 9, 11.2, 16, 15.5, 14.2)
     );
     private static final VoxelShape SHAPE_EW = Shapes.or(
-            Block.box(2, 0, 0, 13, 9, 16),
-            Block.box(11, 9, 0, 14, 16, 16)
+            Block.box(2.5, 0, 0, 13, 9, 16),
+            Block.box(11.2, 9, 0, 14.2, 15.5, 16)
     );
     private static final VoxelShape SHAPE_S = Shapes.or(
-            Block.box(0, 0, 3, 16, 9, 14),
-            Block.box(0, 9, 2, 16, 16, 5)
+            Block.box(0, 0, 3, 16, 9, 13.5),
+            Block.box(0, 9, 1.8, 16, 15.5, 4.8)
     );
     private static final VoxelShape SHAPE_E = Shapes.or(
-            Block.box(3, 0, 0, 14, 9, 16),
-            Block.box(2, 9, 0, 5, 16, 16)
+            Block.box(3, 0, 0, 13.5, 9, 16),
+            Block.box(1.8, 9, 0, 4.8, 15.5, 16)
     );
 
     public ParkBenchBlock(Properties properties) {

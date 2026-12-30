@@ -1,6 +1,7 @@
 package com.prehistorica;
 
 import com.prehistorica.entity.DinoEntity;
+import com.prehistorica.museum.UpdateExhibitPlaquePayload;
 import com.prehistorica.platform.Platform;
 import com.prehistorica.registry.ModBlockEntities;
 import com.prehistorica.registry.ModBlocks;
@@ -13,13 +14,16 @@ import com.prehistorica.registry.ModSounds;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -32,6 +36,8 @@ public final class Prehistorica {
     private static Consumer<InteractionHand> fieldJournalOpener = hand -> {};
     private static BiConsumer<InteractionHand, DinoEntity> fieldJournalDinoOpener = (hand, dino) -> {};
     private static BiConsumer<InteractionHand, Item> fieldJournalItemOpener = (hand, item) -> {};
+    private static BiConsumer<BlockPos, UUID> exhibitPlaqueOpener = (pos, expectedUuid) -> {};
+    private static Consumer<UpdateExhibitPlaquePayload> exhibitPlaqueSender = payload -> {};
 
     private Prehistorica() {
     }
@@ -56,6 +62,14 @@ public final class Prehistorica {
         fieldJournalItemOpener = opener != null ? opener : (hand, item) -> {};
     }
 
+    public static void setExhibitPlaqueOpener(BiConsumer<BlockPos, UUID> opener) {
+        exhibitPlaqueOpener = opener != null ? opener : (pos, expectedUuid) -> {};
+    }
+
+    public static void setExhibitPlaqueSender(Consumer<UpdateExhibitPlaquePayload> sender) {
+        exhibitPlaqueSender = sender != null ? sender : payload -> {};
+    }
+
     public static void openFieldJournalClient(InteractionHand hand) {
         fieldJournalOpener.accept(hand);
     }
@@ -66,6 +80,14 @@ public final class Prehistorica {
 
     public static void openFieldJournalForItemClient(InteractionHand hand, Item item) {
         fieldJournalItemOpener.accept(hand, item);
+    }
+
+    public static void openExhibitPlaqueClient(BlockPos pos, @Nullable UUID expectedPlayerUuid) {
+        exhibitPlaqueOpener.accept(pos, expectedPlayerUuid);
+    }
+
+    public static void sendExhibitPlaqueUpdate(UpdateExhibitPlaquePayload payload) {
+        exhibitPlaqueSender.accept(payload);
     }
 
     public static void onPlayerJoin(ServerPlayer player) {
