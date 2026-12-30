@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -41,11 +42,54 @@ public class UnderwaterFeederBlockEntity extends BlockEntity {
         return plantFood;
     }
 
+    public UnderwaterFeederBlock.FeederContent computeContentState() {
+        if (meatFood <= 0 && plantFood <= 0) {
+            return UnderwaterFeederBlock.FeederContent.EMPTY;
+        }
+        if (meatFood > 0 && plantFood > 0) {
+            return (meatFood + plantFood > 48)
+                    ? UnderwaterFeederBlock.FeederContent.MIXED_FULL
+                    : UnderwaterFeederBlock.FeederContent.MIXED_LOW;
+        }
+        if (plantFood > 0) {
+            return (plantFood > 32)
+                    ? UnderwaterFeederBlock.FeederContent.PLANTS_FULL
+                    : UnderwaterFeederBlock.FeederContent.PLANTS_LOW;
+        }
+        return (meatFood > 32)
+                ? UnderwaterFeederBlock.FeederContent.MEAT_FULL
+                : UnderwaterFeederBlock.FeederContent.MEAT_LOW;
+    }
+
+    public int getComparatorSignal() {
+        int total = meatFood + plantFood;
+        if (total <= 0) {
+            return 0;
+        }
+        return Math.clamp(1 + (total * 14) / (MAX_PER_TYPE * 2), 1, 15);
+    }
+
+    public void syncContentBlockState() {
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
+        BlockState state = this.getBlockState();
+        if (state.hasProperty(UnderwaterFeederBlock.CONTENT)) {
+            UnderwaterFeederBlock.FeederContent desired = computeContentState();
+            if (state.getValue(UnderwaterFeederBlock.CONTENT) != desired) {
+                state = state.setValue(UnderwaterFeederBlock.CONTENT, desired);
+                this.level.setBlock(this.worldPosition, state, Block.UPDATE_ALL);
+            }
+        }
+        this.level.updateNeighbourForOutputSignal(this.worldPosition, state.getBlock());
+    }
+
     public int addMeat(int amount) {
         int added = Math.min(MAX_PER_TYPE - meatFood, Math.max(0, amount));
         if (added > 0) {
             meatFood += added;
             setChanged();
+            syncContentBlockState();
         }
         return added;
     }
@@ -55,6 +99,7 @@ public class UnderwaterFeederBlockEntity extends BlockEntity {
         if (added > 0) {
             plantFood += added;
             setChanged();
+            syncContentBlockState();
         }
         return added;
     }
@@ -74,6 +119,7 @@ public class UnderwaterFeederBlockEntity extends BlockEntity {
             if (plantFood > 0) {
                 plantFood--;
                 setChanged();
+                syncContentBlockState();
                 return true;
             }
             return false;
@@ -82,6 +128,7 @@ public class UnderwaterFeederBlockEntity extends BlockEntity {
             if (meatFood > 0) {
                 meatFood--;
                 setChanged();
+                syncContentBlockState();
                 return true;
             }
             return false;
@@ -89,11 +136,13 @@ public class UnderwaterFeederBlockEntity extends BlockEntity {
         if (meatFood >= plantFood && meatFood > 0) {
             meatFood--;
             setChanged();
+            syncContentBlockState();
             return true;
         }
         if (plantFood > 0) {
             plantFood--;
             setChanged();
+            syncContentBlockState();
             return true;
         }
         return false;
@@ -128,6 +177,10 @@ public class UnderwaterFeederBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, UnderwaterFeederBlockEntity feeder) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
+        }
+        if (state.hasProperty(UnderwaterFeederBlock.CONTENT)
+                && state.getValue(UnderwaterFeederBlock.CONTENT) != feeder.computeContentState()) {
+            feeder.syncContentBlockState();
         }
         feeder.feedTick++;
         if (feeder.feedTick < 40) {
