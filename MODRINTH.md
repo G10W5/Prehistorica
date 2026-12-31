@@ -2,8 +2,8 @@
 
 ![Prehistorica](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/banners/banner_hero.png)
 
-**Dig fossils. Splice DNA. Hatch prehistoric creatures & build your park.**  
-*One universal JAR for **Fabric & NeoForge** (`MC 26.4–26.4.1` & `26.1.2–26.3`) · Requires **GeckoLib** · **EN & RU***
+**Dig fossils. Splice DNA. Hatch 38 prehistoric creatures & build your museum and park.**  
+*Universal **Fabric & NeoForge** JARs for **MC 26.4–26.4.1**, **26.3**, **26.2** & **26.1.2** · Requires **GeckoLib** · **EN & RU***
 
 ---
 
@@ -41,16 +41,17 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Field Journal & Sleeping Dinosaurs](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/journal_sleep.png)
 
-**Rideable mounts, 4 color morphs each, 13 advancements & extinct flora** — with growth stages, imprinting, breeding, entity drops, and an in-game **Field Journal**.
+**38 creatures (152 color morphs), 11 extinct plants, rideable mounts & 13 advancements** — with growth stages, imprinting, breeding, entity drops, and an in-game **Field Journal**.
 
 <details>
-<summary><strong>Full Active Species & Flora List</strong></summary>
+<summary><strong>Full Active Species (38) &amp; Flora (11) List</strong></summary>
 
-**Carnivores:** Tyrannosaurus · Giganotosaurus · Spinosaurus · Allosaurus · Carnotaurus · Utahraptor · Velociraptor · Dilophosaurus · Compsognathus · Dimetrodon  
-**Herbivores:** Triceratops · Styracosaurus · Brachiosaurus · Stegosaurus · Kentrosaurus · Ankylosaurus · Parasaurolophus · Iguanodon · Therizinosaurus · Pachycephalosaurus · Oviraptor · Gallimimus · Dryosaurus · Dodo  
-**Flying:** Pteranodon · Quetzalcoatlus  
-**Aquatic:** Mosasaurus · Plesiosaurus · Dunkleosteus · Coelacanth · Trilobite  
-**Flora:** Ginkgo · Araucaria · Cycad · Giant Tree Fern · Tall Tree Fern · Prehistoric Horsetail · Ancient Clubmoss · Williamsonia · Archaefructus · Zamites Bush · Cooksonia Carpet
+**Land Carnivores (11):** Tyrannosaurus · Giganotosaurus · Spinosaurus · Allosaurus · Carnotaurus · Utahraptor · Velociraptor · Dilophosaurus · Compsognathus · Dimetrodon · Smilodon  
+**Land Herbivores & Omnivores (15):** Triceratops · Styracosaurus · Brachiosaurus · Stegosaurus · Kentrosaurus · Ankylosaurus · Parasaurolophus · Iguanodon · Therizinosaurus · Pachycephalosaurus · Oviraptor · Gallimimus · Dryosaurus · Woolly Mammoth · Dodo  
+**Flying (3):** Pteranodon · Quetzalcoatlus · Tapejara  
+**Semi-Aquatic (1):** Sarcosuchus  
+**Aquatic (8):** Mosasaurus · Megalodon · Plesiosaurus · Ichthyosaurus · Dunkleosteus · Coelacanth · Ammonite · Trilobite  
+**Flora (11):** Ginkgo · Araucaria · Cycad · Giant Tree Fern · Tall Tree Fern · Prehistoric Horsetail · Ancient Clubmoss · Williamsonia · Archaefructus · Zamites Bush · Cooksonia Carpet
 
 </details>
 
@@ -60,13 +61,15 @@ Place your **Incubated Egg** in the world (or a **Straw Nest** for 2x speed, or 
 
 ![Prehistorica Dinosaur Park](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park.png)
 
+![Museum Exhibits & Park Architecture](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/museum.png)
+
 ![Park Tools, Eggs & Tranquilizer Arrow](https://raw.githubusercontent.com/G10W5/Prehistorica/main/docs/screenshots/park_tools.png)
 
-Build exhibits with **3D Fossil Pedestals**, **Skull Displays**, **Info Plaques**, **Viewing Railings**, **Electric Fences**, **Solar & Coal Power**, **Underwater Feeders**, and **Prehistoric Saddles**.
+Build exhibits with **3D Fossil Pedestals**, **Skull Displays**, **editable Exhibit Plaques**, **Viewing Railings**, **sittable Park Benches**, **Underwater Feeders**, **Electric Fences**, **Solar & Coal Power**, and **Prehistoric Saddles**.
 
 ---
 
 **GameRules:** `/gamerule prehistorica:natural_dino_spawning` *(default `false`)* · `/gamerule prehistorica:dino_hunger` *(default `true`)*  
-**Requires:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6+` (`26.4–26.4.1`) / `5.5.3+` (`26.1–26.3`) *(+ [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric)*
+**Requires:** [GeckoLib](https://modrinth.com/mod/geckolib) `5.6+` (`26.4–26.4.1`) / `5.5.3+` (`26.1.2–26.3`) *(+ [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric)* · [Wiki](https://github.com/G10W5/Prehistorica/wiki)
 
 </div>

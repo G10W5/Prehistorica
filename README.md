@@ -11,7 +11,7 @@
 [![GeckoLib](https://img.shields.io/badge/Requires-GeckoLib%205.5.3%2B%20%2F%205.6%2B-3a86ff?style=for-the-badge)](https://modrinth.com/mod/geckolib)
 [![Latest Release](https://img.shields.io/badge/Release-v1.2.0-d97706?style=for-the-badge)](https://github.com/G10W5/Prehistorica/releases)
 
-[Download MC 26.4–26.4.1 (v1.2.0)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.2.0-mc26.4-26.4.1-fabric-neoforge.jar) · [Wiki](https://github.com/G10W5/Prehistorica/wiki) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [Design Doc](DESIGN.md)
+[Download MC 26.4–26.4.1 (v1.2.0)](https://github.com/G10W5/Prehistorica/raw/main/releases/prehistorica-1.2.0-mc26.4-26.4.1-fabric-neoforge.jar) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/prehistorica-mod) · [Wiki](https://github.com/G10W5/Prehistorica/wiki) · [All Releases](https://github.com/G10W5/Prehistorica/releases) · [Modrinth Description](MODRINTH.md) · [CurseForge Description](CURSEFORGE.md) · [Design Doc](DESIGN.md)
 
 </div>
 
@@ -27,15 +27,16 @@ Mine seamless fossil deposits, **Sunken Fossil Reefs**, and **Deep Amber Caverns
 
 ## Core Features
 
-### Revivable Prehistoric Species (100 Natural Color Morphs)
+### Revivable Prehistoric Species (38 Species · 152 Natural Color Morphs)
 Every creature features a custom **GeckoLib 5** 3D model, **4 natural color morphs**, full `idle` / `walk` / `attack` / `sleep` animations, 3 growth stages (**Hatchling → Juvenile → Adult**), imprinting, breeding, circadian sleep cycles (with floating `Z` particles), hunger & foraging/predation AI, and species-tuned audio.
 
 | Category | Species |
 |---|---|
-| **Land Carnivores** | Tyrannosaurus, Spinosaurus, Allosaurus, Carnotaurus, Velociraptor, Dilophosaurus, Compsognathus, Dimetrodon |
-| **Land Herbivores & Omnivores** | Triceratops, Brachiosaurus, Stegosaurus, Ankylosaurus, Parasaurolophus, Therizinosaurus *(feathered `v1.1.0` rework)*, Pachycephalosaurus, Gallimimus, Dryosaurus, Dodo |
-| **Pterosaurs (Soar, Land & Perch)** | Pteranodon, Quetzalcoatlus |
-| **Marine Reptiles & Ancient Fish** | Mosasaurus, Plesiosaurus, Dunkleosteus, Coelacanth, Trilobite |
+| **Land Carnivores (11)** | Tyrannosaurus, Giganotosaurus, Spinosaurus, Allosaurus, Carnotaurus, Utahraptor, Velociraptor, Dilophosaurus, Compsognathus, Dimetrodon, Smilodon |
+| **Land Herbivores & Omnivores (15)** | Triceratops, Styracosaurus, Brachiosaurus, Stegosaurus, Kentrosaurus, Ankylosaurus, Parasaurolophus, Iguanodon, Therizinosaurus *(feathered `v1.1.0` rework)*, Pachycephalosaurus, Oviraptor, Gallimimus, Dryosaurus, Woolly Mammoth, Dodo |
+| **Pterosaurs (3)** | Pteranodon, Quetzalcoatlus, Tapejara |
+| **Semi-Aquatic (1)** | Sarcosuchus |
+| **Marine Reptiles & Ancient Fish (8)** | Mosasaurus, Megalodon, Plesiosaurus, Ichthyosaurus, Dunkleosteus, Coelacanth, Ammonite, Trilobite |
 
 - **Living Ecosystems**: Herbivores graze on grass, harvest sweet berry bushes, and harvest/auto-replant mature crops. Aggressive and territorial dinosaurs actively engage neighboring mobs & wildlife and feast upon every kill (`+45` hunger, `+6 HP`). Flying pterosaurs alternate between soaring and perching/sleeping on land. Aquatic species breathe underwater, suffocate out of water, and flop helplessly on shore.
 - **Imprinting & Breeding**: Feed hatchlings 3 times to imprint them as your loyal companions. Feed two opposite-sex adults to lay a **Fertilized Dinosaur Egg** with inherited DNA purity.
@@ -79,7 +80,7 @@ Each station has its own tailored GUI matching its 3D workstation — a weathere
 
 - **Minecraft**: `26.4` *(or `26.1.2` – `26.3` via the companion release JAR)*
 - **Loader**: **Fabric** (with Fabric API) **or** **NeoForge**
-- **Required Dependency**: **GeckoLib `5.6-alpha-1+`** (MC `26.4`) or **`5.5.3+`** (MC `26.1.2–26.3`)
+- **Required Dependency**: **GeckoLib `5.6+`** (MC `26.4–26.4.1`) or **`5.5.3+`** (MC `26.1.2–26.3`)
 - **Java**: Java 25
 
 ---
