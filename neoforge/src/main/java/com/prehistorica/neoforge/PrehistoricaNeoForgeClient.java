@@ -123,6 +123,7 @@ public final class PrehistoricaNeoForgeClient {
         event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
             registerEntityRenderer(helper, ModEntities.DINO_EGG.get(), DinoEggGeoRenderer::new);
             registerEntityRenderer(helper, ModEntities.TRANQ_ARROW.get(), com.prehistorica.entity.client.TranqArrowRenderer::new);
+            registerEntityRenderer(helper, ModEntities.BENCH_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             ModEntities.allSpecies().forEach((speciesId, entityType) ->
                     registerEntityRenderer(helper, entityType.get(), ctx -> new DinoGeoRenderer<>(ctx, speciesId))
             );

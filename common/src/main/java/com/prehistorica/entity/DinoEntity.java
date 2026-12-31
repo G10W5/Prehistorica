@@ -165,6 +165,8 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
     private final RawAnimation walkAnim;
     private final RawAnimation attackAnim;
     private final RawAnimation sleepAnim;
+    @Nullable
+    private final RawAnimation sitAnim;
     private int hungerTickCounter = 0;
     private int starvationTickCounter = 0;
     private int sleepCheckCounter = 0;
@@ -192,6 +194,9 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
         this.walkAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".walk");
         this.attackAnim = RawAnimation.begin().thenPlay("animation." + speciesId + ".attack");
         this.sleepAnim = RawAnimation.begin().thenLoop("animation." + speciesId + ".sleep");
+        this.sitAnim = this.species.locomotion() == Locomotion.FLYING
+                ? RawAnimation.begin().thenLoop("animation." + speciesId + ".sit")
+                : null;
         if (this.species.locomotion() == Locomotion.FLYING) {
             this.moveControl = new FlyingMoveControl(this, 20, true);
             this.navigation = new FlyingPathNavigation(this, level);
@@ -1476,6 +1481,11 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
 
     public void setDinoSitting(boolean sitting) {
         this.entityData.set(DATA_SITTING, sitting);
+        if (sitting && this.species != null && this.species.locomotion() == Locomotion.FLYING && this.onGround() && !this.isInWater()) {
+            setDinoLanded(true);
+            this.setNoGravity(false);
+            this.getNavigation().stop();
+        }
     }
 
     public boolean isDinoSleeping() {
@@ -1599,6 +1609,9 @@ public class DinoEntity extends Animal implements GeoEntity, net.minecraft.world
             }
             Locomotion loco = this.species.locomotion();
             if (loco == Locomotion.FLYING) {
+                if (this.isDinoSitting() && this.onGround() && this.sitAnim != null) {
+                    return state.setAndContinue(this.sitAnim);
+                }
                 if (this.isDinoLanded() && this.onGround()) {
                     return state.setAndContinue(this.idleAnim);
                 }

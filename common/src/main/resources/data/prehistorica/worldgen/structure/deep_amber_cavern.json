@@ -3,7 +3,7 @@
   "biomes": "#prehistorica:has_structure/deep_amber_cavern",
   "spawn_overrides": {},
   "step": "underground_structures",
-  "terrain_adaptation": "encapsulate",
+  "terrain_adaptation": "none",
   "dimension_padding": 10,
   "start_pool": "prehistorica:deep_amber_cavern/start_pool",
   "size": 1,

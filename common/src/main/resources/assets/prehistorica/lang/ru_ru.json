@@ -91,6 +91,7 @@
   "item.prehistorica.prehistoric_scales": "Доисторическая чешуя",
   "entity.prehistorica.dino_egg": "Вылупляющееся яйцо динозавра",
   "entity.prehistorica.tranq_arrow": "Стрела с транквилизатором",
+  "entity.prehistorica.bench_seat": "Парковая скамья",
   "gamerule.prehistorica.natural_dino_spawning": "Естественный спавн доисторических существ",
   "gamerule.prehistorica.natural_dino_spawning.description": "Позволяет динозаврам, птерозаврам и древним рыбам естественно появляться в подходящих биомах Верхнего мира.",
   "gamerule.prehistorica.dino_hunger": "Голод динозавров",

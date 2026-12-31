@@ -5,6 +5,7 @@ import com.prehistorica.museum.ExhibitPlaqueBlockEntity;
 import com.prehistorica.museum.UpdateExhibitPlaquePayload;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -44,6 +45,7 @@ public class ExhibitPlaqueScreen extends Screen {
 
     @Override
     protected void init() {
+        KeyMapping.releaseAll();
         if (!loadedInitialValues) {
             loadInitialText();
             loadedInitialValues = true;
@@ -163,7 +165,24 @@ public class ExhibitPlaqueScreen extends Screen {
             this.setFocused(lineBoxes[idx - 1]);
             return true;
         }
-        return super.keyPressed(event);
+        super.keyPressed(event);
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        KeyMapping.releaseAll();
+    }
+
+    @Override
+    public boolean isInputCaptured() {
+        return true;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override

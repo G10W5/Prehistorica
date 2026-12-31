@@ -4,6 +4,7 @@ import com.prehistorica.Prehistorica;
 import com.prehistorica.entity.DinoEggEntity;
 import com.prehistorica.entity.DinoEntity;
 import com.prehistorica.entity.TranqArrowEntity;
+import com.prehistorica.museum.BenchSeatEntity;
 import com.prehistorica.platform.Platform;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
@@ -20,6 +21,7 @@ import java.util.function.Supplier;
 public final class ModEntities {
     public static Supplier<EntityType<DinoEggEntity>> DINO_EGG;
     public static Supplier<EntityType<TranqArrowEntity>> TRANQ_ARROW;
+    public static Supplier<EntityType<BenchSeatEntity>> BENCH_SEAT;
     private static final Map<String, Supplier<EntityType<DinoEntity>>> SPECIES_ENTITIES = new LinkedHashMap<>();
 
     private ModEntities() {
@@ -43,6 +45,16 @@ public final class ModEntities {
                         .clientTrackingRange(4)
                         .updateInterval(20)
                         .build(tranqKey)
+        );
+
+        ResourceKey<EntityType<?>> seatKey = ResourceKey.create(Registries.ENTITY_TYPE, Prehistorica.id("bench_seat"));
+        BENCH_SEAT = platform.register(Registries.ENTITY_TYPE, "bench_seat", () ->
+                EntityType.Builder.<BenchSeatEntity>of(BenchSeatEntity::new, MobCategory.MISC)
+                        .sized(0.25f, 0.25f)
+                        .fireImmune()
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build(seatKey)
         );
 
         SPECIES_ENTITIES.clear();
