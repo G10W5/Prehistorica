@@ -12,6 +12,7 @@ import com.prehistorica.registry.ModItems;
 import com.prehistorica.species.Diet;
 import com.prehistorica.species.SpeciesDefinition;
 import com.prehistorica.species.SpeciesRegistry;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -1478,7 +1479,7 @@ public class FieldJournalScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             double mx = event.x();
             double my = event.y();
             for (ClickZone zone : clickZones) {
@@ -1487,7 +1488,7 @@ public class FieldJournalScreen extends Screen {
                     return true;
                 }
             }
-        } else if (event.button() == 1) {
+        } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             // Right-click anywhere inside the Field Journal flips cleanly back to the previous page!
             if (navigateBack()) {
                 return true;
@@ -1528,6 +1529,11 @@ public class FieldJournalScreen extends Screen {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override
