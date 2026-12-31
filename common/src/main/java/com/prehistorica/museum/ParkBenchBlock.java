@@ -2,11 +2,15 @@ package com.prehistorica.museum;
 
 import com.mojang.serialization.MapCodec;
 
+import com.prehistorica.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -18,9 +22,13 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
 
 public class ParkBenchBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -75,6 +83,32 @@ public class ParkBenchBlock extends HorizontalDirectionalBlock implements Simple
     @Override
     protected FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
+        if (player.isShiftKeyDown() || player.isPassenger()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            List<BenchSeatEntity> existing = level.getEntitiesOfClass(BenchSeatEntity.class, new AABB(pos));
+            for (BenchSeatEntity seat : existing) {
+                if (seat.isVehicle()) {
+                    return InteractionResult.SUCCESS;
+                }
+                seat.discard();
+            }
+            BenchSeatEntity seat = ModEntities.BENCH_SEAT.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            if (seat == null) {
+                return InteractionResult.PASS;
+            }
+            seat.setPos(pos.getX() + 0.5, pos.getY() + 0.3375, pos.getZ() + 0.5);
+            seat.setYRot(state.getValue(FACING).toYRot());
+            level.addFreshEntity(seat);
+            player.startRiding(seat);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override
