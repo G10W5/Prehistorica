@@ -12,10 +12,12 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Brushed dark-slate and antique-brass editor screen for writing custom text onto Exhibit Info Plaques.
@@ -37,15 +39,33 @@ public class ExhibitPlaqueScreen extends Screen {
     private final EditBox[] lineBoxes = new EditBox[ExhibitPlaqueBlockEntity.LINE_COUNT];
     private final String[] initialValues = new String[]{"", "", "", ""};
     private boolean loadedInitialValues = false;
+    @Nullable
+    private ClientInput savedPlayerInput = null;
+    @Nullable
+    private ClientInput lockedPlayerInput = null;
 
     public ExhibitPlaqueScreen(BlockPos pos) {
         super(Component.translatable("gui.prehistorica.plaque.title"));
         this.pos = pos;
     }
 
+    private void lockPlayerMovement() {
+        KeyMapping.releaseAll();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            if (lockedPlayerInput == null) {
+                savedPlayerInput = mc.player.input;
+                lockedPlayerInput = new ClientInput();
+            }
+            if (mc.player.input != lockedPlayerInput) {
+                mc.player.input = lockedPlayerInput;
+            }
+        }
+    }
+
     @Override
     protected void init() {
-        KeyMapping.releaseAll();
+        lockPlayerMovement();
         if (!loadedInitialValues) {
             loadInitialText();
             loadedInitialValues = true;
@@ -170,9 +190,27 @@ public class ExhibitPlaqueScreen extends Screen {
     }
 
     @Override
+    public boolean keyReleased(KeyEvent event) {
+        super.keyReleased(event);
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        lockPlayerMovement();
+    }
+
+    @Override
+    public void removed() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && lockedPlayerInput != null && mc.player.input == lockedPlayerInput && savedPlayerInput != null) {
+            mc.player.input = savedPlayerInput;
+        }
+        savedPlayerInput = null;
+        lockedPlayerInput = null;
         KeyMapping.releaseAll();
+        super.removed();
     }
 
     @Override
@@ -227,6 +265,6 @@ public class ExhibitPlaqueScreen extends Screen {
 
     @Override
     public boolean isPauseScreen() {
-        return false;
+        return true;
     }
 }
